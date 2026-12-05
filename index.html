@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>عداد الجري بالصوت</title>
+<meta name="description" content="عداد خطوات ووقت للجري بالصوت: يعد خطواتك ويقول لك الوقت وسرعتك ويقارنك بامبارح. متوافق مع قارئ الشاشة للمكفوفين.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font-family:system-ui,"Noto Naskh Arabic",Arial,sans-serif}
+body{min-height:100vh;padding:16px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:1.6rem;margin:0;text-align:center}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:2px solid #fff;border-radius:16px;padding:12px;text-align:center}
+.box .l{font-size:1.05rem;color:#ddd}
+.box .v{font-size:2.5rem;font-weight:bold;margin-top:4px;font-variant-numeric:tabular-nums}
+button{font:inherit;width:100%;min-height:92px;border-radius:20px;border:0;background:#5a0f24;color:#f5c542;font-size:1.7rem;font-weight:bold;padding:10px;cursor:pointer}
+button:disabled{opacity:.45}
+button.sec{background:#222;color:#fff;border:2px solid #555}
+button:focus-visible{outline:4px solid #fff}
+.tg button{min-height:76px;font-size:1.2rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
+.tg button[aria-checked="true"]{background:#5a0f24;color:#f5c542;border-color:#f5c542}
+#msg{min-height:1.6em;text-align:center;font-size:1.15rem;color:#f5c542}
+#log{display:flex;flex-direction:column;gap:6px;font-size:1.05rem;color:#eee}
+#log .ln{border-top:1px solid #444;padding-top:6px}
+#hint{font-size:.95rem;color:#bbb;text-align:center;margin:0}
+</style>
+</head>
+<body>
+<h1>عداد الجري بالصوت</h1>
+<div class="row">
+<div class="box" id="stepsBox" role="group" aria-label="الخطوات: صفر"><div class="l" aria-hidden="true">الخطوات</div><div class="v" id="steps" aria-hidden="true">0</div></div>
+<div class="box" id="timeBox" role="group" aria-label="الوقت: صفر ثانية"><div class="l" aria-hidden="true">الوقت</div><div class="v" id="time" aria-hidden="true">0:00</div></div>
+</div>
+<button id="start">ابدأ</button>
+<button class="sec" id="stop" disabled>إيقاف</button>
+<button class="sec" id="reset" disabled>تصفير</button>
+<button class="sec" id="week">آخر سبع أيام</button>
+<div class="tg" role="group" aria-label="الإعدادات">
+<button id="tSpeech" role="switch" aria-checked="true">الناطق: شغال</button>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="log" aria-label="سجل آخر الأيام"></div>
+<p id="hint">سيب الشاشة مفتوحة أثناء الجري. كل حاجة بتتسجل على تليفونك.</p>
+<script>
+if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
+(function(){
+var $=function(i){return document.getElementById(i)};
+var opt={speech:true};
+function loadOpt(){try{var v=localStorage.getItem('run.speech');if(v==='0')opt.speech=false;else if(v==='1')opt.speech=true}catch(x){}}
+function saveOpt(){try{localStorage.setItem('run.speech',opt.speech?'1':'0')}catch(x){}}
+loadOpt();
+
+/* ---------- Arabic numbers ---------- */
+var ONES=["","واحد","اتنين","تلات","أربع","خمس","ست","سبع","تمان","تسع"];
+var TEENS=["عشر","حداشر","اتناشر","تلتاشر","أربعتاشر","خمستاشر","ستاشر","سبعتاشر","تمنتاشر","تسعتاشر"];
+var TENS=["","عشر","عشرين","تلاتين","أربعين","خمسين","ستين","سبعين","تمانين","تسعين"];
+var HUND=["","مية","ميتين","تلتمية","أربعمية","خمسمية","ستميه","سبعمية","تمنميه","تسعمية"];
+function u99(n){
+  if(n<10)return ONES[n];
+  if(n<20)return TEENS[n-10];
+  var t=Math.floor(n/10),o=n%10;
+  return o?ONES[o]+" و"+TENS[t]:TENS[t];
+}
+function numWords(n){
+  n=Math.floor(n);
+  if(n<=0)return "صفر";
+  var out=[],th=Math.floor(n/1000),r=n%1000;
+  if(th>0){
+    if(th===1)out.push("ألف");
+    else if(th===2)out.push("ألفين");
+    else out.push(u99(th)+" آلاف");
+  }
+  if(r>0){
+    var h=Math.floor(r/100),rest=r%100,s="";
+    if(h>0)s=HUND[h];
+    if(rest>0)s=s?s+" و"+u99(rest):u99(rest);
+    out.push(s);
+  }
+  return out.join(" و");
+}
+function stepsWords(n){
+  n=Math.floor(n);
+  if(n===1)return "خطوة واحدة";
+  if(n===2)return "خطوتين";
+  return numWords(n)+" خطوة";
+}
+function secWords(s){
+  if(s===1)return "ثانية واحدة";
+  if(s===2)return "ثانيتين";
+  if(s<11)return numWords(s)+" ثواني";
+  return numWords(s)+" ثانية";
+}
+function timeWords(sec){
+  sec=Math.max(0,Math.floor(sec));
+  var m=Math.floor(sec/60),s=sec%60,t="";
+  if(m===0)return s===0?"صفر ثانية":secWords(s);
+  if(m===1)t="دقيقة";
+  else if(m===2)t="دقيقتين";
+  else if(m<=10)t=numWords(m)+" دقايق";
+  else t=numWords(m)+" دقيقة";
+  if(s>0)t+=" و"+secWords(s);
+  return t;
+}
+function clock(sec){
+  sec=Math.max(0,Math.floor(sec));
+  var m=Math.floor(sec/60),s=sec%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+
+/* ---------- speech ---------- */
+var voice=null;
+function pickVoice(){
+  try{
+    var vs=speechSynthesis.getVoices();
+    var order=["ar-EG","ar-SA"];
+    for(var i=0;i<order.length;i++){for(var j=0;j<vs.length;j++){if(vs[j].lang.replace("_","-")===order[i]){voice=vs[j];return}}}
+    for(var k=0;k<vs.length;k++){if(vs[k].lang.toLowerCase().indexOf("ar")===0){voice=vs[k];return}}
+  }catch(x){}
+}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function mkU(t){
+  var u=new SpeechSynthesisUtterance(t);
+  u.lang=voice?voice.lang:"ar-EG";
+  if(voice)u.voice=voice;
+  u.rate=1.25;
+  return u;
+}
+function speak(t){
+  if(!opt.speech||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel()}catch(x){}
+  try{speechSynthesis.speak(mkU(t))}catch(x){}
+}
+function speakLines(lines){
+  if(!opt.speech||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel()}catch(x){}
+  for(var i=0;i<lines.length;i++){try{speechSynthesis.speak(mkU(lines[i]))}catch(x){}}
+}
+function say(t){$("msg").textContent=t}
+function announce(t){say(t);speak(t)}
+function showLines(lines){
+  var box=$("log");
+  box.textContent="";
+  for(var i=0;i<lines.length;i++){
+    var d=document.createElement("div");
+    d.className="ln";
+    d.textContent=lines[i];
+    box.appendChild(d);
+  }
+}
+
+/* ---------- day log ---------- */
+var LS="run.log.v1";
+var store={days:{},sessions:[]};
+function loadLog(){
+  try{
+    var v=JSON.parse(localStorage.getItem(LS)||"null");
+    if(v&&v.days&&typeof v.days==="object"){store=v;if(!store.sessions)store.sessions=[]}
+  }catch(x){store={days:{},sessions:[]}}
+}
+function saveLog(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(x){}}
+function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function parseKey(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+var DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function dateLabel(d){return DAYN[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]}
+function bestKey(){
+  var b=null;
+  for(var k in store.days){
+    if(!store.days[k]||store.days[k].s<=0)continue;
+    if(!b||store.days[k].s>store.days[b].s)b=k;
+  }
+  return b;
+}
+function recordSession(now,st,sec){
+  var k=dkey(now);
+  if(!store.days[k])store.days[k]={s:0,t:0};
+  store.days[k].s+=st;
+  store.days[k].t+=Math.round(sec);
+  store.sessions.push({d:k,s:st,t:Math.round(sec)});
+  if(store.sessions.length>300)store.sessions=store.sessions.slice(-300);
+  saveLog();
+}
+
+/* ---------- state ---------- */
+var running=false,steps=0,t0=0,elapsed=0,tickTimer=null;
+var lastAnnounce=0,lastMin=0;
+var wl=null,wakeOk=true,wakeChecked=false;
+
+function paint(){
+  $("steps").textContent=String(steps);
+  $("time").textContent=clock(elapsed);
+  $("stepsBox").setAttribute("aria-label","الخطوات: "+(steps===0?"صفر":stepsWords(steps)));
+  $("timeBox").setAttribute("aria-label","الوقت: "+timeWords(elapsed));
+}
+function paintButtons(){
+  $("start").disabled=running;
+  $("stop").disabled=!running;
+  $("reset").disabled=!running&&steps===0&&elapsed===0;
+}
+
+/* ---------- step detection ---------- */
+var gx=0,gy=0,gz=0,gInit=false,sv=0,above=false,tUp=0,peakMax=0,lastStep=0,ivs=[],rej=0,linearOnly=false;
+var MIN_GAP=260,HI=1.0,MAXPEAK=34,MINW=110,MAXW=900;
+function onMotion(e){
+  if(!running)return;
+  var a=null,grav=true;
+  if(e.accelerationIncludingGravity&&typeof e.accelerationIncludingGravity.x==="number")a=e.accelerationIncludingGravity;
+  else if(e.acceleration&&typeof e.acceleration.x==="number"){a=e.acceleration;grav=false}
+  if(!a)return;
+  var ax=a.x||0,ay=a.y||0,az=a.z||0,av;
+  if(grav){
+    if(!gInit){gx=ax;gy=ay;gz=az;gInit=true;return}
+    gx=gx*0.92+ax*0.08;gy=gy*0.92+ay*0.08;gz=gz*0.92+az*0.08;
+    var gm=Math.sqrt(gx*gx+gy*gy+gz*gz);
+    if(gm<1)return;
+    av=((ax-gx)*gx+(ay-gy)*gy+(az-gz)*gz)/gm;
+  }else{
+    linearOnly=true;
+    av=Math.sqrt(ax*ax+ay*ay+az*az);
+  }
+  sv=sv*0.6+av*0.4;
+  var now=Date.now();
+  if(!above){
+    if(sv>HI){above=true;tUp=now;peakMax=sv}
+    return;
+  }
+  if(sv>peakMax)peakMax=sv;
+  if(sv>=(linearOnly?peakMax*0.5:0))return;
+  above=false;
+  var w=now-tUp,gap=now-lastStep;
+  var ok=(peakMax<=MAXPEAK&&w>=MINW&&w<=MAXW&&gap>=MIN_GAP);
+  if(ok&&ivs.length>=2){
+    var avg=0,i;
+    for(i=0;i<ivs.length;i++)avg+=ivs[i];
+    avg/=ivs.length;
+    if(gap>avg*1.8||gap<avg*0.55)ok=false;
+  }
+  peakMax=0;
+  if(!ok){rej++;if(rej>=3){ivs=[];rej=0}return}
+  rej=0;
+  if(lastStep>0){ivs.push(gap);if(ivs.length>4)ivs.shift()}
+  lastStep=now;
+  addStep();
+}
+function addStep(){
+  steps++;
+  elapsed=(Date.now()-t0)/1000;
+  $("steps").textContent=String(steps);
+  $("time").textContent=clock(elapsed);
+  if(steps%100===0){
+    lastAnnounce=Date.now();
+    announce(stepsWords(steps)+"، "+timeWords(elapsed));
+  }
+}
+
+/* ---------- timer ---------- */
+function tick(){
+  if(!running)return;
+  elapsed=(Date.now()-t0)/1000;
+  paint();
+  var m=Math.floor(elapsed/60);
+  if(m>lastMin){
+    lastMin=m;
+    if(Date.now()-lastAnnounce>2500){
+      lastAnnounce=Date.now();
+      announce(timeWords(elapsed)+"، "+stepsWords(steps));
+    }
+  }
+}
+
+/* ---------- wake lock ---------- */
+function requestLock(){
+  if(!("wakeLock" in navigator)||!navigator.wakeLock||!navigator.wakeLock.request){
+    wakeOk=false;wakeChecked=true;return;
+  }
+  try{
+    navigator.wakeLock.request("screen").then(function(l){
+      wl=l;wakeOk=true;wakeChecked=true;
+      try{l.addEventListener("release",function(){wl=null})}catch(x){}
+    }).catch(function(){wakeOk=false;wakeChecked=true});
+  }catch(x){wakeOk=false;wakeChecked=true}
+}
+function warnWake(){
+  if(!running)return;
+  var m="تنبيه: مش قادر أخلي الشاشة تفضل مفتوحة. لو الشاشة قفلت العداد هيقف.";
+  say(m);speak(m);
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&running&&!wl)requestLock();
+});
+
+/* ---------- controls ---------- */
+function start(){
+  if(running)return;
+  steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;
+  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;
+  running=true;
+  showLines([]);
+  paint();paintButtons();
+  if(tickTimer)clearInterval(tickTimer);
+  tickTimer=setInterval(tick,250);
+  var go=function(){
+    announce("بدأت العد. امشي أو اجري عادي.");
+    requestLock();
+    setTimeout(function(){if(running&&wakeChecked&&!wakeOk)warnWake()},1600);
+  };
+  if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+    DeviceMotionEvent.requestPermission().then(function(r){
+      if(r==="granted")go();
+      else{running=false;paintButtons();announce("من غير السماح بحساس الحركة مش هقدر أعد الخطوات.")}
+    }).catch(function(){running=false;paintButtons();announce("مش قادر أوصل لحساس الحركة.")});
+  }else go();
+}
+function stop(){
+  if(!running)return;
+  running=false;
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null}
+  elapsed=(Date.now()-t0)/1000;
+  paint();paintButtons();
+  try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
+  var now=new Date();
+  var tk=dkey(now),yk=dkey(addDays(now,-1));
+  var lines=[];
+  var t="وقفت. ";
+  if(steps===0){
+    t+="مفيش خطوات متسجلة. الوقت "+timeWords(elapsed)+".";
+  }else{
+    var mins=elapsed/60,spm=mins>0.05?Math.round(steps/mins):0;
+    t+=stepsWords(steps)+"، الوقت "+timeWords(elapsed)+"، متوسط السرعة "+numWords(spm)+" خطوة في الدقيقة.";
+  }
+  lines.push(t);
+  if(steps>0){
+    recordSession(now,steps,elapsed);
+    var tot=store.days[tk];
+    if(!(tot.s===steps&&Math.abs(tot.t-Math.round(elapsed))<=1)){
+      lines.push("النهارده كله: "+stepsWords(tot.s)+" في "+timeWords(tot.t)+".");
+    }
+    var y=store.days[yk];
+    if(!y||y.s<=0){
+      lines.push("مفيش تسجيل لامبارح، فمش هقدر أقارن.");
+    }else{
+      var ds=tot.s-y.s,dt=tot.t-y.t;
+      var p1=ds>0?"زودت عن امبارح "+numWords(ds)+" خطوة":ds<0?"قلّيت عن امبارح "+numWords(-ds)+" خطوة":"نفس خطوات امبارح";
+      var p2=dt>0?"والوقت زاد "+timeWords(dt):dt<0?"والوقت قل "+timeWords(-dt):"والوقت زي امبارح";
+      lines.push("امبارح "+stepsWords(y.s)+" في "+timeWords(y.t)+". "+p1+"، "+p2+".");
+    }
+    var bk=bestKey();
+    var others=0,k;
+    for(k in store.days){if(k!==tk&&store.days[k].s>0)others++}
+    if(bk===tk){
+      if(others===0)lines.push("ده أول يوم تسجله.");
+      else lines.push("ده أحسن يوم ليك لحد دلوقتي: "+stepsWords(tot.s)+".");
+    }else if(bk){
+      lines.push("أحسن يوم ليك: "+stepsWords(store.days[bk].s)+" يوم "+dateLabel(parseKey(bk))+".");
+    }
+  }
+  say(lines[0]);
+  showLines(lines);
+  speakLines(lines);
+}
+function reset(){
+  running=false;
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null}
+  steps=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;
+  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;
+  paint();paintButtons();
+  try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
+  announce("اتصفر. اضغط ابدأ لما تيجي تجري.");
+}
+function weekLog(){
+  var now=new Date(),lines=[],i;
+  for(i=0;i<7;i++){
+    var d=addDays(now,-i),k=dkey(d);
+    var lab=i===0?"النهارده":i===1?"امبارح":dateLabel(d);
+    var e=store.days[k];
+    lines.push(lab+": "+(e&&e.s>0?stepsWords(e.s)+" في "+timeWords(e.t):"مفيش جري"));
+  }
+  say("آخر سبع أيام");
+  showLines(lines);
+  speakLines(lines);
+}
+var TG="tSpeech";
+function paintTg(){
+  var b=$(TG);
+  b.setAttribute("aria-checked",opt.speech?"true":"false");
+  b.textContent="الناطق: "+(opt.speech?"شغال":"متوقف");
+}
+function toggleSpeech(){
+  opt.speech=!opt.speech;saveOpt();paintTg();
+  if(!opt.speech){try{speechSynthesis.cancel()}catch(x){}say("الناطق متوقف")}
+  else{speak("الناطق شغال");say("الناطق شغال")}
+}
+$("start").onclick=start;
+$("stop").onclick=stop;
+$("reset").onclick=reset;
+$("week").onclick=weekLog;
+$("tSpeech").onclick=toggleSpeech;
+loadLog();
+paintTg();paint();paintButtons();
+window.addEventListener("devicemotion",onMotion,true);
+})();
+</script>
+</body>
+</html>
