@@ -34,13 +34,20 @@ button:focus-visible{outline:4px solid #fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 #calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
+#weekView[hidden]{display:none}
+#weekView{display:flex;flex-direction:column;gap:12px}
+#weekView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
+#weekList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#weekList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
+#weekList button:focus-visible{outline:4px solid #f5c542}
 </style>
 </head>
 <body>
+<div id="mainView">
 <h1>عداد الجري بالصوت</h1>
 <div class="row">
-<div class="box" id="stepsBox" role="group" aria-label="الخطوات: صفر"><div class="l" aria-hidden="true">الخطوات</div><div class="v" id="steps" aria-hidden="true">0</div></div>
-<div class="box" id="timeBox" role="group" aria-label="الوقت: صفر ثانية"><div class="l" aria-hidden="true">الوقت</div><div class="v" id="time" aria-hidden="true">0:00</div></div>
+<div class="box" id="stepsBox" role="group" tabindex="0" aria-label="الخطوات: صفر"><div class="l" aria-hidden="true">الخطوات</div><div class="v" id="steps" aria-hidden="true">0</div></div>
+<div class="box" id="timeBox" role="group" tabindex="0" aria-label="الوقت: صفر ثانية"><div class="l" aria-hidden="true">الوقت</div><div class="v" id="time" aria-hidden="true">0:00</div></div>
 </div>
 <button id="start">ابدأ</button>
 <button class="sec" id="stop" disabled>إيقاف</button>
@@ -67,6 +74,12 @@ button:focus-visible{outline:4px solid #fff}
 <p id="calState"></p>
 <div id="log" aria-label="سجل آخر الأيام"></div>
 <p id="hint">سيب الشاشة مفتوحة أثناء الجري. كل حاجة بتتسجل على تليفونك.</p>
+</div>
+<section id="weekView" hidden aria-label="آخر سبع أيام">
+<h2>آخر سبع أيام</h2>
+<ul id="weekList"></ul>
+<button id="weekBack">رجوع للعداد</button>
+</section>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
 (function(){
@@ -108,6 +121,8 @@ function stepsWords(n){
   n=Math.floor(n);
   if(n===1)return "خطوة واحدة";
   if(n===2)return "خطوتين";
+  var r=n%100;
+  if(r>=3&&r<=10)return numWords(n)+" خطوات";
   return numWords(n)+" خطوة";
 }
 function secWords(s){
@@ -226,11 +241,13 @@ var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone
 var lastAnnounce=0,lastMin=0;
 var wl=null,wakeOk=null,wakeWarned=false,wakeRetry=null;
 
+function labelSteps(){return "الخطوات: "+(steps===0?"صفر":stepsWords(steps))}
+function labelTime(){return "الوقت: "+timeWords(elapsed)}
 function paint(){
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
-  $("stepsBox").setAttribute("aria-label","الخطوات: "+(steps===0?"صفر":stepsWords(steps)));
-  $("timeBox").setAttribute("aria-label","الوقت: "+timeWords(elapsed));
+  if(document.activeElement!==$("stepsBox"))$("stepsBox").setAttribute("aria-label",labelSteps());
+  if(document.activeElement!==$("timeBox"))$("timeBox").setAttribute("aria-label",labelTime());
 }
 function paintButtons(){
   $("start").disabled=running;
@@ -324,7 +341,7 @@ function addStep(){
   elapsed=(Date.now()-t0)/1000;
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
-  $("stepsBox").setAttribute("aria-label","الخطوات: "+(steps===0?"صفر":stepsWords(steps)));
+  if(document.activeElement!==$("stepsBox"))$("stepsBox").setAttribute("aria-label",labelSteps());
   if(steps>=nextMilestone){
     while(steps>=nextMilestone)nextMilestone+=100;
     lastAnnounce=Date.now();
@@ -483,16 +500,35 @@ function reset(){
   announce("اتصفر. اضغط ابدأ لما تيجي تجري.");
 }
 function weekLog(){
-  var now=new Date(),lines=[],i;
+  var now=new Date(),i,list=$("weekList");
+  list.textContent="";
   for(i=0;i<7;i++){
     var d=addDays(now,-i),k=dkey(d);
     var lab=i===0?"النهارده":i===1?"امبارح":dateLabel(d);
     var e=store.days[k];
-    lines.push(lab+": "+(e&&e.s>0?stepsWords(e.s)+" في "+timeWords(e.t):"مفيش جري"));
+    var has=!!(e&&e.s>0);
+    var spoken=lab+": "+(has?stepsWords(e.s)+" في "+timeWords(e.t):"مفيش جري");
+    var shown=lab+" — "+(has?String(e.s)+" خطوة · "+clock(e.t):"مفيش جري");
+    var li=document.createElement("li");
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.setAttribute("aria-label",spoken);
+    btn.textContent=shown;
+    li.appendChild(btn);
+    list.appendChild(li);
   }
-  say("آخر سبع أيام");
-  showLines(lines);
-  speakLines(lines);
+  $("mainView").hidden=true;
+  $("weekView").hidden=false;
+  var m="آخر سبع أيام. اسحب لتحت تسمع كل يوم لوحده. وزرار رجوع للعداد في الآخر.";
+  say("آخر سبع أيام");speak(m);
+  var first=list.querySelector("button");
+  if(first){try{first.focus()}catch(x){}}
+}
+function closeWeek(){
+  $("weekView").hidden=true;
+  $("mainView").hidden=false;
+  try{$("week").focus()}catch(x){}
+  announce("رجعت للعداد.");
 }
 
 /* ---------- calibration UI ---------- */
@@ -558,6 +594,7 @@ $("start").onclick=start;
 $("stop").onclick=stop;
 $("reset").onclick=reset;
 $("week").onclick=weekLog;
+$("weekBack").onclick=closeWeek;
 $("cal").onclick=openCal;
 $("calP10").onclick=function(){calAdjust(10)};
 $("calM10").onclick=function(){calAdjust(-10)};
@@ -567,6 +604,8 @@ $("calOk").onclick=applyCal;
 $("calClear").onclick=clearCal;
 $("calClose").onclick=closeCal;
 $("tSpeech").onclick=toggleSpeech;
+$("stepsBox").addEventListener("focus",function(){this.setAttribute("aria-label",labelSteps())});
+$("timeBox").addEventListener("focus",function(){this.setAttribute("aria-label",labelTime())});
 loadLog();loadCal();
 paintTg();paint();paintButtons();paintCal();paintLock();
 window.addEventListener("devicemotion",onMotion,true);
