@@ -237,7 +237,7 @@ function saveCal(){try{localStorage.setItem("run.cal",String(cal));localStorage.
 function paintCal(){ $("calState").textContent = cal===1 ? "المعايرة: مفيش (زي الأصل)" : "المعايرة: ×"+cal.toFixed(2); }
 
 /* ---------- state ---------- */
-var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone=100;
+var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone=50;
 var lastAnnounce=0,lastMin=0;
 var wl=null,wakeOk=null,wakeWarned=false,wakeRetry=null;
 
@@ -343,7 +343,7 @@ function addStep(){
   $("time").textContent=clock(elapsed);
   if(document.activeElement!==$("stepsBox"))$("stepsBox").setAttribute("aria-label",labelSteps());
   if(steps>=nextMilestone){
-    while(steps>=nextMilestone)nextMilestone+=100;
+    while(steps>=nextMilestone)nextMilestone+=50;
     lastAnnounce=Date.now();
     announce(stepsWords(steps)+"، "+timeWords(elapsed));
   }
@@ -416,7 +416,7 @@ document.addEventListener("touchstart",lockHousekeeping,true);
 /* ---------- controls ---------- */
 function start(){
   if(running)return;
-  rawSteps=0;steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=100;
+  rawSteps=0;steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   running=true;wakeWarned=false;wakeOk=null;
   showLines([]);$("calPanel").hidden=true;
@@ -493,7 +493,7 @@ function reset(){
   if(wakeRetry){clearInterval(wakeRetry);wakeRetry=null}
   if(wl){try{wl.release()}catch(x){}wl=null}
   wakeOk=null;paintLock();
-  rawSteps=0;steps=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=100;
+  rawSteps=0;steps=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
