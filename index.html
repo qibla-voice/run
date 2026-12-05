@@ -25,6 +25,8 @@ button{font:inherit;width:100%;min-height:92px;border-radius:20px;border:0;backg
 button:disabled{opacity:.45}
 button.sec{background:#222;color:#fff;border:2px solid #555}
 button:focus-visible{outline:4px solid #fff}
+a.secbtn{display:flex;align-items:center;justify-content:center;min-height:92px;border-radius:20px;border:2px solid #555;background:#222;color:#fff;font-size:1.7rem;font-weight:bold;text-decoration:none;padding:10px}
+a.secbtn:focus-visible{outline:4px solid #fff}
 .tg{display:flex;flex-direction:column;gap:10px}
 .tg button{min-height:76px;font-size:1.2rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 .tg button[aria-checked="true"]{background:#5a0f24;color:#f5c542;border-color:#f5c542}
@@ -111,6 +113,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button class="sec" id="locBtn">اسمح بالموقع</button>
 <button class="sec" id="tripBtn" hidden>محطات رحلتي</button>
 <button class="sec" id="helpBtn">شرح الاستخدام</button>
+<a class="secbtn" id="projectsBtn" href="https://qibla-voice.github.io/projects/">مشاريعي</a>
 <div class="tg" role="group" aria-label="الإعدادات">
 <button id="tSpeech" role="switch" aria-checked="true">الناطق: يعمل</button>
 <button id="tFx" role="switch" aria-checked="true">المؤثرات: تعمل</button>
@@ -172,6 +175,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <p>كل شارة بتفتحها بتاخدك لمحطة جديدة في رحلتك، ورحلتك في مصر ودول العالم.</p>
 <p>يوم ورا يوم، خطوتك بتقرّبك.</p>
 <p>يلا نبدأ.</p>
+<p>وفي الشاشة الرئيسية زر «مشاريعي» يرجعك لقايمة تطبيقاتك.</p>
 <button id="introStart">بدء الجري</button>
 </section>
 <section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
