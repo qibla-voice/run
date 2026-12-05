@@ -40,7 +40,15 @@ button:focus-visible{outline:4px solid #fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 #calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
-#weekView[hidden],#badgeView[hidden],#introView[hidden]{display:none}
+#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden]{display:none}
+#tripBox[hidden]{display:none}
+#tripView{display:flex;flex-direction:column;gap:12px}
+#tripView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
+#tripNote{font-size:1.1rem;line-height:1.6;margin:0}
+#tripList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#tripList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
+#tripList button.won{border-color:#f5c542;color:#f5c542}
+#strideInfo{font-size:1rem;margin:8px 0 0}
 #weekView,#badgeView{display:flex;flex-direction:column;gap:12px}
 #weekView h2,#badgeView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
 #weekList,#badgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -80,11 +88,14 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div class="box" id="stepsBox" role="group" tabindex="0" aria-label="الخطوات: صفر"><div class="l" aria-hidden="true">الخطوات</div><div class="v" id="steps" aria-hidden="true">0</div></div>
 <div class="box" id="timeBox" role="group" tabindex="0" aria-label="الوقت: صفر ثانية"><div class="l" aria-hidden="true">الوقت</div><div class="v" id="time" aria-hidden="true">0:00</div></div>
 </div>
+<div class="box" id="tripBox" role="group" tabindex="0" aria-label="الرحلة" hidden><div class="l" aria-hidden="true">الرحلة</div><div class="v" id="tripV" aria-hidden="true">0 كم</div><div class="sub" id="tripSub" aria-hidden="true"></div></div>
 <button id="start">ابدأ</button>
 <button class="sec" id="stop" disabled>إيقاف</button>
 <button class="sec" id="reset" disabled>تصفير</button>
 <button class="sec" id="week">الأسبوع القادم</button>
 <button class="sec" id="badgesBtn">جوائزي</button>
+<button class="sec" id="locBtn">اسمح بالموقع</button>
+<button class="sec" id="tripBtn" hidden>محطات رحلتي</button>
 <button class="sec" id="helpBtn">شرح الاستخدام</button>
 <div class="tg" role="group" aria-label="الإعدادات">
 <button id="tSpeech" role="switch" aria-checked="true">الناطق: يعمل</button>
@@ -96,6 +107,9 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="cal">إعادة معايرة العداد</button>
 <button class="sec small" id="calClear">إلغاء المعايرة</button>
+<p id="strideInfo">طول الخطوة التقريبي: 75 سنتيمترًا</p>
+<div class="grid2"><button class="sec small" id="strideP">زِد طول الخطوة</button><button class="sec small" id="strideM">أنقص طول الخطوة</button></div>
+<button class="sec small" id="locClear">حذف الموقع والرحلة</button>
 <p id="calState"></p>
 </details>
 <div id="log" aria-label="آخر الرسائل"></div>
@@ -126,6 +140,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button id="calibTap" hidden>خطوة</button>
 <button class="sec" id="calibDone" hidden>انتهيت من الخطوات العشر</button>
 <button class="sec small" id="calibSkip">تخطّي المعايرة</button>
+</section>
+<section id="tripView" hidden aria-label="محطات رحلتي">
+<h2>محطات رحلتي</h2>
+<p id="tripNote"></p>
+<ul id="tripList"></ul>
+<button id="tripBack">العودة إلى العداد</button>
 </section>
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
@@ -328,18 +348,17 @@ function recordSession(now,st,sec){
 }
 
 /* ---------- goals, flame, badges ---------- */
-var LADDER=[300,500,1000,1500,2000,3000,5000];
+var LADDER=[300,500,750,1000];
 function goalFor(i){
-  if(i<LADDER.length)return LADDER[i];
-  var g=5000+(i-(LADDER.length-1))*1000;
-  return g>10000?10000:g;
+  if(i<0)i=0;
+  return Math.floor(i/4)*1000+LADDER[i%4];
 }
 var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{}};
 function loadMot(){
   try{
     var v=JSON.parse(localStorage.getItem("run.mot.v1")||"null");
     if(v&&typeof v==="object"){
-      mot.idx=v.idx|0;if(mot.idx<0)mot.idx=0;if(mot.idx>20)mot.idx=20;
+      mot.idx=v.idx|0;if(mot.idx<0)mot.idx=0;if(mot.idx>2000)mot.idx=2000;
       mot.streak=v.streak|0;if(mot.streak<0)mot.streak=0;
       mot.bestStreak=v.bestStreak|0;
       mot.lastMet=v.lastMet||null;
@@ -580,6 +599,7 @@ function onMotion(e){
   peakMax=0;
   if(calMode&&!running)calStep();else addStep();
 }
+var tripPrev=0;
 function addStep(){
   rawSteps++;
   steps=Math.round(rawSteps*cal);
@@ -594,7 +614,14 @@ function addStep(){
     announce(stepsWords(steps)+"، "+timeWords(elapsed));
   }
   var T=ensureToday();
+  var spokeBefore=lastSpeakAt;
   if(!T.e.met&&dayTotal()>=T.e.goal)goalMet();
+  var td=steps-tripPrev;tripPrev=steps;
+  var tm=tripAdd(td);
+  if(tm){
+    if(lastSpeakAt!==spokeBefore||(spokeBefore&&Date.now()-spokeBefore<200))setTimeout(function(){if(running)announce(tm)},5500);
+    else announce(tm);
+  }
 }
 
 /* ---------- timer ---------- */
@@ -670,6 +697,7 @@ function showView(name){
   $("introView").hidden=(name!=="intro");
   $("calibView").hidden=(name!=="calib");
   $("calibIntro").hidden=(name!=="calibIntro");
+  $("tripView").hidden=(name!=="trip");
 }
 function pushView(name){
   openView=name;
@@ -683,6 +711,7 @@ function closeView(fromPop){
   if(!fromPop){try{history.back()}catch(x){}}
   if(name==="week"){try{$("week").focus()}catch(x){}}
   else if(name==="badges"){try{$("badgesBtn").focus()}catch(x){}}
+  else if(name==="trip"){try{$("tripBtn").focus()}catch(x){}}
   else if(name==="calib"){try{$("adv").open=true;$("cal").focus()}catch(x){}}
   else if(name==="intro"){try{$("helpBtn").focus()}catch(x){}}
 }
@@ -775,7 +804,7 @@ function helpOpen(){
 function start(){
   if(running)return;
   if(!$("introView").hidden&&openView!=="intro"){showView(null);markIntroSeen()}
-  rawSteps=0;steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
+  rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   running=true;wakeWarned=false;wakeOk=null;
   showLines([]);
@@ -866,11 +895,185 @@ function reset(){
   if(wakeRetry){clearInterval(wakeRetry);wakeRetry=null}
   if(wl){try{wl.release()}catch(x){}wl=null}
   wakeOk=null;paintLock();
-  rawSteps=0;steps=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=50;
+  rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
   announce("تم التصفير. اضغط ابدأ عندما تريد الجري.");
+}
+
+/* ---------- virtual trip (location-based stations) ---------- */
+/* Coordinates: English Wikipedia (MediaWiki coordinates API), read 5 Dec 2026. Distance = straight line (haversine). */
+var PLACES=[
+ {n:"قلين",lat:31.04639,lon:30.854581},
+ {n:"بيلا",lat:31.174659,lon:31.220434},
+ {n:"سيدي سالم",lat:31.272352,lon:30.780809},
+ {n:"المحلة الكبرى",lat:30.96861111,lon:31.16361111},
+ {n:"الحامول",lat:31.31,lon:31.142222},
+ {n:"بحيرة البرلس",lat:31.48333333,lon:30.86666667},
+ {n:"فوّة",lat:31.203258,lon:30.550354},
+ {n:"مطوبس",lat:31.29166667,lon:30.52222222},
+ {n:"بلطيم",lat:31.59916667,lon:31.09166667},
+ {n:"طنطا",lat:30.78333333,lon:31},
+ {n:"المنصورة",lat:31.05,lon:31.38333333},
+ {n:"رشيد",lat:31.40444444,lon:30.41638889},
+ {n:"دمنهور",lat:31.03611111,lon:30.46944444},
+ {n:"دمياط",lat:31.41666667,lon:31.82138889},
+ {n:"رأس البر",lat:31.5125,lon:31.82555556},
+ {n:"الإسكندرية",lat:31.1975,lon:29.8925},
+ {n:"قلعة قايتباي في الإسكندرية",lat:31.213,lon:29.8852},
+ {n:"الزقازيق",lat:30.56666667,lon:31.5},
+ {n:"بورسعيد",lat:31.2625,lon:32.30611111},
+ {n:"القاهرة",lat:30.04444444,lon:31.23583333},
+ {n:"هرم خوفو في الجيزة",lat:29.97916667,lon:31.13416667}
+];
+var trip={on:false,lat:0,lon:0,steps:0,stride:75,reached:0,q:0};
+function loadTrip(){
+  try{
+    var v=JSON.parse(localStorage.getItem("run.trip.v1")||"null");
+    if(v&&typeof v==="object"){
+      trip.on=!!v.on;trip.lat=+v.lat||0;trip.lon=+v.lon||0;trip.steps=Math.max(0,v.steps|0);
+      var st=+v.stride;if(isFinite(st)&&st>=40&&st<=120)trip.stride=Math.round(st);
+    }
+  }catch(x){}
+}
+function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({on:trip.on,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride}))}catch(x){}}
+function hav(la1,lo1,la2,lo2){
+  var R=6371.0088,r=Math.PI/180,p1=la1*r,p2=la2*r,dp=p2-p1,dl=(lo2-lo1)*r;
+  var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+var stations=[];
+function buildStations(){
+  stations=[];
+  if(!trip.on)return;
+  for(var i=0;i<PLACES.length;i++){
+    var d=hav(trip.lat,trip.lon,PLACES[i].lat,PLACES[i].lon);
+    if(d>=1.5)stations.push({n:PLACES[i].n,d:d});
+  }
+  stations.sort(function(a,b){return a.d-b.d});
+}
+function tripKm(){return trip.steps*trip.stride/100000}
+var TEENM=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+function mascWords(n){
+  n=Math.floor(n);
+  if(n<=0)return "صفر";
+  if(n<10)return MASC[n];
+  if(n<20)return TEENM[n-10];
+  if(n<100){var t=Math.floor(n/10),o=n%10;return o?MASC[o]+" و"+TENS[t]:TENS[t]}
+  return numWords(n);
+}
+function kmWords(k){
+  if(k<1){var m=Math.max(50,Math.round(k*1000/50)*50);return numWords(m)+" متر"}
+  var t=Math.round(k*10),ip=Math.floor(t/10),dp=t%10;
+  if(dp!==0)return mascWords(ip)+" فاصلة "+mascWords(dp)+" كيلومتر";
+  if(ip===1)return "كيلومتر واحد";
+  if(ip===2)return "كيلومتران";
+  if(ip<=10)return MASC[ip]+" كيلومترات";
+  return mascWords(ip)+" كيلومترًا";
+}
+function strideWords(){return numWords(trip.stride)+" سنتيمترًا"}
+function nextStation(){
+  var km=tripKm();
+  for(var i=0;i<stations.length;i++)if(stations[i].d>km)return i;
+  return -1;
+}
+function tripLabel(){
+  if(!trip.on)return "الرحلة: لم تُفعَّل بعد";
+  var km=tripKm(),i=nextStation();
+  var done="قطعت في رحلتك الافتراضية "+kmWords(km)+" تقريبًا";
+  if(i<0)return "الرحلة: "+done+". وصلت إلى كل المحطات";
+  return "الرحلة: "+done+". المحطة التالية: "+stations[i].n+"، تبقى "+kmWords(stations[i].d-km);
+}
+function paintTrip(){
+  $("locBtn").hidden=trip.on;
+  $("tripBtn").hidden=!trip.on;
+  $("tripBox").hidden=!trip.on;
+  $("strideInfo").textContent="طول الخطوة التقريبي: "+trip.stride+" سنتيمترًا";
+  if(!trip.on)return;
+  var km=tripKm(),i=nextStation();
+  $("tripV").textContent=(Math.round(km*10)/10)+" كم";
+  $("tripSub").textContent=i<0?"وصلت إلى كل المحطات":"إلى "+stations[i].n+": "+(Math.round((stations[i].d-km)*10)/10)+" كم";
+  if(document.activeElement!==$("tripBox"))$("tripBox").setAttribute("aria-label",tripLabel());
+}
+function syncReached(){
+  var km=tripKm(),n=0;
+  while(n<stations.length&&stations[n].d<=km)n++;
+  trip.reached=n;
+  var st=n>0?stations[n-1].d:0,en=n<stations.length?stations[n].d:st+1;
+  var f=(km-st)/(en-st);
+  trip.q=Math.max(0,Math.min(3,Math.floor(f*4)));
+}
+function tripAdd(delta){
+  if(!trip.on||delta<=0)return "";
+  trip.steps+=delta;
+  if(trip.steps%10===0)saveTrip();
+  paintTrip();
+  var km=tripKm(),n=trip.reached,msg="";
+  if(n<stations.length&&stations[n].d<=km){
+    while(n<stations.length&&stations[n].d<=km)n++;
+    trip.reached=n;trip.q=0;
+    var a=stations[n-1];
+    msg="وصلت من موقعك إلى "+a.n+". المسافة نحو "+kmWords(a.d)+" تقريبًا.";
+    if(n<stations.length)msg+=" المحطة التالية: "+stations[n].n+"، تبقى "+kmWords(stations[n].d-km)+".";
+    else msg+=" وصلت إلى كل المحطات.";
+    saveTrip();
+    return msg;
+  }
+  if(n<stations.length){
+    var st=n>0?stations[n-1].d:0,en=stations[n].d,f=(km-st)/(en-st),q=Math.floor(f*4);
+    if(q>trip.q&&q<=3){
+      trip.q=q;
+      msg=(q===1?"قطعت ربع الطريق إلى ":q===2?"قطعت نصف الطريق إلى ":"قطعت ثلاثة أرباع الطريق إلى ")+stations[n].n+". تبقى "+kmWords(en-km)+".";
+    }
+  }
+  return msg;
+}
+function tripOpen(){
+  var list=$("tripList"),i,km=tripKm();
+  list.textContent="";
+  $("tripNote").textContent="المسافات تقريبية: خط مستقيم بين موقعك وكل مكان، وطول الخطوة تقريبي ("+trip.stride+" سنتيمترًا). أنت تجري في مكانك، فهذه رحلة افتراضية. موقعك يبقى على هاتفك ولا يُرسل لأحد.";
+  for(i=0;i<stations.length;i++){
+    var a=stations[i],won=a.d<=km;
+    var lab=won?"وصلت إلى "+a.n+". تبعد "+kmWords(a.d)+" عن موقعك."
+      :a.n+": تبعد "+kmWords(a.d)+" عن موقعك. تبقى "+kmWords(a.d-km)+".";
+    var li=document.createElement("li"),b=document.createElement("button");
+    b.type="button";b.setAttribute("aria-label",lab);
+    b.textContent=(won?"✓ ":"")+a.n+" — "+(Math.round(a.d*10)/10)+" كم"+(won?"":" (تبقى "+(Math.round((a.d-km)*10)/10)+")");
+    if(won)b.className="won";
+    li.appendChild(b);list.appendChild(li);
+  }
+  pushView("trip");
+  var m="محطات رحلتك. "+tripLabel()+". مرّر إلى الأسفل لتسمع كل محطة.";
+  say("محطات رحلتي");speak(m);
+  var f=list.querySelector("button");
+  if(f){try{f.focus()}catch(x){}}
+}
+function locAsk(){
+  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع.");return}
+  announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
+  try{
+    navigator.geolocation.getCurrentPosition(function(pos){
+      trip.on=true;trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
+      buildStations();syncReached();saveTrip();paintTrip();
+      var a=stations[0];
+      var m="تم تحديد موقعك. تبدأ رحلتك الافتراضية من هنا. أقرب محطة: "+(a?a.n+"، تبعد "+kmWords(a.d):"")+". المسافات تقريبية، وطول خطوتك "+strideWords()+". الموقع يبقى على هاتفك.";
+      say(m);speak(m);
+    },function(err){
+      var m=err&&err.code===1?"لم يُسمح بالموقع. يمكنك السماح به من إعدادات المتصفح للموقع، ثم اضغط الزر مرة أخرى.":"تعذّر تحديد موقعك. تأكد من تشغيل الموقع في الهاتف وحاول مرة أخرى.";
+      announce(m);
+    },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+  }catch(x){announce("تعذّر تحديد الموقع.")}
+}
+function locClear(){
+  trip.on=false;trip.steps=0;trip.reached=0;trip.q=0;saveTrip();stations=[];paintTrip();
+  announce("حُذف موقعك ورحلتك من هذا الهاتف.");
+}
+function strideAdj(d){
+  var s=trip.stride+d;if(s<40)s=40;if(s>120)s=120;trip.stride=s;
+  if(trip.on){buildStations();syncReached()}
+  saveTrip();paintTrip();
+  announce("طول الخطوة التقريبي: "+strideWords());
 }
 
 /* ---------- guided calibration (10 steps, counted aloud) ---------- */
@@ -1114,6 +1317,13 @@ $("calibSkip").onclick=calibSkip;
 $("calibSkip0").onclick=calibSkip;
 $("calibNext").onclick=function(){calibShow(true)};
 $("calClear").onclick=clearCal;
+$("locBtn").onclick=locAsk;
+$("tripBtn").onclick=tripOpen;
+$("tripBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
+$("locClear").onclick=locClear;
+$("strideP").onclick=function(){strideAdj(5)};
+$("strideM").onclick=function(){strideAdj(-5)};
+$("tripBox").addEventListener("focus",function(){this.setAttribute("aria-label",tripLabel())});
 $("tSpeech").onclick=toggleSpeech;
 $("tFx").onclick=toggleFx;
 $("tVib").onclick=toggleVib;
@@ -1127,11 +1337,12 @@ function boxSpoken(t){
   if(id==="timeBox")return labelTime();
   if(id==="flameBox")return flameLabel();
   if(id==="goalBox")return goalLabel();
+  if(id==="tripBox")return tripLabel();
   return t.getAttribute("aria-label")||"";
 }
 function isSayable(t){
   if(!t||!t.matches)return false;
-  return t.matches(".box")||(t.matches("button")&&t.closest&&t.closest("#weekList,#badgeList"));
+  return t.matches(".box")||(t.matches("button")&&t.closest&&t.closest("#weekList,#badgeList,#tripList"));
 }
 document.addEventListener("focusin",function(e){
   var t=e.target;
@@ -1146,7 +1357,7 @@ document.addEventListener("click",function(e){
   var tx=boxSpoken(t);
   if(tx){t.setAttribute("aria-label",tx);speak(tx)}
 });
-loadLog();loadCal();loadMot();
+loadLog();loadCal();loadMot();loadTrip();buildStations();syncReached();paintTrip();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
 paintFlame();paintGoal();
