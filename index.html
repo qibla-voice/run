@@ -48,12 +48,13 @@ a.secbtn:focus-visible{outline:4px solid #fff}
 #modeView p{font-size:1.35rem;line-height:1.7;margin:0}
 #modeWorld,#modeLoc{min-height:100px;font-size:1.6rem}
 #modeStart{min-height:110px;font-size:2rem}
-#modeWorldNote,#modeLocNote{font-size:1.15rem;color:#ddd;line-height:1.6}
+.mnote{display:block;font-size:1.1rem;font-weight:normal;color:#f5c542;line-height:1.7;margin-top:8px;text-align:center}
 #modeWorld[aria-checked='true'],#modeLoc[aria-checked='true']{border:4px solid #f5c542}
-#cheerBox{border:3px solid #f5c542;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#cheerBox{position:fixed;inset:0;z-index:9999;background:#000;border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow:auto}
 #cheerBox[hidden]{display:none}
-#cheerTxt{margin:0;font-size:1.35rem;line-height:1.6;color:#f5c542;text-align:center}
-#cheerBtn{min-height:92px;font-size:1.7rem}
+#cheerTxt{margin:0;font-size:1.5rem;line-height:1.7;color:#f5c542;text-align:center}
+#cheerBtn{min-height:120px;font-size:1.9rem}
+body.cheerOn{overflow:hidden}
 #tripBox[hidden]{display:none}
 #tripView{display:flex;flex-direction:column;gap:12px}
 #tripView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
@@ -94,6 +95,10 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </style>
 </head>
 <body>
+<div id="cheerBox" hidden role="dialog" aria-modal="true" aria-label="شارة جديدة" aria-live="polite" aria-atomic="true">
+<p id="cheerTxt"></p>
+<button id="cheerBtn">خذ الشارة</button>
+</div>
 <div id="mainView">
 <h1>عداد الجري بالصوت</h1>
 <div class="row">
@@ -120,10 +125,6 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <div id="lock" role="status" aria-live="polite">الشاشة: لم يبدأ العد بعد</div>
 <div id="msg" role="status" aria-live="polite"></div>
-<div id="cheerBox" hidden role="status" aria-live="polite" aria-atomic="true">
-<p id="cheerTxt"></p>
-<button id="cheerBtn">خذ الشارة</button>
-</div>
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="cal">إعادة معايرة العداد</button>
 <button class="sec small" id="calClear">إلغاء المعايرة</button>
@@ -170,29 +171,43 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </section>
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
-<p>كل خطوة بتتحسب. اضغط «ابدأ»، اختار وضعك، وسيب الموبايل في جيبك.</p>
-<p>عدادك بيعدّ خطواتك، وبيشجّعك بصوته كل خمسين خطوة.</p>
-<p>كل شارة بتفتحها بتاخدك لمحطة جديدة في رحلتك، ورحلتك في مصر ودول العالم.</p>
-<p>يوم ورا يوم، خطوتك بتقرّبك.</p>
-<p>يلا نبدأ.</p>
+<p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
+<p>طريقة الاستخدام: اضغط زر «بدء الجري». تظهر لك شاشة الاختيار: «وضع المحطات الافتراضية»، أو «وضع الموقع». اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة، وسيعمل العدّاد وحده.</p>
+<p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
+<p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك مربوطة بمحطة.</p>
+<p>ولكل حدث صوت واهتزاز قصير مختلف.</p>
 <button id="introStart">بدء الجري</button>
 </section>
 <section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
 <h2>اختر وضعك</h2>
 <p>اختر وضعًا أولًا، ثم اضغط زر «بدء» في الأسفل. لن يبدأ العدّ قبل ذلك.</p>
 <div role="radiogroup" aria-label="الوضعان">
-<button id="modeWorld" role="radio" aria-checked="false">وضع المحطات الافتراضية</button>
-<p id="modeWorldNote">تمشي بين معالم في مصر ودول العالم، ولا يُطلب موقعك.</p>
-<button id="modeLoc" role="radio" aria-checked="false">وضع الموقع</button>
-<p id="modeLocNote">يبدأ من مكانك، ويطلب موقعك مرة واحدة.</p>
+<button id="modeWorld" role="radio" aria-checked="false">وضع المحطات الافتراضية<span class="mnote">تمشي بين معالم في مصر ودول العالم. لا يُطلب موقعك، ولا تحتاج إنترنت.</span></button>
+<button id="modeLoc" role="radio" aria-checked="false">وضع الموقع<span class="mnote">يطلب إذن الموقع مرة واحدة فقط. يبني رحلة متصلة تبدأ من مكانك، وكل محطة بعد المحطة التي قبلها. الموقع يُخزَّن على هاتفك وحده، ولا يوجد تتبع، ويمكنك حذف الموقع والرحلة من الإعدادات المتقدمة.</span></button>
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js"></script>
+<script src="sfx.js?v=9"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
 (function(){
 var $=function(i){return document.getElementById(i)};
+var BUILD="v9";
+/* An old copy of sfx.js held by the browser or the service worker is what makes
+   the page play the wrong sound. If the file on the server is newer than this
+   page, reload once by itself. */
+function checkBuild(){
+  try{
+    if(sessionStorage.getItem("run.upd")===BUILD)return;
+    fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+      var v=(t||"").trim();
+      if(v&&v!==BUILD){
+        try{sessionStorage.setItem("run.upd",BUILD)}catch(e){}
+        location.replace(location.pathname+"?u="+Date.now());
+      }
+    }).catch(function(){});
+  }catch(x){}
+}
 /* TEMP wipe for the tester's trial data. Remove this block after testing.
    Runs once, on the first open after this version. It clears the step log (today and past days),
    the flame/streak and the badges, and resets the trip distance. It keeps the settings,
@@ -364,13 +379,23 @@ function sfxPreload(){
     })(k,SFXDATA[k]);
   }
 }
+var sfxUntil=0,sfxTimer=null;
 function sfx(n){
   var AC=actxGet();
   if(!AC||!SFX[n])return false;
+  var wait=(sfxUntil-AC.currentTime)*1000;
+  if(wait>15){
+    /* one sound at a time: a second cue waits for the first to finish, so two
+       sounds never play over each other */
+    if(sfxTimer)clearTimeout(sfxTimer);
+    sfxTimer=setTimeout(function(){sfx(n)},Math.round(wait)+20);
+    return true;
+  }
   try{
     var src=AC.createBufferSource(),g=AC.createGain();
     src.buffer=SFX[n];g.gain.value=0.95;
     src.connect(g);g.connect(AC.destination);src.start(0);
+    sfxUntil=AC.currentTime+(SFX[n].duration||1)+0.05;
     return true;
   }catch(x){return false}
 }
@@ -613,22 +638,57 @@ function cheerLine(){
   var extra="";
   return c+extra+" وصلت إلى شارة "+nm+". اضغط زر خذ الشارة لتأخذها.";
 }
-var cheerOpen=false;
+var cheerOpen=false,cheerPushed=false,cheerPopIgnore=false;
+/* The badge box is a screen of its own: it covers the whole page, everything
+   else is hidden from the screen reader and from touch, and the only thing that
+   can be reached inside it is the «خذ الشارة» button. */
+var CHEER_HIDE=["mainView","weekView","badgeView","introView","calibIntro","calibView","tripView","modeView"];
+function cheerInert(on){
+  for(var i=0;i<CHEER_HIDE.length;i++){
+    var el=$(CHEER_HIDE[i]);
+    if(!el)continue;
+    try{
+      if(on){el.setAttribute("inert","");el.setAttribute("aria-hidden","true")}
+      else{el.removeAttribute("inert");el.removeAttribute("aria-hidden")}
+    }catch(x){}
+  }
+  try{
+    if(on)document.body.classList.add("cheerOn");
+    else document.body.classList.remove("cheerOn");
+  }catch(x){}
+}
 function paintCheer(){
   var box=$("cheerBox");
   if(!box)return;
-  if(!mot.pending||!mot.pending.length){box.hidden=true;$("cheerTxt").textContent="";cheerOpen=false;return}
+  if(!mot.pending||!mot.pending.length){
+    var was=cheerOpen;
+    box.hidden=true;$("cheerTxt").textContent="";cheerOpen=false;
+    if(was){
+      cheerInert(false);
+      if(cheerPushed){cheerPushed=false;cheerPopIgnore=true;try{history.back()}catch(x){}}
+      try{$(running?"stop":"start").focus()}catch(x){}
+    }
+    return;
+  }
   $("cheerTxt").textContent=cheerLine();
-  box.hidden=false;
+  if(box.hidden){box.hidden=false;cheerInert(true)}
   if(!cheerOpen){
     cheerOpen=true;
+    try{history.pushState({cheer:1},"");cheerPushed=true}catch(x){}
     if(running){sfx("box");buzz(VIB.box)}
-    /* the box sits low on a long page: bring it to the screen and put the
-       cursor on its button, otherwise it cannot be found by touch or by TalkBack */
-    try{box.scrollIntoView({block:"center"})}catch(x){}
     try{$("cheerBtn").focus()}catch(x){}
   }
 }
+/* keep the cursor inside the box: nothing else on the page can take it */
+document.addEventListener("focusin",function(e){
+  if(!cheerOpen)return;
+  var b=$("cheerBtn");
+  if(b&&e.target!==b){try{b.focus()}catch(x){}}
+},true);
+document.addEventListener("keydown",function(e){
+  if(!cheerOpen)return;
+  if(e.key==="Tab"||e.keyCode===9){e.preventDefault();try{$("cheerBtn").focus()}catch(x){}}
+},true);
 function takeBadge(id){
   var at=mot.pending?mot.pending.indexOf(id):-1;
   if(at<0)return false;
@@ -771,6 +831,24 @@ function paint(){
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
   paintFlame();paintGoal();
+  try{syncWeek()}catch(x){}
+}
+/* «تقدمي» stays live while it is open: today's row follows the counter step by
+   step, with no reload. */
+function syncWeek(){
+  if(openView!=="week")return;
+  var b=$("weekToday");
+  if(!b)return;
+  var T=ensureToday(),done=dayTotal(),goal=T.e.goal,st;
+  if(T.e.met||done>=goal)st="كملت هدف اليوم";
+  else if(done>=goal/2)st="نصف الهدف";
+  else if(done>0)st="أقل من النصف";
+  else st="لم يبدأ بعد";
+  var lab="اليوم — "+dateLabel(parseKey(T.key));
+  var shown=lab+" — الهدف "+goal+" · أنجزت "+done+" · "+st;
+  var spoken=lab+": الهدف "+stepsWords(goal)+"، أنجزت "+stepsWords(done)+"، "+st;
+  if(b.textContent!==shown)b.textContent=shown;
+  if(b.getAttribute("aria-label")!==spoken)b.setAttribute("aria-label",spoken);
 }
 function paintButtons(){
   $("start").disabled=running;
@@ -995,6 +1073,8 @@ function closeView(fromPop){
   else if(name==="intro"){try{$("helpBtn").focus()}catch(x){}}
 }
 window.addEventListener("popstate",function(){
+  if(cheerPopIgnore){cheerPopIgnore=false;return}
+  if(cheerOpen){try{history.pushState({cheer:1},"")}catch(x){} return}
   if(openView)closeView(true);
 });
 
@@ -1035,6 +1115,7 @@ function weekOpen(){
     btn.type="button";
     btn.setAttribute("aria-label",spoken);
     btn.textContent=shown;
+    if(isToday)btn.id="weekToday";
     li.appendChild(btn);
     list.appendChild(li);
   }
@@ -1229,8 +1310,9 @@ function stop(){
   elapsed=(Date.now()-t0)/1000;
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
-  sfx("end");buzz(VIB.end);
-  setTimeout(function(){sfx("cheer");buzz(VIB.cheer)},1600);
+  /* One sound only at the end of the run: design5/05-goalreached.ogg, byte for
+     byte. No generated cue, no second playback, no repeat. */
+  sfx("cheer");buzz(VIB.cheer);
   var now=new Date();
   var tk=dkey(now),yk=dkey(addDays(now,-1));
   var lines=[];
@@ -1905,7 +1987,7 @@ $("tVib").onclick=toggleVib;
 loadLog();loadCal();loadMot();loadTrip();buildStations();syncReached();paintTrip();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
-paintFlame();paintGoal();checkBadges();paintCheer();
+paintFlame();paintGoal();checkBadges();paintCheer();checkBuild();
 try{
   var tdy=store.days[dkey(new Date())];
   if(tdy&&tdy.s>0)showLines(["اليوم: "+stepsWords(tdy.s)+" حتى الآن."]);
