@@ -240,7 +240,7 @@ function paintButtons(){
 
 /* ---------- step detection ---------- */
 var gx=0,gy=0,gz=0,gInit=false,sv=0,above=false,tUp=0,peakMax=0,lastStep=0,ivs=[],rej=0,linearOnly=false,peaks=[];
-var MIN_GAP=260,FAST_GAP=210,MINW=70,MAXW=900,MAXPEAK=40;
+var MIN_GAP=250,FAST_GAP=200,MINW=70,MAXW=900,MAXPEAK=40;
 function ampRef(){
   if(peaks.length<3)return 0;
   var a=peaks.slice(-5).sort(function(x,y){return x-y});
