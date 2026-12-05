@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:,">
 <title>عداد الجري بالصوت</title>
-<meta name="description" content="عداد خطوات ووقت للجري بالصوت: يعد خطواتك ويقول لك الوقت وسرعتك ويقارنك بامبارح. متوافق مع قارئ الشاشة للمكفوفين.">
+<meta name="description" content="عداد خطوات ووقت للجري بالصوت: يعدّ خطواتك ويخبرك بالوقت والسرعة ويقارنك بالأمس، وفيه أهداف يومية وشعلة حماس. متوافق مع قارئ الشاشة للمكفوفين.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:#fff;font-family:system-ui,"Noto Naskh Arabic",Arial,sans-serif}
@@ -16,10 +16,16 @@ h1{font-size:1.6rem;margin:0;text-align:center}
 .box{border:2px solid #fff;border-radius:16px;padding:12px;text-align:center}
 .box .l{font-size:1.05rem;color:#ddd}
 .box .v{font-size:2.5rem;font-weight:bold;margin-top:4px;font-variant-numeric:tabular-nums}
+.box .sub{font-size:1.1rem;color:#f5c542;margin-top:6px}
+.bar{height:18px;background:#333;border-radius:9px;margin-top:10px;overflow:hidden}
+#goalFill{height:100%;width:0%;background:#f5c542;border-radius:9px}
+.flame{font-size:2.6rem}
+.flameOff{opacity:.35;filter:grayscale(1)}
 button{font:inherit;width:100%;min-height:92px;border-radius:20px;border:0;background:#5a0f24;color:#f5c542;font-size:1.7rem;font-weight:bold;padding:10px;cursor:pointer}
 button:disabled{opacity:.45}
 button.sec{background:#222;color:#fff;border:2px solid #555}
 button:focus-visible{outline:4px solid #fff}
+.tg{display:flex;flex-direction:column;gap:10px}
 .tg button{min-height:76px;font-size:1.2rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 .tg button[aria-checked="true"]{background:#5a0f24;color:#f5c542;border-color:#f5c542}
 #msg{min-height:1.6em;text-align:center;font-size:1.15rem;color:#f5c542}
@@ -34,17 +40,26 @@ button:focus-visible{outline:4px solid #fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 #calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
-#weekView[hidden]{display:none}
-#weekView{display:flex;flex-direction:column;gap:12px}
-#weekView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
-#weekList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-#weekList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
-#weekList button:focus-visible{outline:4px solid #f5c542}
+#weekView[hidden],#badgeView[hidden],#introView[hidden]{display:none}
+#weekView,#badgeView{display:flex;flex-direction:column;gap:12px}
+#weekView h2,#badgeView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
+#weekList,#badgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#weekList button,#badgeList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
+#weekList button:focus-visible,#badgeList button:focus-visible{outline:4px solid #f5c542}
+#badgeList button.won{border-color:#f5c542;color:#f5c542}
+#introView{display:flex;flex-direction:column;gap:14px}
+#introView h2{font-size:2.2rem;margin:0;text-align:center;color:#f5c542}
+#introView p{font-size:1.4rem;line-height:1.7;margin:0;color:#fff}
+#introStart{min-height:110px;font-size:2rem}
 </style>
 </head>
 <body>
 <div id="mainView">
 <h1>عداد الجري بالصوت</h1>
+<div class="row">
+<div class="box" id="flameBox" role="group" tabindex="0" aria-label="الشعلة: مطفأة"><div class="l" aria-hidden="true">الشعلة</div><div class="v flame flameOff" id="flameV" aria-hidden="true">🔥 0</div></div>
+<div class="box" id="goalBox" role="group" tabindex="0" aria-label="هدف اليوم"><div class="l" aria-hidden="true">هدف اليوم</div><div class="v" id="goalV" aria-hidden="true">300</div><div class="bar" aria-hidden="true"><div id="goalFill"></div></div><div class="sub" id="goalSub" aria-hidden="true">0 من 300</div></div>
+</div>
 <div class="row">
 <div class="box" id="stepsBox" role="group" tabindex="0" aria-label="الخطوات: صفر"><div class="l" aria-hidden="true">الخطوات</div><div class="v" id="steps" aria-hidden="true">0</div></div>
 <div class="box" id="timeBox" role="group" tabindex="0" aria-label="الوقت: صفر ثانية"><div class="l" aria-hidden="true">الوقت</div><div class="v" id="time" aria-hidden="true">0:00</div></div>
@@ -52,48 +67,77 @@ button:focus-visible{outline:4px solid #fff}
 <button id="start">ابدأ</button>
 <button class="sec" id="stop" disabled>إيقاف</button>
 <button class="sec" id="reset" disabled>تصفير</button>
-<button class="sec" id="week">آخر سبع أيام</button>
+<button class="sec" id="week">الأسبوع القادم</button>
+<button class="sec" id="badgesBtn">جوائزي</button>
 <button class="sec" id="cal">معايرة</button>
+<button class="sec" id="helpBtn">شرح الاستخدام</button>
 <div class="tg" role="group" aria-label="الإعدادات">
-<button id="tSpeech" role="switch" aria-checked="true">الناطق: شغال</button>
+<button id="tSpeech" role="switch" aria-checked="true">الناطق: يعمل</button>
+<button id="tFx" role="switch" aria-checked="true">المؤثرات: تعمل</button>
+<button id="tVib" role="switch" aria-checked="true">الاهتزاز: يعمل</button>
 </div>
-<div id="lock" role="status" aria-live="polite">الشاشة: لسه ما بدأتش</div>
+<div id="lock" role="status" aria-live="polite">الشاشة: لم يبدأ العد بعد</div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="calPanel" hidden>
-<p id="calInfo">العداد قال: 0 خطوة</p>
+<p id="calInfo">العداد سجّل: 0 خطوة</p>
 <div class="grid2">
-<button id="calP10">زود عشرة</button>
-<button id="calM10">قلل عشرة</button>
-<button id="calP1">زود واحد</button>
-<button id="calM1">قلل واحد</button>
+<button id="calP10">زِد عشرة</button>
+<button id="calM10">أنقص عشرة</button>
+<button id="calP1">زِد واحدًا</button>
+<button id="calM1">أنقص واحدًا</button>
 </div>
-<button id="calOk">تمام</button>
+<button id="calOk">تأكيد</button>
 <button class="sec" id="calClear">إلغاء المعايرة</button>
-<button class="sec" id="calClose">قفل</button>
+<button class="sec" id="calClose">إغلاق</button>
 </div>
 <p id="calState"></p>
-<div id="log" aria-label="سجل آخر الأيام"></div>
-<p id="hint">سيب الشاشة مفتوحة أثناء الجري. كل حاجة بتتسجل على تليفونك.</p>
+<div id="log" aria-label="آخر الرسائل"></div>
+<p id="hint">أبقِ الشاشة مفتوحة أثناء الجري. كل شيء يُحفظ على هاتفك.</p>
 </div>
-<section id="weekView" hidden aria-label="آخر سبع أيام">
-<h2>آخر سبع أيام</h2>
+<section id="weekView" hidden aria-label="الأسبوع القادم">
+<h2>الأسبوع القادم</h2>
 <ul id="weekList"></ul>
-<button id="weekBack">رجوع للعداد</button>
+<button id="weekBack">العودة إلى العداد</button>
+</section>
+<section id="badgeView" hidden aria-label="جوائزي">
+<h2>جوائزي</h2>
+<ul id="badgeList"></ul>
+<button id="badgeBack">العودة إلى العداد</button>
+</section>
+<section id="introView" hidden aria-label="شرح الاستخدام">
+<h2>عداد الجري بالصوت</h2>
+<p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
+<p>طريقة الاستخدام: اضغط الزر «ابدأ في الجري» في الأسفل. ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
+<p>لكل يوم هدف. هدف اليوم الأول ثلاثمئة خطوة، ثم يكبر الهدف يومًا بعد يوم. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتشتعل الشعلة وتكبر كل يوم تبلغ فيه هدفك. إذا غبت يومين أو ثلاثة أيام متتالية دون بلوغ الهدف، تنطفئ الشعلة وتبدأ من جديد.</p>
+<button id="introStart">ابدأ في الجري</button>
 </section>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
 (function(){
 var $=function(i){return document.getElementById(i)};
-var opt={speech:true};
-function loadOpt(){try{var v=localStorage.getItem('run.speech');if(v==='0')opt.speech=false;else if(v==='1')opt.speech=true}catch(x){}}
-function saveOpt(){try{localStorage.setItem('run.speech',opt.speech?'1':'0')}catch(x){}}
+var opt={speech:true,fx:true,vib:true};
+function loadOpt(){
+  try{
+    var v=localStorage.getItem('run.speech');if(v==='0')opt.speech=false;
+    var f=localStorage.getItem('run.fx');if(f==='0')opt.fx=false;
+    var b=localStorage.getItem('run.vib');if(b==='0')opt.vib=false;
+  }catch(x){}
+}
+function saveOpt(){
+  try{
+    localStorage.setItem('run.speech',opt.speech?'1':'0');
+    localStorage.setItem('run.fx',opt.fx?'1':'0');
+    localStorage.setItem('run.vib',opt.vib?'1':'0');
+  }catch(x){}
+}
 loadOpt();
 
 /* ---------- Arabic numbers ---------- */
-var ONES=["","واحد","اتنين","تلات","أربع","خمس","ست","سبع","تمان","تسع"];
-var TEENS=["عشر","حداشر","اتناشر","تلتاشر","أربعتاشر","خمستاشر","ستاشر","سبعتاشر","تمنتاشر","تسعتاشر"];
-var TENS=["","عشر","عشرين","تلاتين","أربعين","خمسين","ستين","سبعين","تمانين","تسعين"];
-var HUND=["","مية","ميتين","تلتمية","أربعمية","خمسمية","ستميه","سبعمية","تمنميه","تسعمية"];
+var ONES=["","واحد","اثنان","ثلاث","أربع","خمس","ست","سبع","ثمان","تسع"];
+var TEENS=["عشر","إحدى عشرة","اثنتا عشرة","ثلاث عشرة","أربع عشرة","خمس عشرة","ست عشرة","سبع عشرة","ثماني عشرة","تسع عشرة"];
+var MASC=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"];
+var TENS=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+var HUND=["","مئة","مئتان","ثلاثمئة","أربعمئة","خمسمئة","ستمئة","سبعمئة","ثمانمئة","تسعمئة"];
 function u99(n){
   if(n<10)return ONES[n];
   if(n<20)return TEENS[n-10];
@@ -106,8 +150,9 @@ function numWords(n){
   var out=[],th=Math.floor(n/1000),r=n%1000;
   if(th>0){
     if(th===1)out.push("ألف");
-    else if(th===2)out.push("ألفين");
-    else out.push(u99(th)+" آلاف");
+    else if(th===2)out.push("ألفان");
+    else if(th<=10)out.push(MASC[th]+" آلاف");
+    else out.push(u99(th)+" ألف");
   }
   if(r>0){
     var h=Math.floor(r/100),rest=r%100,s="";
@@ -120,15 +165,21 @@ function numWords(n){
 function stepsWords(n){
   n=Math.floor(n);
   if(n===1)return "خطوة واحدة";
-  if(n===2)return "خطوتين";
+  if(n===2)return "خطوتان";
   var r=n%100;
   if(r>=3&&r<=10)return numWords(n)+" خطوات";
   return numWords(n)+" خطوة";
 }
+function daysWords(n){
+  if(n===1)return "يوم واحد";
+  if(n===2)return "يومان";
+  if(n<=10)return MASC[n]+" أيام";
+  return numWords(n)+" يوم";
+}
 function secWords(s){
   if(s===1)return "ثانية واحدة";
-  if(s===2)return "ثانيتين";
-  if(s<11)return numWords(s)+" ثواني";
+  if(s===2)return "ثانيتان";
+  if(s<11)return numWords(s)+" ثوانٍ";
   return numWords(s)+" ثانية";
 }
 function timeWords(sec){
@@ -136,8 +187,8 @@ function timeWords(sec){
   var m=Math.floor(sec/60),s=sec%60,t="";
   if(m===0)return s===0?"صفر ثانية":secWords(s);
   if(m===1)t="دقيقة";
-  else if(m===2)t="دقيقتين";
-  else if(m<=10)t=numWords(m)+" دقايق";
+  else if(m===2)t="دقيقتان";
+  else if(m<=10)t=numWords(m)+" دقائق";
   else t=numWords(m)+" دقيقة";
   if(s>0)t+=" و"+secWords(s);
   return t;
@@ -176,6 +227,34 @@ function speakLines(lines){
   try{speechSynthesis.cancel()}catch(x){}
   for(var i=0;i<lines.length;i++){try{speechSynthesis.speak(mkU(lines[i]))}catch(x){}}
 }
+
+/* ---------- sound fx + vibration ---------- */
+var actx=null;
+function chime(){
+  if(!opt.fx)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!actx)actx=new AC();
+    if(actx.state==="suspended")actx.resume();
+    var t=actx.currentTime;
+    var notes=[660,880,990];
+    for(var i=0;i<notes.length;i++){
+      var o=actx.createOscillator(),g=actx.createGain(),st=t+i*0.13;
+      o.type="sine";o.frequency.value=notes[i];
+      g.gain.setValueAtTime(0.001,st);
+      g.gain.exponentialRampToValueAtTime(0.25,st+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,st+0.18);
+      o.connect(g);g.connect(actx.destination);
+      o.start(st);o.stop(st+0.2);
+    }
+  }catch(x){}
+}
+function vib(){
+  if(!opt.vib)return;
+  try{if(navigator.vibrate)navigator.vibrate([150,80,150])}catch(x){}
+}
+
 function say(t){$("msg").textContent=t}
 function announce(t){say(t);speak(t)}
 function showLines(lines){
@@ -215,12 +294,147 @@ function bestKey(){
 }
 function recordSession(now,st,sec){
   var k=dkey(now);
-  if(!store.days[k])store.days[k]={s:0,t:0};
+  if(!store.days[k])store.days[k]={s:0,t:0,goal:goalFor(mot.idx),met:false};
   store.days[k].s+=st;
   store.days[k].t+=Math.round(sec);
   store.sessions.push({d:k,s:st,t:Math.round(sec)});
   if(store.sessions.length>300)store.sessions=store.sessions.slice(-300);
   saveLog();
+}
+
+/* ---------- goals, flame, badges ---------- */
+var LADDER=[300,500,1000,1500,2000,3000,5000];
+function goalFor(i){
+  if(i<LADDER.length)return LADDER[i];
+  var g=5000+(i-(LADDER.length-1))*1000;
+  return g>10000?10000:g;
+}
+var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{}};
+function loadMot(){
+  try{
+    var v=JSON.parse(localStorage.getItem("run.mot.v1")||"null");
+    if(v&&typeof v==="object"){
+      mot.idx=v.idx|0;if(mot.idx<0)mot.idx=0;if(mot.idx>20)mot.idx=20;
+      mot.streak=v.streak|0;if(mot.streak<0)mot.streak=0;
+      mot.bestStreak=v.bestStreak|0;
+      mot.lastMet=v.lastMet||null;
+      mot.badges=(v.badges&&typeof v.badges==="object")?v.badges:{};
+    }
+  }catch(x){}
+}
+function saveMot(){try{localStorage.setItem("run.mot.v1",JSON.stringify(mot))}catch(x){}}
+function ensureToday(){
+  var tk=dkey(new Date());
+  var e=store.days[tk];
+  if(!e){e={s:0,t:0,goal:goalFor(mot.idx),met:false};store.days[tk]=e;saveLog()}
+  else if(typeof e.goal!=="number"){e.goal=goalFor(mot.idx);saveLog()}
+  return {key:tk,e:e};
+}
+function dayTotal(){
+  var T=ensureToday();
+  return T.e.s+(running?steps:0);
+}
+var BADGES=[
+ {id:"first",name:"البداية",desc:"أنهيت أول جري لك"},
+ {id:"d1000",name:"الألف",desc:"بلغت ألف خطوة في يوم واحد"},
+ {id:"s3",name:"شعلة ثلاثة أيام",desc:"بلغت هدفك ثلاثة أيام متتالية"},
+ {id:"s7",name:"شعلة أسبوع",desc:"بلغت هدفك سبعة أيام متتالية"},
+ {id:"s30",name:"شعلة شهر",desc:"بلغت هدفك ثلاثين يومًا متتالية"},
+ {id:"d10000",name:"العشرة آلاف",desc:"بلغت عشرة آلاف خطوة في يوم واحد"}
+];
+function earnBadge(id){
+  if(mot.badges[id])return false;
+  mot.badges[id]=dkey(new Date());
+  saveMot();
+  return true;
+}
+function badgeName(id){
+  for(var i=0;i<BADGES.length;i++)if(BADGES[i].id===id)return BADGES[i].name;
+  return id;
+}
+function checkBadges(){
+  var news=[],T=ensureToday();
+  if(mot.streak>=3&&earnBadge("s3"))news.push(badgeName("s3"));
+  if(mot.streak>=7&&earnBadge("s7"))news.push(badgeName("s7"));
+  if(mot.streak>=30&&earnBadge("s30"))news.push(badgeName("s30"));
+  if(T.e.s>=1000&&earnBadge("d1000"))news.push(badgeName("d1000"));
+  if(T.e.s>=10000&&earnBadge("d10000"))news.push(badgeName("d10000"));
+  var i,has=false;
+  for(i=0;i<store.sessions.length;i++){if(store.sessions[i].s>0){has=true;break}}
+  if(has&&earnBadge("first"))news.push(badgeName("first"));
+  return news;
+}
+var CHEERS=["أحسنت!","رائع!","ممتاز!","عمل جميل!","استمر!"];
+var cheerI=0;
+function cheer(){var c=CHEERS[cheerI%CHEERS.length];cheerI++;return c}
+function flameDays(){return daysWords(mot.streak)}
+function goalMet(){
+  var T=ensureToday();
+  if(T.e.met)return;
+  T.e.met=true;saveLog();
+  var yk=dkey(addDays(new Date(),-1));
+  var firstEver=!mot.lastMet;
+  var returning=!firstEver&&mot.lastMet!==yk;
+  if(mot.lastMet===yk)mot.streak+=1;else mot.streak=1;
+  if(mot.streak>mot.bestStreak)mot.bestStreak=mot.streak;
+  mot.lastMet=T.key;
+  mot.idx=mot.idx+1;if(mot.idx>20)mot.idx=20;
+  saveMot();
+  chime();vib();
+  var msg;
+  if(returning)msg=cheer()+" عدت! بلغت هدف اليوم: "+stepsWords(T.e.goal)+". اشتعلت الشعلة من جديد: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".";
+  else if(firstEver)msg=cheer()+" بلغت هدف اليوم: "+stepsWords(T.e.goal)+". هذه شعلتك الأولى: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".";
+  else msg=cheer()+" بلغت هدف اليوم: "+stepsWords(T.e.goal)+". عدد أيام الشعلة: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".";
+  var nb=checkBadges();
+  var lines=[msg];
+  for(var i=0;i<nb.length;i++)lines.push("حصلت على شارة: "+nb[i]+".");
+  say(msg);
+  speakLines(lines);
+  paintFlame();paintGoal();
+}
+function flameCheck(){
+  /* runs at page load: flame dies after 3 straight missed days */
+  var now=new Date(),tk=dkey(now);
+  if(!mot.lastMet)return;
+  if(mot.lastMet>=tk)return;
+  var gap=Math.round((parseKey(tk)-parseKey(mot.lastMet))/86400000);
+  if(gap>=3&&mot.streak>0){
+    var old=mot.streak;
+    mot.streak=0;mot.idx=0;saveMot();
+    var m="انطفأت الشعلة بعد "+daysWords(old)+". لا بأس، نشعلها من جديد بثلاثمئة خطوة اليوم.";
+    say(m);speak(m);
+  }else if(gap>=1&&gap<3&&mot.streak>0){
+    var left=3-gap;
+    say("الشعلة ما زالت مشتعلة: "+daysWords(mot.streak)+". فاتك "+(gap===1?"يومًا":"يومين")+" دون بلوغ الهدف. إن فاتك "+(left===1?"يوم آخر":"يومان آخران")+" تنطفئ الشعلة.");
+  }
+}
+
+/* ---------- flame + goal paint ---------- */
+function flameLabel(){
+  if(mot.streak===1)return "الشعلة: مشتعلة، اليوم الأول";
+  if(mot.streak>1)return "الشعلة: مشتعلة، "+daysWords(mot.streak)+" على التوالي";
+  return "الشعلة: مطفأة";
+}
+function goalLabel(){
+  var T=ensureToday();
+  var done=dayTotal();
+  if(T.e.met||done>=T.e.goal)return "هدف اليوم: "+stepsWords(T.e.goal)+". الهدف تحقق. أنجزت "+stepsWords(done);
+  return "هدف اليوم: "+stepsWords(T.e.goal)+". أنجزت "+stepsWords(done)+"، تبقى "+stepsWords(Math.max(0,T.e.goal-done));
+}
+function paintFlame(){
+  var v=$("flameV");
+  v.textContent="🔥 "+mot.streak;
+  v.className="v flame"+(mot.streak>0?"":" flameOff");
+  if(document.activeElement!==$("flameBox"))$("flameBox").setAttribute("aria-label",flameLabel());
+}
+function paintGoal(){
+  var T=ensureToday();
+  var done=dayTotal();
+  $("goalV").textContent=String(T.e.goal);
+  $("goalSub").textContent=done+" من "+T.e.goal;
+  var pct=T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
+  $("goalFill").style.width=pct+"%";
+  if(document.activeElement!==$("goalBox"))$("goalBox").setAttribute("aria-label",goalLabel());
 }
 
 /* ---------- calibration ---------- */
@@ -234,7 +448,7 @@ function loadCal(){
   }catch(x){}
 }
 function saveCal(){try{localStorage.setItem("run.cal",String(cal));localStorage.setItem("run.lastRaw",String(lastRaw))}catch(x){}}
-function paintCal(){ $("calState").textContent = cal===1 ? "المعايرة: مفيش (زي الأصل)" : "المعايرة: ×"+cal.toFixed(2); }
+function paintCal(){ $("calState").textContent = cal===1 ? "المعايرة: لا شيء (الوضع الأصلي)" : "المعايرة: ×"+cal.toFixed(2); }
 
 /* ---------- state ---------- */
 var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone=50;
@@ -248,6 +462,7 @@ function paint(){
   $("time").textContent=clock(elapsed);
   if(document.activeElement!==$("stepsBox"))$("stepsBox").setAttribute("aria-label",labelSteps());
   if(document.activeElement!==$("timeBox"))$("timeBox").setAttribute("aria-label",labelTime());
+  paintFlame();paintGoal();
 }
 function paintButtons(){
   $("start").disabled=running;
@@ -342,11 +557,14 @@ function addStep(){
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
   if(document.activeElement!==$("stepsBox"))$("stepsBox").setAttribute("aria-label",labelSteps());
+  paintGoal();
   if(steps>=nextMilestone){
     while(steps>=nextMilestone)nextMilestone+=50;
     lastAnnounce=Date.now();
     announce(stepsWords(steps)+"، "+timeWords(elapsed));
   }
+  var T=ensureToday();
+  if(!T.e.met&&dayTotal()>=T.e.goal)goalMet();
 }
 
 /* ---------- timer ---------- */
@@ -367,13 +585,13 @@ function tick(){
 /* ---------- wake lock ---------- */
 function paintLock(){
   var el=$("lock");
-  if(!running){el.textContent="الشاشة: العداد واقف";el.className=""}
-  else if(wakeOk===true){el.textContent="الشاشة: مفتوحة ومأمّنة، مش هتقفل";el.className=""}
-  else if(wakeOk===false){el.textContent="الشاشة: مش مقدر أمنعها تقفل";el.className="bad"}
-  else{el.textContent="الشاشة: بحاول أمنعها تقفل";el.className=""}
+  if(!running){el.textContent="الشاشة: العداد متوقف";el.className=""}
+  else if(wakeOk===true){el.textContent="الشاشة: مفتوحة ومؤمَّنة، لن تنطفئ";el.className=""}
+  else if(wakeOk===false){el.textContent="الشاشة: لا أستطيع منعها من الانطفاء";el.className="bad"}
+  else{el.textContent="الشاشة: أحاول منعها من الانطفاء";el.className=""}
 }
 function warnWake(){
-  var m="تنبيه: مش قادر أمنع الشاشة تقفل. سيب الشاشة مفتوحة، لأن العداد بيقف لو الشاشة قفلت.";
+  var m="تنبيه: لا أستطيع منع الشاشة من الانطفاء. أبقِ الشاشة مفتوحة، لأن العدّ يتوقف إذا انطفأت.";
   say(m);speak(m);
 }
 function requestLock(){
@@ -413,27 +631,139 @@ window.addEventListener("pageshow",lockHousekeeping);
 document.addEventListener("click",lockHousekeeping,true);
 document.addEventListener("touchstart",lockHousekeeping,true);
 
+/* ---------- views + history ---------- */
+var openView=null;
+function showView(name){
+  $("mainView").hidden=(name!==null);
+  $("weekView").hidden=(name!=="week");
+  $("badgeView").hidden=(name!=="badges");
+  $("introView").hidden=(name!=="intro");
+  if(name===null)$("calPanel").hidden=true;
+}
+function pushView(name){
+  openView=name;
+  try{history.pushState({runview:name},"")}catch(x){}
+  showView(name);
+}
+function closeView(fromPop){
+  var name=openView;
+  openView=null;
+  showView(null);
+  if(!fromPop){try{history.back()}catch(x){}}
+  if(name==="week"){try{$("week").focus()}catch(x){}}
+  else if(name==="badges"){try{$("badgesBtn").focus()}catch(x){}}
+  else if(name==="cal"){try{$("cal").focus()}catch(x){}}
+  else if(name==="intro"){try{$("helpBtn").focus()}catch(x){}}
+}
+window.addEventListener("popstate",function(){
+  if(openView)closeView(true);
+});
+
+/* ---------- week (forward) view ---------- */
+function weekOpen(){
+  var now=new Date(),i,list=$("weekList");
+  list.textContent="";
+  var T=ensureToday();
+  var base=mot.idx+(T.e.met?0:1);
+  for(i=0;i<7;i++){
+    var d=addDays(now,i),goal;
+    var lab,spoken,shown;
+    if(i===0){
+      lab="اليوم";goal=T.e.goal;
+      var done=dayTotal();
+      spoken=T.e.met||done>=goal
+        ?lab+": الهدف "+stepsWords(goal)+"، تحقق. أنجزت "+stepsWords(done)
+        :lab+": الهدف "+stepsWords(goal)+"، أنجزت "+stepsWords(done)+"، تبقى "+stepsWords(Math.max(0,goal-done));
+      shown=lab+" — الهدف "+goal+" · أنجزت "+done;
+    }else{
+      goal=goalFor(base+i-1);
+      lab=i===1?"غدًا":i===2?"بعد غد":dateLabel(d);
+      spoken=lab+": الهدف "+stepsWords(goal);
+      shown=lab+" — الهدف "+goal;
+    }
+    var li=document.createElement("li");
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.setAttribute("aria-label",spoken);
+    btn.textContent=shown;
+    li.appendChild(btn);
+    list.appendChild(li);
+  }
+  pushView("week");
+  var m="أهداف الأسبوع القادم. مرّر إلى الأسفل لتسمع كل يوم على حدة. وزر العودة إلى العداد في النهاية.";
+  say("الأسبوع القادم");speak(m);
+  var first=list.querySelector("button");
+  if(first){try{first.focus()}catch(x){}}
+}
+
+/* ---------- badges view ---------- */
+function badgesOpen(){
+  var list=$("badgeList"),i;
+  list.textContent="";
+  for(i=0;i<BADGES.length;i++){
+    var b=BADGES[i];
+    var won=mot.badges[b.id];
+    var lab=won
+      ?"شارة "+b.name+": حصلت عليها يوم "+dateLabel(parseKey(won))+"."
+      :"شارة "+b.name+": لم تحصل عليها بعد. "+b.desc+".";
+    var li=document.createElement("li");
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.setAttribute("aria-label",lab);
+    btn.textContent=(won?"🏅 ":"☆ ")+b.name+(won?" — حصلت عليها":" — بعد");
+    if(won)btn.className="won";
+    li.appendChild(btn);
+    list.appendChild(li);
+  }
+  pushView("badges");
+  say("جوائزي");speak("جوائزك وشاراتك. مرّر إلى الأسفل لتسمع كل شارة. وزر العودة إلى العداد في النهاية.");
+  var first=list.querySelector("button");
+  if(first){try{first.focus()}catch(x){}}
+}
+
+/* ---------- intro view ---------- */
+var introSeen=false;
+try{introSeen=localStorage.getItem("run.intro")==="1"}catch(x){}
+function markIntroSeen(){introSeen=true;try{localStorage.setItem("run.intro","1")}catch(x){}}
+function introGo(){
+  var wasFirst=!$("introView").hidden&&openView!=="intro";
+  if(openView==="intro")closeView(false);
+  else{showView(null)}
+  markIntroSeen();
+  start();
+}
+function helpOpen(){
+  pushView("intro");
+  say("شرح الاستخدام");
+  speak("شرح الاستخدام. مرّر إلى الأسفل لتسمع الشرح. وزر ابدأ في الجري في النهاية.");
+  try{$("introStart").focus()}catch(x){}
+}
+
 /* ---------- controls ---------- */
 function start(){
   if(running)return;
+  if(!$("introView").hidden&&openView!=="intro"){showView(null);markIntroSeen()}
   rawSteps=0;steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   running=true;wakeWarned=false;wakeOk=null;
   showLines([]);$("calPanel").hidden=true;
+  ensureToday();
   paint();paintButtons();paintLock();
   if(tickTimer)clearInterval(tickTimer);
   tickTimer=setInterval(tick,250);
   if(wakeRetry)clearInterval(wakeRetry);
   wakeRetry=setInterval(function(){if(running&&!wl)requestLock()},20000);
   var go=function(){
-    announce("بدأت العد. امشي أو اجري عادي.");
+    var T=ensureToday();
+    var open="بدأ العد. امشِ أو اركض كالمعتاد. هدف اليوم "+stepsWords(T.e.goal)+".";
+    announce(open);
     requestLock();
   };
   if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
     DeviceMotionEvent.requestPermission().then(function(r){
       if(r==="granted")go();
-      else{running=false;paintButtons();announce("من غير السماح بحساس الحركة مش هقدر أعد الخطوات.")}
-    }).catch(function(){running=false;paintButtons();announce("مش قادر أوصل لحساس الحركة.")});
+      else{running=false;paintButtons();announce("دون السماح بحساس الحركة لا أستطيع عدّ الخطوات.")}
+    }).catch(function(){running=false;paintButtons();announce("لا أستطيع الوصول إلى حساس الحركة.")});
   }else go();
 }
 function stop(){
@@ -449,9 +779,9 @@ function stop(){
   var now=new Date();
   var tk=dkey(now),yk=dkey(addDays(now,-1));
   var lines=[];
-  var t="وقفت. ";
+  var t="توقف العد. ";
   if(steps===0){
-    t+="مفيش خطوات متسجلة. الوقت "+timeWords(elapsed)+".";
+    t+="لا توجد خطوات مسجلة. الوقت "+timeWords(elapsed)+".";
   }else{
     var mins=elapsed/60,spm=mins>0.05?Math.round(steps/mins):0;
     t+=stepsWords(steps)+"، الوقت "+timeWords(elapsed)+"، متوسط السرعة "+numWords(spm)+" خطوة في الدقيقة.";
@@ -462,30 +792,41 @@ function stop(){
     recordSession(now,steps,elapsed);
     var tot=store.days[tk];
     if(!(tot.s===steps&&Math.abs(tot.t-Math.round(elapsed))<=1)){
-      lines.push("النهارده كله: "+stepsWords(tot.s)+" في "+timeWords(tot.t)+".");
+      lines.push("مجموع اليوم: "+stepsWords(tot.s)+" في "+timeWords(tot.t)+".");
     }
     var y=store.days[yk];
     if(!y||y.s<=0){
-      lines.push("مفيش تسجيل لامبارح، فمش هقدر أقارن.");
+      lines.push("لا يوجد تسجيل للأمس، فلا أستطيع المقارنة.");
     }else{
       var ds=tot.s-y.s,dt=tot.t-y.t;
-      var p1=ds>0?"زودت عن امبارح "+numWords(ds)+" خطوة":ds<0?"قلّيت عن امبارح "+numWords(-ds)+" خطوة":"نفس خطوات امبارح";
-      var p2=dt>0?"والوقت زاد "+timeWords(dt):dt<0?"والوقت قل "+timeWords(-dt):"والوقت زي امبارح";
-      lines.push("امبارح "+stepsWords(y.s)+" في "+timeWords(y.t)+". "+p1+"، "+p2+".");
+      var p1=ds>0?"زدت عن الأمس "+numWords(ds)+" خطوة":ds<0?"نقصت عن الأمس "+numWords(-ds)+" خطوة":"عدد الخطوات مثل الأمس";
+      var p2=dt>0?"والوقت زاد "+timeWords(dt):dt<0?"والوقت نقص "+timeWords(-dt):"والوقت مثل الأمس";
+      lines.push("الأمس: "+stepsWords(y.s)+" في "+timeWords(y.t)+". "+p1+"، "+p2+".");
     }
     var bk=bestKey();
     var others=0,k;
     for(k in store.days){if(k!==tk&&store.days[k].s>0)others++}
     if(bk===tk){
-      if(others===0)lines.push("ده أول يوم تسجله.");
-      else lines.push("ده أحسن يوم ليك لحد دلوقتي: "+stepsWords(tot.s)+".");
+      if(others===0)lines.push("هذا أول يوم تسجله.");
+      else lines.push("هذا أفضل يوم لك حتى الآن: "+stepsWords(tot.s)+".");
     }else if(bk){
-      lines.push("أحسن يوم ليك: "+stepsWords(store.days[bk].s)+" يوم "+dateLabel(parseKey(bk))+".");
+      lines.push("أفضل يوم لك: "+stepsWords(store.days[bk].s)+" يوم "+dateLabel(parseKey(bk))+".");
     }
+    var T=ensureToday();
+    if(T.e.met){
+      lines.push("تحقق هدف اليوم. الشعلة: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".");
+    }else{
+      var remain=T.e.goal-tot.s;
+      if(mot.streak>0)lines.push("الشعلة: "+flameDays()+". تبقى "+stepsWords(Math.max(0,remain))+" على هدف اليوم.");
+      else lines.push("تبقى "+stepsWords(Math.max(0,remain))+" على هدف اليوم: "+stepsWords(T.e.goal)+".");
+    }
+    var nb=checkBadges();
+    for(var bi=0;bi<nb.length;bi++)lines.push("حصلت على شارة: "+nb[bi]+".");
   }
   say(lines[0]);
   showLines(lines);
   speakLines(lines);
+  paintFlame();paintGoal();
 }
 function reset(){
   running=false;
@@ -497,56 +838,27 @@ function reset(){
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
-  announce("اتصفر. اضغط ابدأ لما تيجي تجري.");
-}
-function weekLog(){
-  var now=new Date(),i,list=$("weekList");
-  list.textContent="";
-  for(i=0;i<7;i++){
-    var d=addDays(now,-i),k=dkey(d);
-    var lab=i===0?"النهارده":i===1?"امبارح":dateLabel(d);
-    var e=store.days[k];
-    var has=!!(e&&e.s>0);
-    var spoken=lab+": "+(has?stepsWords(e.s)+" في "+timeWords(e.t):"مفيش جري");
-    var shown=lab+" — "+(has?String(e.s)+" خطوة · "+clock(e.t):"مفيش جري");
-    var li=document.createElement("li");
-    var btn=document.createElement("button");
-    btn.type="button";
-    btn.setAttribute("aria-label",spoken);
-    btn.textContent=shown;
-    li.appendChild(btn);
-    list.appendChild(li);
-  }
-  $("mainView").hidden=true;
-  $("weekView").hidden=false;
-  var m="آخر سبع أيام. اسحب لتحت تسمع كل يوم لوحده. وزرار رجوع للعداد في الآخر.";
-  say("آخر سبع أيام");speak(m);
-  var first=list.querySelector("button");
-  if(first){try{first.focus()}catch(x){}}
-}
-function closeWeek(){
-  $("weekView").hidden=true;
-  $("mainView").hidden=false;
-  try{$("week").focus()}catch(x){}
-  announce("رجعت للعداد.");
+  announce("تم التصفير. اضغط ابدأ عندما تريد الجري.");
 }
 
 /* ---------- calibration UI ---------- */
 var calTrue=0;
 function openCal(){
   if(lastRaw<=0){
-    announce("معنديش جري متسجل. اجري الأول وبعدين اضغط معايرة.");
+    announce("لا يوجد جري مسجل. اركض أولًا ثم اضغط معايرة.");
     return;
   }
   calTrue=Math.round(lastRaw*cal);
+  pushView("cal");
+  showView(null);
   $("calPanel").hidden=false;
   paintCalInfo();
-  var m="العداد قال "+stepsWords(calTrue)+". زود أو قلل لحد عدد خطواتك الحقيقي، وبعدين اضغط تمام.";
+  var m="العداد سجّل "+stepsWords(calTrue)+". زِد أو أنقص حتى يصبح عدد خطواتك الحقيقي، ثم اضغط تأكيد.";
   say(m);speak(m);
 }
 function paintCalInfo(){
-  $("calInfo").textContent="العداد قال: "+stepsWords(calTrue);
-  $("calInfo").setAttribute("aria-label","العداد قال "+stepsWords(calTrue));
+  $("calInfo").textContent="العداد سجّل: "+stepsWords(calTrue);
+  $("calInfo").setAttribute("aria-label","العداد سجّل "+stepsWords(calTrue));
 }
 function calAdjust(d){
   if($("calPanel").hidden)return;
@@ -554,47 +866,62 @@ function calAdjust(d){
   paintCalInfo();
   speak(stepsWords(calTrue));
 }
-function closeCal(){
-  $("calPanel").hidden=true;
-  announce("قفلت المعايرة.");
-}
 function applyCal(){
   if($("calPanel").hidden)return;
-  if(lastRaw<=0){closeCal();return}
+  if(lastRaw<=0){closeView(false);return}
   var f=calTrue/lastRaw;
   if(f<0.4)f=0.4;
   if(f>2.5)f=2.5;
   cal=f;
   saveCal();
   paintCal();
-  $("calPanel").hidden=true;
-  var m="تم. من دلوقتي العداد هيعدّل نفسه بالمعايرة دي: ×"+cal.toFixed(2)+".";
+  var m="تم. من الآن سيعدّل العداد نفسه بهذه المعايرة: ×"+cal.toFixed(2)+".";
+  closeView(false);
   say(m);speak(m);
 }
 function clearCal(){
   cal=1;saveCal();paintCal();
-  $("calPanel").hidden=true;
-  announce("المعايرة اتلغت. العداد رجع زي الأصل.");
+  closeView(false);
+  announce("أُلغيت المعايرة. عاد العداد كما كان.");
 }
 
-/* ---------- narrator toggle ---------- */
-var TG="tSpeech";
+/* ---------- toggles ---------- */
 function paintTg(){
-  var b=$(TG);
+  var b=$("tSpeech");
   b.setAttribute("aria-checked",opt.speech?"true":"false");
-  b.textContent="الناطق: "+(opt.speech?"شغال":"متوقف");
+  b.textContent="الناطق: "+(opt.speech?"يعمل":"متوقف");
+  var f=$("tFx");
+  f.setAttribute("aria-checked",opt.fx?"true":"false");
+  f.textContent="المؤثرات: "+(opt.fx?"تعمل":"متوقفة");
+  var v=$("tVib");
+  v.setAttribute("aria-checked",opt.vib?"true":"false");
+  v.textContent="الاهتزاز: "+(opt.vib?"يعمل":"متوقف");
 }
 function toggleSpeech(){
   opt.speech=!opt.speech;saveOpt();paintTg();
   if(!opt.speech){try{speechSynthesis.cancel()}catch(x){}say("الناطق متوقف")}
-  else{speak("الناطق شغال");say("الناطق شغال")}
+  else{speak("الناطق يعمل");say("الناطق يعمل")}
+}
+function toggleFx(){
+  opt.fx=!opt.fx;saveOpt();paintTg();
+  say("المؤثرات "+(opt.fx?"تعمل":"متوقفة"));
+  if(opt.fx){chime();speak("المؤثرات تعمل")}
+}
+function toggleVib(){
+  opt.vib=!opt.vib;saveOpt();paintTg();
+  say("الاهتزاز "+(opt.vib?"يعمل":"متوقف"));
+  if(opt.vib){vib();speak("الاهتزاز يعمل")}
 }
 
 $("start").onclick=start;
 $("stop").onclick=stop;
 $("reset").onclick=reset;
-$("week").onclick=weekLog;
-$("weekBack").onclick=closeWeek;
+$("week").onclick=weekOpen;
+$("weekBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
+$("badgesBtn").onclick=badgesOpen;
+$("badgeBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
+$("helpBtn").onclick=helpOpen;
+$("introStart").onclick=introGo;
 $("cal").onclick=openCal;
 $("calP10").onclick=function(){calAdjust(10)};
 $("calM10").onclick=function(){calAdjust(-10)};
@@ -602,12 +929,22 @@ $("calP1").onclick=function(){calAdjust(1)};
 $("calM1").onclick=function(){calAdjust(-1)};
 $("calOk").onclick=applyCal;
 $("calClear").onclick=clearCal;
-$("calClose").onclick=closeCal;
+$("calClose").onclick=function(){closeView(false);announce("أُغلقت المعايرة.")};
 $("tSpeech").onclick=toggleSpeech;
+$("tFx").onclick=toggleFx;
+$("tVib").onclick=toggleVib;
 $("stepsBox").addEventListener("focus",function(){this.setAttribute("aria-label",labelSteps())});
 $("timeBox").addEventListener("focus",function(){this.setAttribute("aria-label",labelTime())});
-loadLog();loadCal();
+$("flameBox").addEventListener("focus",function(){this.setAttribute("aria-label",flameLabel())});
+$("goalBox").addEventListener("focus",function(){this.setAttribute("aria-label",goalLabel())});
+loadLog();loadCal();loadMot();
+flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
+paintFlame();paintGoal();
+if(!introSeen){
+  showView("intro");
+  try{$("introStart").focus()}catch(x){}
+}
 window.addEventListener("devicemotion",onMotion,true);
 })();
 </script>
