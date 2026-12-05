@@ -152,6 +152,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
 <p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف. هدف اليوم الأول ثلاثمئة خطوة، ثم يكبر الهدف يومًا بعد يوم. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتشتعل الشعلة وتكبر كل يوم تبلغ فيه هدفك. إذا غبت يومين أو ثلاثة أيام متتالية دون بلوغ الهدف، تنطفئ الشعلة وتبدأ من جديد.</p>
+<p>الرحلة الافتراضية: كل خطواتك تقرّبك من محطات جديدة، ويشجعك التطبيق عند كل وصول. لها خياران. الأول، وهو العادي: رحلة بين مدن معروفة في أفريقيا وأوروبا وآسيا، بمسافات المشي على الأقدام. الثاني: اضغط زر «اسمح بالموقع»، فيقيس التطبيق المسافة بين موقعك وأماكن قريبة منك، وتصل إليها بخطواتك. موقعك يبقى على هاتفك ولا يُرسل لأحد.</p>
 <button id="introStart">بدء الجري</button>
 </section>
 <script>
@@ -927,17 +928,31 @@ var PLACES=[
  {n:"القاهرة",lat:30.04444444,lon:31.23583333},
  {n:"هرم خوفو في الجيزة",lat:29.97916667,lon:31.13416667}
 ];
-var trip={on:false,lat:0,lon:0,steps:0,stride:75,reached:0,q:0};
+/* Walking distances: OpenStreetMap foot routing (routing.openstreetmap.de, routed-foot), between city-centre coordinates from English Wikipedia, 5 Dec 2026. */
+var WORLD=[
+ {f:"القاهرة",t:"أهرامات الجيزة",len:14.9},
+ {f:"باريس",t:"فرساي",len:20.0},
+ {f:"روما",t:"تيفولي",len:31.9},
+ {f:"طوكيو",t:"يوكوهاما",len:32.9},
+ {f:"سول",t:"إنتشون",len:38.9},
+ {f:"أمستردام",t:"أوترخت",len:40.2},
+ {f:"كيب تاون",t:"ستيلينبوش",len:45.0},
+ {f:"الإسكندرية",t:"رشيد",len:66.6},
+ {f:"فيينا",t:"براتيسلافا",len:66.9},
+ {f:"الدار البيضاء",t:"الرباط",len:102.1},
+ {f:"بكين",t:"تيانجين",len:133.3}
+];
+var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0};
 function loadTrip(){
   try{
     var v=JSON.parse(localStorage.getItem("run.trip.v1")||"null");
     if(v&&typeof v==="object"){
-      trip.on=!!v.on;trip.lat=+v.lat||0;trip.lon=+v.lon||0;trip.steps=Math.max(0,v.steps|0);
+      trip.mode=v.mode==="loc"?"loc":"world";if(trip.mode==="loc"&&!(v.lat||v.lon))trip.mode="world";trip.lat=+v.lat||0;trip.lon=+v.lon||0;trip.steps=Math.max(0,v.steps|0);
       var st=+v.stride;if(isFinite(st)&&st>=40&&st<=120)trip.stride=Math.round(st);
     }
   }catch(x){}
 }
-function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({on:trip.on,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride}))}catch(x){}}
+function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({mode:trip.mode,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride}))}catch(x){}}
 function hav(la1,lo1,la2,lo2){
   var R=6371.0088,r=Math.PI/180,p1=la1*r,p2=la2*r,dp=p2-p1,dl=(lo2-lo1)*r;
   var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
@@ -946,13 +961,21 @@ function hav(la1,lo1,la2,lo2){
 var stations=[];
 function buildStations(){
   stations=[];
-  if(!trip.on)return;
-  for(var i=0;i<PLACES.length;i++){
-    var d=hav(trip.lat,trip.lon,PLACES[i].lat,PLACES[i].lon);
-    if(d>=1.5)stations.push({n:PLACES[i].n,d:d});
+  var i,c,cum=0;
+  if(trip.mode==="loc"){
+    for(i=0;i<PLACES.length;i++){
+      var d=hav(trip.lat,trip.lon,PLACES[i].lat,PLACES[i].lon);
+      if(d>=1.5)stations.push({f:"موقعك",t:PLACES[i].n,len:d,d:d});
+    }
+    stations.sort(function(a,b){return a.d-b.d});
+  }else{
+    for(c=0;c<12;c++)for(i=0;i<WORLD.length;i++){
+      cum+=WORLD[i].len;
+      stations.push({f:WORLD[i].f,t:WORLD[i].t,len:WORLD[i].len,d:cum});
+    }
   }
-  stations.sort(function(a,b){return a.d-b.d});
 }
+function stName(a){return "من "+a.f+" إلى "+a.t}
 function tripKm(){return trip.steps*trip.stride/100000}
 var TEENM=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
 function mascWords(n){
@@ -979,21 +1002,20 @@ function nextStation(){
   return -1;
 }
 function tripLabel(){
-  if(!trip.on)return "الرحلة: لم تُفعَّل بعد";
   var km=tripKm(),i=nextStation();
   var done="قطعت في رحلتك الافتراضية "+kmWords(km)+" تقريبًا";
   if(i<0)return "الرحلة: "+done+". وصلت إلى كل المحطات";
-  return "الرحلة: "+done+". المحطة التالية: "+stations[i].n+"، تبقى "+kmWords(stations[i].d-km);
+  return "الرحلة: "+done+". جارٍ السير "+stName(stations[i])+"، تبقى "+kmWords(stations[i].d-km);
 }
 function paintTrip(){
-  $("locBtn").hidden=trip.on;
-  $("tripBtn").hidden=!trip.on;
-  $("tripBox").hidden=!trip.on;
+  $("locBtn").hidden=(trip.mode==="loc");
+  $("tripBtn").hidden=false;
+  $("tripBox").hidden=false;
+  $("locClear").textContent=trip.mode==="loc"?"حذف الموقع والعودة إلى مدن العالم":"إعادة الرحلة من البداية";
   $("strideInfo").textContent="طول الخطوة التقريبي: "+trip.stride+" سنتيمترًا";
-  if(!trip.on)return;
   var km=tripKm(),i=nextStation();
   $("tripV").textContent=(Math.round(km*10)/10)+" كم";
-  $("tripSub").textContent=i<0?"وصلت إلى كل المحطات":"إلى "+stations[i].n+": "+(Math.round((stations[i].d-km)*10)/10)+" كم";
+  $("tripSub").textContent=i<0?"وصلت إلى كل المحطات":stName(stations[i])+": "+(Math.round((stations[i].d-km)*10)/10)+" كم";
   if(document.activeElement!==$("tripBox"))$("tripBox").setAttribute("aria-label",tripLabel());
 }
 function syncReached(){
@@ -1005,7 +1027,7 @@ function syncReached(){
   trip.q=Math.max(0,Math.min(3,Math.floor(f*4)));
 }
 function tripAdd(delta){
-  if(!trip.on||delta<=0)return "";
+  if(delta<=0)return "";
   trip.steps+=delta;
   if(trip.steps%10===0)saveTrip();
   paintTrip();
@@ -1014,8 +1036,8 @@ function tripAdd(delta){
     while(n<stations.length&&stations[n].d<=km)n++;
     trip.reached=n;trip.q=0;
     var a=stations[n-1];
-    msg="وصلت من موقعك إلى "+a.n+". المسافة نحو "+kmWords(a.d)+" تقريبًا.";
-    if(n<stations.length)msg+=" المحطة التالية: "+stations[n].n+"، تبقى "+kmWords(stations[n].d-km)+".";
+    msg="أحسنت! وصلت "+stName(a).replace("من ","من ")+". المسافة نحو "+kmWords(a.len)+(trip.mode==="loc"?" بخط مستقيم.":" مشيًا على الأقدام.");
+    if(n<stations.length)msg+=" المحطة التالية: "+stName(stations[n])+"، تبقى "+kmWords(stations[n].d-km)+".";
     else msg+=" وصلت إلى كل المحطات.";
     saveTrip();
     return msg;
@@ -1024,7 +1046,7 @@ function tripAdd(delta){
     var st=n>0?stations[n-1].d:0,en=stations[n].d,f=(km-st)/(en-st),q=Math.floor(f*4);
     if(q>trip.q&&q<=3){
       trip.q=q;
-      msg=(q===1?"قطعت ربع الطريق إلى ":q===2?"قطعت نصف الطريق إلى ":"قطعت ثلاثة أرباع الطريق إلى ")+stations[n].n+". تبقى "+kmWords(en-km)+".";
+      msg=(q===1?"قطعت ربع الطريق ":q===2?"قطعت نصف الطريق ":"قطعت ثلاثة أرباع الطريق ")+stName(stations[n])+". تبقى "+kmWords(en-km)+".";
     }
   }
   return msg;
@@ -1032,14 +1054,19 @@ function tripAdd(delta){
 function tripOpen(){
   var list=$("tripList"),i,km=tripKm();
   list.textContent="";
-  $("tripNote").textContent="المسافات تقريبية: خط مستقيم بين موقعك وكل مكان، وطول الخطوة تقريبي ("+trip.stride+" سنتيمترًا). أنت تجري في مكانك، فهذه رحلة افتراضية. موقعك يبقى على هاتفك ولا يُرسل لأحد.";
-  for(i=0;i<stations.length;i++){
+  $("tripNote").textContent=(trip.mode==="loc"
+    ?"رحلة الموقع: المسافات بخط مستقيم بين موقعك وكل مكان، وهي تقريبية. موقعك يبقى على هاتفك ولا يُرسل لأحد. "
+    :"رحلة مدن العالم: المسافات مشيًا على الأقدام بين مدن معروفة في أفريقيا وأوروبا وآسيا. ")
+    +"طول الخطوة تقريبي ("+trip.stride+" سنتيمترًا). أنت تجري في مكانك، فهذه رحلة افتراضية.";
+  var n=nextStation();if(n<0)n=stations.length;
+  var from=Math.max(0,n-2),to=Math.min(stations.length,n+12);
+  for(i=from;i<to;i++){
     var a=stations[i],won=a.d<=km;
-    var lab=won?"وصلت إلى "+a.n+". تبعد "+kmWords(a.d)+" عن موقعك."
-      :a.n+": تبعد "+kmWords(a.d)+" عن موقعك. تبقى "+kmWords(a.d-km)+".";
+    var lab=won?"وصلت "+stName(a)+". المسافة "+kmWords(a.len)+"."
+      :stName(a)+": المسافة "+kmWords(a.len)+". تبقى "+kmWords(a.d-km)+".";
     var li=document.createElement("li"),b=document.createElement("button");
     b.type="button";b.setAttribute("aria-label",lab);
-    b.textContent=(won?"✓ ":"")+a.n+" — "+(Math.round(a.d*10)/10)+" كم"+(won?"":" (تبقى "+(Math.round((a.d-km)*10)/10)+")");
+    b.textContent=(won?"✓ ":"")+stName(a)+" — "+(Math.round(a.len*10)/10)+" كم"+(won?"":" (تبقى "+(Math.round((a.d-km)*10)/10)+")");
     if(won)b.className="won";
     li.appendChild(b);list.appendChild(li);
   }
@@ -1054,10 +1081,10 @@ function locAsk(){
   announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
-      trip.on=true;trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
+      trip.mode="loc";trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
       buildStations();syncReached();saveTrip();paintTrip();
       var a=stations[0];
-      var m="تم تحديد موقعك. تبدأ رحلتك الافتراضية من هنا. أقرب محطة: "+(a?a.n+"، تبعد "+kmWords(a.d):"")+". المسافات تقريبية، وطول خطوتك "+strideWords()+". الموقع يبقى على هاتفك.";
+      var m="تم تحديد موقعك. بدأت رحلة الموقع من هنا. أقرب محطة: "+(a?a.t+"، تبعد "+kmWords(a.d):"")+" بخط مستقيم. المسافات تقريبية، وطول خطوتك "+strideWords()+". الموقع يبقى على هاتفك.";
       say(m);speak(m);
     },function(err){
       var m=err&&err.code===1?"لم يُسمح بالموقع. يمكنك السماح به من إعدادات المتصفح للموقع، ثم اضغط الزر مرة أخرى.":"تعذّر تحديد موقعك. تأكد من تشغيل الموقع في الهاتف وحاول مرة أخرى.";
@@ -1066,12 +1093,14 @@ function locAsk(){
   }catch(x){announce("تعذّر تحديد الموقع.")}
 }
 function locClear(){
-  trip.on=false;trip.steps=0;trip.reached=0;trip.q=0;saveTrip();stations=[];paintTrip();
-  announce("حُذف موقعك ورحلتك من هذا الهاتف.");
+  var wasLoc=trip.mode==="loc";
+  trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;
+  buildStations();syncReached();saveTrip();paintTrip();
+  announce(wasLoc?"حُذف موقعك من هذا الهاتف. عدنا إلى رحلة مدن العالم.":"بدأت رحلة مدن العالم من جديد.");
 }
 function strideAdj(d){
   var s=trip.stride+d;if(s<40)s=40;if(s>120)s=120;trip.stride=s;
-  if(trip.on){buildStations();syncReached()}
+  buildStations();syncReached();
   saveTrip();paintTrip();
   announce("طول الخطوة التقريبي: "+strideWords());
 }
