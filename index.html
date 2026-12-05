@@ -137,6 +137,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </section>
 <section id="badgeView" hidden aria-label="جوائزي">
 <h2>جوائزي</h2>
+<p id="badgeNote">الشارات بالخطوات. والمسافة بالكيلومترات جنبها للتقريب فقط، على أساس طول خطوة ٧٥ سنتيمترًا: الكيلو نحو ١٣٣٣ خطوة. لو غيّرت طول خطوتك من الإعدادات يتغيّر الرقم.</p>
 <ul id="badgeList"></ul>
 <button id="badgeBack">العودة إلى العداد</button>
 </section>
@@ -168,7 +169,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ثم تظهر لك شاشة الاختيار: وضع المحطات الافتراضية، أو وضع الموقع. اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف بالخطوات. هدف اليوم الأول ثلاثمئة خطوة، ثم خمسمئة، ثم سبعمئة وخمسون، ثم ألف، ثم ألف وثلاثمئة، وهكذا يكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا.</p>
 <p>الشعلة: إذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله. إذا غبت يومين متتاليين دون نصف الهدف، تنزل الشعلة إلى النصف. وإذا غبت ثلاثة أيام متتالية، تنطفئ وتبدأ من الصفر.</p>
-<p>الجوائز: شارات على خطوات اليوم: ثلاثمئة، وألف، وثلاثة آلاف، وخمسة آلاف، وعشرة آلاف، ثم كل عشرة آلاف خطوة. وشارات على مسافة رحلتك: كيلومتر، وثلاثة، وخمسة، وعشرة، ثم كل عشرة كيلومترات. والشارات لا تنتهي. تجدها في زر «جوائزي». وعندما تصل إلى شارة تظهر رسالة تهنئة على الشاشة، ومعها زر «خذ الشارة». اضغطه لتأخذ الشارة، وتختفي الرسالة.</p>
+<p>الجوائز: شارات على خطوات اليوم: ثلاثمئة، وألف، وثلاثة آلاف، وخمسة آلاف، وعشرة آلاف، ثم كل عشرة آلاف خطوة بلا نهاية. والشارات كلها بالخطوات، وتجد جنب كل شارة المسافة بالكيلومترات للتقريب فقط، على أساس طول خطوة خمسة وسبعين سنتيمترًا، يعني الكيلو نحو ألف وثلاثمئة وثلاثة وثلاثين خطوة. لو غيّرت طول خطوتك من الإعدادات يتغيّر الرقم. تجدها في زر «جوائزي». وعندما تصل إلى شارة تظهر رسالة تهنئة على الشاشة، ومعها زر «خذ الشارة». اضغطه لتأخذ الشارة، وتختفي الرسالة.</p>
 <p>الأرقام: ضع إصبعك على أي مربع، مثل الهدف أو الخطوات أو الوقت أو الشعلة أو الرحلة، فيقرأ قارئ الشاشة ما فيه.</p>
 <p>الرحلة: كل خطواتك تقرّبك من محطات جديدة، ويشجعك التطبيق عند كل وصول. فيها نحو تسعين محطة بين معالم مشهورة في مصر والعالم، بمسافات مشي حقيقية. تبدأ بمسافات قريبة، من نحو ثلاثمئة متر، ثم تكبر المسافات تدريجيًا. وطول الخطوة تقريبي.</p>
 <p>قبل أن يبدأ العدّ تختار وضعك: وضع المحطات الافتراضية، أو وضع الموقع. اختر الوضع، ثم اضغط زر «بدء».</p>
@@ -442,7 +443,8 @@ function distList(upto){
 function stepBadgeName(n){return n===300?"نقطة البداية":stepsWords(n)}
 function distBadgeName(n){return n===1?"أول كيلومتر":kmWords(n)}
 function badgeLabel(kind,n){return kind==="s"?stepBadgeName(n):distBadgeName(n)}
-function badgeDesc(kind,n){return kind==="s"?stepsWords(n)+" في يوم واحد":kmWords(n)+" في رحلتك"}
+function badgeDesc(kind,n){return kind==="s"?stepsWords(n)+" في يوم واحد، يعني حوالي "+kmWords(n*trip.stride/100000):kmWords(n)+" في رحلتك"}
+function kmOfSteps(n){var k=n*trip.stride/100000;return (Math.round(k*10)/10)+" كم"}
 function earnBadge(id){
   if(mot.badges[id])return false;
   mot.badges[id]=dkey(new Date());
@@ -474,11 +476,6 @@ function checkBadges(){
   for(i=0;i<list.length;i++){
     if(ds>=list[i])queueBadge("s"+list[i],stepBadgeName(list[i]),news);
   }
-  km=tripKm();
-  list=distList(Math.max(km,10));
-  for(i=0;i<list.length;i++){
-    if(km>=list[i])queueBadge("k"+list[i],distBadgeName(list[i]),news);
-  }
   var has=false;
   for(i=0;i<store.sessions.length;i++){if(store.sessions[i].s>0){has=true;break}}
   if(has&&!badgeWon("first"))queueBadge("first","البداية",news);
@@ -489,7 +486,7 @@ function cheerLine(){
   if(!mot.pending.length)return "";
   var id=mot.pending[0],nm=badgeName(id);
   var c=CHEERS[cheerI%CHEERS.length];
-  var extra=(String(id).charAt(0)==="k")?" هذه المسافة لا يقطعها إلا القليل.":"";
+  var extra="";
   return c+extra+" وصلت إلى شارة "+nm+". اضغط زر خذ الشارة لتأخذها.";
 }
 function paintCheer(){
@@ -908,12 +905,12 @@ function badgesOpen(){
     fb.className="won";
     fli.appendChild(fb);list.appendChild(fli);
   }
-  var rs=badgeRows("s"),rd=badgeRows("k");
+  var rs=badgeRows("s"),rd=[];
   for(i=0;i<rs.length;i++)rows.push(rs[i]);
   for(i=0;i<rd.length;i++)rows.push(rd[i]);
   for(i=0;i<rows.length;i++){
     r=rows[i];
-    var nm=badgeLabel(r.kind,r.n);
+    var nm=badgeLabel(r.kind,r.n)+" · "+kmOfSteps(r.n);
     var pend=mot.pending.indexOf(r.id)>=0;
     var lab=r.won
       ?"شارة "+nm+": حصلت عليها يوم "+dateLabel(parseKey(r.won))+"."
@@ -931,7 +928,7 @@ function badgesOpen(){
   for(i=0;i<rs.length;i++)if(rs[i].won)ns++;
   for(i=0;i<rd.length;i++)if(rd[i].won)nk++;
   say("جوائزي");
-  speak("جوائزك وشاراتك. شارات الخطوات في اليوم: "+numWords(ns)+". شارات مسافة الرحلة: "+numWords(nk)+". مرّر إلى الأسفل لتسمع الشارات القادمة أيضًا. وزر العودة إلى العداد في النهاية.");
+  speak("جوائزك وشاراتك. شارات الخطوات في اليوم: "+numWords(ns)+". كل شارة مكتوب جنبها المسافة بالكيلومترات. التحويل على أساس طول خطوة خمسة وسبعين سنتيمترًا، يعني الكيلو نحو ألف وثلاثمئة وثلاثة وثلاثين خطوة. مرّر إلى الأسفل لتسمع الشارات القادمة أيضًا. وزر العودة إلى العداد في النهاية.");
   var first=list.querySelector("button");
   if(first){try{first.focus()}catch(x){}}
 }
@@ -1314,7 +1311,7 @@ function paintTrip(){
   $("tripBtn").hidden=false;
   $("tripBox").hidden=false;
   $("locClear").textContent=trip.mode==="loc"?"حذف الموقع والعودة إلى مدن العالم":"إعادة الرحلة من البداية";
-  $("strideInfo").textContent="طول الخطوة التقريبي: "+trip.stride+" سنتيمترًا";
+  $("strideInfo").textContent="طول الخطوة التقريبي: "+trip.stride+" سنتيمترًا، يعني الكيلو نحو "+numWords(Math.round(100000/trip.stride))+" خطوة";
   var km=tripKm(),i=nextStation();
   $("tripV").textContent=(Math.round(km*10)/10)+" كم";
   $("tripSub").textContent=i<0?"وصلت إلى كل المحطات":stName(stations[i])+". تبقى "+(Math.round((stations[i].d-km)*10)/10)+" كم";
