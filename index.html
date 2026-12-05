@@ -51,6 +51,22 @@ button:focus-visible{outline:4px solid #fff}
 #introView h2{font-size:2.2rem;margin:0;text-align:center;color:#f5c542}
 #introView p{font-size:1.4rem;line-height:1.7;margin:0;color:#fff}
 #introStart{min-height:110px;font-size:2rem}
+details#adv{border:1px solid #444;border-radius:12px;padding:8px}
+details#adv summary{font-size:1rem;color:#bbb;min-height:44px;display:flex;align-items:center;cursor:pointer}
+button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
+#calibIntro[hidden]{display:none}
+#calibIntro{display:flex;flex-direction:column;gap:14px}
+#calibIntro h2{font-size:2.2rem;margin:0;text-align:center;color:#f5c542}
+#calibIntro p{font-size:1.4rem;line-height:1.7;margin:0}
+#calibNext{min-height:110px;font-size:2rem}
+#calibView[hidden]{display:none}
+#calibView{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 32px)}
+#calibView h2{font-size:2.2rem;margin:0;text-align:center;color:#f5c542}
+#calibView p{font-size:1.4rem;line-height:1.7;margin:0;text-align:center}
+#calibGo{flex:1;min-height:55vh;font-size:3rem;border:4px solid #f5c542}
+#calibTap{flex:1;min-height:55vh;font-size:3.5rem;border:4px solid #f5c542}
+#calibGo[hidden],#calibTap[hidden],#calibDone[hidden]{display:none}
+#calibDone{min-height:110px;font-size:1.8rem}
 </style>
 </head>
 <body>
@@ -69,7 +85,6 @@ button:focus-visible{outline:4px solid #fff}
 <button class="sec" id="reset" disabled>تصفير</button>
 <button class="sec" id="week">الأسبوع القادم</button>
 <button class="sec" id="badgesBtn">جوائزي</button>
-<button class="sec" id="cal">معايرة</button>
 <button class="sec" id="helpBtn">شرح الاستخدام</button>
 <div class="tg" role="group" aria-label="الإعدادات">
 <button id="tSpeech" role="switch" aria-checked="true">الناطق: يعمل</button>
@@ -78,19 +93,11 @@ button:focus-visible{outline:4px solid #fff}
 </div>
 <div id="lock" role="status" aria-live="polite">الشاشة: لم يبدأ العد بعد</div>
 <div id="msg" role="status" aria-live="polite"></div>
-<div id="calPanel" hidden>
-<p id="calInfo">العداد سجّل: 0 خطوة</p>
-<div class="grid2">
-<button id="calP10">زِد عشرة</button>
-<button id="calM10">أنقص عشرة</button>
-<button id="calP1">زِد واحدًا</button>
-<button id="calM1">أنقص واحدًا</button>
-</div>
-<button id="calOk">تأكيد</button>
-<button class="sec" id="calClear">إلغاء المعايرة</button>
-<button class="sec" id="calClose">إغلاق</button>
-</div>
+<details id="adv"><summary>إعدادات متقدمة</summary>
+<button class="sec small" id="cal">إعادة معايرة العداد</button>
+<button class="sec small" id="calClear">إلغاء المعايرة</button>
 <p id="calState"></p>
+</details>
 <div id="log" aria-label="آخر الرسائل"></div>
 <p id="hint">أبقِ الشاشة مفتوحة أثناء الجري. كل شيء يُحفظ على هاتفك.</p>
 </div>
@@ -104,12 +111,28 @@ button:focus-visible{outline:4px solid #fff}
 <ul id="badgeList"></ul>
 <button id="badgeBack">العودة إلى العداد</button>
 </section>
+<section id="calibIntro" hidden aria-label="شرح المعايرة">
+<h2>أولًا: معايرة العداد</h2>
+<p>المعايرة تجعل العداد دقيقًا مع مشيتك. هي اختبار قصير يستغرق نصف دقيقة.</p>
+<p>الطريقة: في الشاشة التالية زر كبير يملأ الشاشة. اضغطه، ثم امشِ عشر خطوات في خط مستقيم. عدّ خطواتك بصوتك عاليًا: واحد، اثنان، ثلاثة، حتى عشرة.</p>
+<p>التطبيق يسمع عدّك، ويقارنه بما سجّله الحساس، ثم يضبط الدقة. إذا لم يعمل الميكروفون، اضغط الزر مع كل خطوة بدلًا من العدّ.</p>
+<button id="calibNext">التالي: بدء الاختبار</button>
+<button class="sec small" id="calibSkip0">تخطّي المعايرة</button>
+</section>
+<section id="calibView" hidden aria-label="معايرة العداد">
+<h2 id="calibTitle">معايرة العداد</h2>
+<p id="calibText">اضغط الزر الكبير، ثم امشِ عشر خطوات في خط مستقيم، وعدّ بصوتك عاليًا: واحد، اثنان، ثلاثة، حتى عشرة. التطبيق يسمع عدّك ويقارنه بالحساس.</p>
+<button id="calibGo">ابدأ المعايرة</button>
+<button id="calibTap" hidden>خطوة</button>
+<button class="sec" id="calibDone" hidden>انتهيت من الخطوات العشر</button>
+<button class="sec small" id="calibSkip">تخطّي المعايرة</button>
+</section>
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
 <p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
-<p>طريقة الاستخدام: اضغط الزر «ابدأ في الجري» في الأسفل. ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
+<p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف. هدف اليوم الأول ثلاثمئة خطوة، ثم يكبر الهدف يومًا بعد يوم. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتشتعل الشعلة وتكبر كل يوم تبلغ فيه هدفك. إذا غبت يومين أو ثلاثة أيام متتالية دون بلوغ الهدف، تنطفئ الشعلة وتبدأ من جديد.</p>
-<button id="introStart">ابدأ في الجري</button>
+<button id="introStart">بدء الجري</button>
 </section>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
@@ -500,7 +523,7 @@ function minGap(){
   return MIN_GAP;
 }
 function onMotion(e){
-  if(!running)return;
+  if(!running&&!calMode)return;
   var a=null,grav=true;
   if(e.accelerationIncludingGravity&&typeof e.accelerationIncludingGravity.x==="number")a=e.accelerationIncludingGravity;
   else if(e.acceleration&&typeof e.acceleration.x==="number"){a=e.acceleration;grav=false}
@@ -548,7 +571,7 @@ function onMotion(e){
   else{ivs.push(gap);if(ivs.length>5)ivs.shift()}
   lastStep=now;
   peakMax=0;
-  addStep();
+  if(calMode&&!running)calStep();else addStep();
 }
 function addStep(){
   rawSteps++;
@@ -638,7 +661,8 @@ function showView(name){
   $("weekView").hidden=(name!=="week");
   $("badgeView").hidden=(name!=="badges");
   $("introView").hidden=(name!=="intro");
-  if(name===null)$("calPanel").hidden=true;
+  $("calibView").hidden=(name!=="calib");
+  $("calibIntro").hidden=(name!=="calibIntro");
 }
 function pushView(name){
   openView=name;
@@ -652,7 +676,7 @@ function closeView(fromPop){
   if(!fromPop){try{history.back()}catch(x){}}
   if(name==="week"){try{$("week").focus()}catch(x){}}
   else if(name==="badges"){try{$("badgesBtn").focus()}catch(x){}}
-  else if(name==="cal"){try{$("cal").focus()}catch(x){}}
+  else if(name==="calib"){try{$("adv").open=true;$("cal").focus()}catch(x){}}
   else if(name==="intro"){try{$("helpBtn").focus()}catch(x){}}
 }
 window.addEventListener("popstate",function(){
@@ -735,7 +759,7 @@ function introGo(){
 function helpOpen(){
   pushView("intro");
   say("شرح الاستخدام");
-  speak("شرح الاستخدام. مرّر إلى الأسفل لتسمع الشرح. وزر ابدأ في الجري في النهاية.");
+  speak("شرح الاستخدام. مرّر إلى الأسفل لتسمع الشرح. وزر بدء الجري في النهاية.");
   try{$("introStart").focus()}catch(x){}
 }
 
@@ -746,7 +770,7 @@ function start(){
   rawSteps=0;steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   running=true;wakeWarned=false;wakeOk=null;
-  showLines([]);$("calPanel").hidden=true;
+  showLines([]);
   ensureToday();
   paint();paintButtons();paintLock();
   if(tickTimer)clearInterval(tickTimer);
@@ -841,47 +865,199 @@ function reset(){
   announce("تم التصفير. اضغط ابدأ عندما تريد الجري.");
 }
 
-/* ---------- calibration UI ---------- */
-var calTrue=0;
-function openCal(){
-  if(lastRaw<=0){
-    announce("لا يوجد جري مسجل. اركض أولًا ثم اضغط معايرة.");
+/* ---------- guided calibration (10 steps, counted aloud) ---------- */
+var calMode=false,calRaw=0,calLast=0,calStart=0,calTimer=null,calDoneFlag=false,calFirst=false;
+try{calDoneFlag=localStorage.getItem("run.calDone")==="1"}catch(x){}
+function markCalDone(){calDoneFlag=true;try{localStorage.setItem("run.calDone","1")}catch(x){}}
+var calVoiceMax=0,calVoiceT=0,calTaps=0,calTapMode=false,calRec=null,calHeard=false;
+function normAr(t){
+  return String(t).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)});
+}
+var NUMMAP={"واحد":1,"واحده":1,"اتنين":2,"اثنين":2,"اثنان":2,"اثنتين":2,"تنين":2,"تلاته":3,"تلات":3,"ثلاثه":3,"ثلاث":3,"اربعه":4,"اربع":4,"خمسه":5,"خمس":5,"سته":6,"ست":6,"سبعه":7,"سبع":7,"تمانيه":8,"تماني":8,"تمن":8,"ثمانيه":8,"ثماني":8,"ثمان":8,"تسعه":9,"تسع":9,"عشره":10,"عشر":10};
+function parseCount(text){
+  var toks=normAr(text).split(/[\s,.،؛:!?]+/),mx=0,k;
+  for(k=0;k<toks.length;k++){
+    var t=toks[k],v=0;
+    if(/^\d+$/.test(t))v=parseInt(t,10);
+    else if(NUMMAP.hasOwnProperty(t))v=NUMMAP[t];
+    else if(t.charAt(0)==="و"&&NUMMAP.hasOwnProperty(t.slice(1)))v=NUMMAP[t.slice(1)];
+    if(v>=1&&v<=10&&v>mx)mx=v;
+  }
+  return mx;
+}
+function resetDetector(){gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[]}
+function calibPaint(mode){
+  $("calibGo").hidden=(mode!=="idle");
+  $("calibTap").hidden=(mode!=="tap");
+  $("calibDone").hidden=(mode==="idle");
+}
+function calibIntroShow(){
+  calFirst=true;openView=null;
+  showView("calibIntro");
+  var m="أولًا: معايرة العداد. مرّر إلى الأسفل لتسمع الشرح. في النهاية زر التالي.";
+  say(m);speak(m);
+  try{$("calibNext").focus()}catch(x){}
+}
+function afterCalibFirst(msg){
+  calFirst=false;openView=null;
+  if(!introSeen){
+    showView("intro");
+    say(msg);speak(msg+" ثم اقرأ شرح الاستخدام.");
+    try{$("introStart").focus()}catch(x){}
+  }else{
+    showView(null);say(msg);speak(msg);
+    try{$("start").focus()}catch(x){}
+  }
+}
+function calibShow(first){
+  calFirst=!!first;
+  calMode=false;calTapMode=false;stopRec();
+  if(calTimer){clearInterval(calTimer);calTimer=null}
+  if(first){openView=null;showView("calib")}else pushView("calib");
+  calibPaint("idle");
+  $("calibTitle").textContent="معايرة العداد";
+  $("calibText").textContent="اضغط الزر الكبير، ثم امشِ عشر خطوات في خط مستقيم، وعدّ بصوتك عاليًا: واحد، اثنان، ثلاثة، حتى عشرة. التطبيق يسمع عدّك ويقارنه بالحساس.";
+  var m="معايرة العداد. اضغط الزر الكبير في وسط الشاشة، ثم امشِ عشر خطوات وعدّ بصوتك.";
+  say(m);speak(m);
+  try{$("calibGo").focus()}catch(x){}
+}
+function stopRec(){
+  var r=calRec;calRec=null;
+  if(r){try{r.onend=null;r.onerror=null;r.onresult=null;r.abort()}catch(x){}}
+}
+function startRec(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return false;
+  try{
+    var r=new SR();
+    r.lang="ar-EG";r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
+    r.onresult=function(e){
+      var best=0,i,j;
+      for(i=e.resultIndex;i<e.results.length;i++){
+        for(j=0;j<e.results[i].length;j++){
+          var v=parseCount(e.results[i][j].transcript);
+          if(v>best)best=v;
+        }
+      }
+      if(best>calVoiceMax){
+        calVoiceMax=best;calVoiceT=Date.now();calHeard=true;
+        $("calibText").textContent="سمعتك: "+best;
+        say("سمعتك: "+best);
+      }
+    };
+    r.onerror=function(e){
+      var er=e&&e.error;
+      if(er==="no-speech"||er==="aborted")return;
+      calRecFail(er==="not-allowed"||er==="service-not-allowed"?"لا يوجد إذن للميكروفون":"تعذّر التعرف على الصوت");
+    };
+    r.onend=function(){
+      if(calMode&&!calTapMode&&calRec===r){try{r.start()}catch(x){}}
+    };
+    calRec=r;
+    r.start();
+    return true;
+  }catch(x){calRec=null;return false}
+}
+function calRecFail(why){
+  if(!calMode||calTapMode)return;
+  stopRec();
+  startTapMode(why+". استخدم الزر: اضغطه مع كل خطوة.");
+}
+function startTapMode(msg){
+  stopRec();
+  calTapMode=true;calTaps=0;
+  resetDetector();calRaw=0;calLast=0;calStart=Date.now();calVoiceMax=0;
+  calibPaint("tap");
+  $("calibText").textContent="اضغط الزر الكبير مع كل خطوة. عشر خطوات.";
+  var m=msg+" ابدأ.";
+  say(m);speak(m);
+  try{$("calibTap").focus()}catch(x){}
+}
+function calibGo(){
+  if(running)stop();
+  var go=function(){
+    resetDetector();
+    calRaw=0;calLast=0;calStart=Date.now();calMode=true;calTapMode=false;
+    calVoiceMax=0;calVoiceT=0;calTaps=0;calHeard=false;
+    calibPaint("listen");
+    $("calibText").textContent="امشِ عشر خطوات وعدّ بصوتك عاليًا. أنا أسمعك.";
+    say("ابدأ");speak("ابدأ");
+    requestLock();
+    var ok=startRec();
+    if(!ok){startTapMode("التعرف على الصوت غير متاح في هذا المتصفح.")}
+    if(calTimer)clearInterval(calTimer);
+    calTimer=setInterval(calTick,300);
+  };
+  if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+    DeviceMotionEvent.requestPermission().then(function(r){
+      if(r==="granted")go();else announce("دون السماح بحساس الحركة لا أستطيع المعايرة.");
+    }).catch(function(){announce("لا أستطيع الوصول إلى حساس الحركة.")});
+  }else go();
+}
+function calTick(){
+  if(!calMode)return;
+  var now=Date.now(),still=now-calLast;
+  if(calTapMode){
+    if(calTaps>=10&&(still>1200||now-calVoiceT>3000))return calibFinish();
+    if(calTaps>=5&&calRaw>=3&&still>3000)return calibFinish();
+  }else{
+    if(calVoiceMax>=10&&(still>1200||now-calVoiceT>3000))return calibFinish();
+    if(calVoiceMax>=5&&calRaw>=3&&still>3000)return calibFinish();
+    if(!calHeard&&calRaw>=4&&now-calStart>9000)return calRecFail("لم أسمع عدّك");
+  }
+  if(now-calStart>60000)calibFinish();
+}
+function calStep(){
+  calRaw++;calLast=Date.now();
+  say("الحساس: "+calRaw);
+}
+function calTap(){
+  if(!calMode||!calTapMode)return;
+  calTaps++;calVoiceT=Date.now();
+  if(opt.fx)chime();
+  say("ضغطات: "+calTaps);
+}
+function calibFinish(){
+  if(!calMode)return;
+  calMode=false;
+  if(calTimer){clearInterval(calTimer);calTimer=null}
+  stopRec();
+  var truth=calTapMode?calTaps:calVoiceMax;
+  if(truth>10)truth=10;
+  var n=calRaw;
+  if(n<3||truth<5){
+    calTapMode=false;
+    calibPaint("idle");
+    var m=truth<5?"لم تنجح المعايرة. لم أسجّل عدّك كاملًا. اضغط الزر وحاول من جديد.":"لم تنجح المعايرة. لم يسجّل الحساس خطوات كافية. ضع الهاتف في جيبك أو في يدك وحاول من جديد.";
+    $("calibText").textContent=m;say(m);speak(m);
+    try{$("calibGo").focus()}catch(x){}
     return;
   }
-  calTrue=Math.round(lastRaw*cal);
-  pushView("cal");
-  showView(null);
-  $("calPanel").hidden=false;
-  paintCalInfo();
-  var m="العداد سجّل "+stepsWords(calTrue)+". زِد أو أنقص حتى يصبح عدد خطواتك الحقيقي، ثم اضغط تأكيد.";
-  say(m);speak(m);
-}
-function paintCalInfo(){
-  $("calInfo").textContent="العداد سجّل: "+stepsWords(calTrue);
-  $("calInfo").setAttribute("aria-label","العداد سجّل "+stepsWords(calTrue));
-}
-function calAdjust(d){
-  if($("calPanel").hidden)return;
-  calTrue=Math.max(1,calTrue+d);
-  paintCalInfo();
-  speak(stepsWords(calTrue));
-}
-function applyCal(){
-  if($("calPanel").hidden)return;
-  if(lastRaw<=0){closeView(false);return}
-  var f=calTrue/lastRaw;
+  var f=truth/n;
   if(f<0.4)f=0.4;
   if(f>2.5)f=2.5;
-  cal=f;
-  saveCal();
-  paintCal();
-  var m="تم. من الآن سيعدّل العداد نفسه بهذه المعايرة: ×"+cal.toFixed(2)+".";
-  closeView(false);
-  say(m);speak(m);
+  cal=f;saveCal();paintCal();markCalDone();
+  calTapMode=false;
+  var info="انتهت المعايرة. عدّك: "+truth+". الحساس: "+n+". المعامل ×"+cal.toFixed(2);
+  if(calFirst){
+    afterCalibFirst("انتهت المعايرة.");
+    say(info);
+  }else{
+    closeView(false);
+    say(info);speak("انتهت المعايرة");
+    try{$("start").focus()}catch(x){}
+  }
+}
+function calibSkip(){
+  calMode=false;calTapMode=false;stopRec();
+  if(calTimer){clearInterval(calTimer);calTimer=null}
+  markCalDone();
+  if(calFirst){afterCalibFirst("تم تخطي المعايرة. يمكنك إجراؤها لاحقًا من الإعدادات المتقدمة.")}
+  else{closeView(false);announce("تم تخطي المعايرة. يمكنك إجراؤها لاحقًا من الإعدادات المتقدمة.")}
 }
 function clearCal(){
   cal=1;saveCal();paintCal();
-  closeView(false);
   announce("أُلغيت المعايرة. عاد العداد كما كان.");
 }
 
@@ -922,14 +1098,14 @@ $("badgesBtn").onclick=badgesOpen;
 $("badgeBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
 $("helpBtn").onclick=helpOpen;
 $("introStart").onclick=introGo;
-$("cal").onclick=openCal;
-$("calP10").onclick=function(){calAdjust(10)};
-$("calM10").onclick=function(){calAdjust(-10)};
-$("calP1").onclick=function(){calAdjust(1)};
-$("calM1").onclick=function(){calAdjust(-1)};
-$("calOk").onclick=applyCal;
+$("cal").onclick=function(){calibShow(false)};
+$("calibGo").onclick=calibGo;
+$("calibDone").onclick=calibFinish;
+$("calibTap").onclick=calTap;
+$("calibSkip").onclick=calibSkip;
+$("calibSkip0").onclick=calibSkip;
+$("calibNext").onclick=function(){calibShow(true)};
 $("calClear").onclick=clearCal;
-$("calClose").onclick=function(){closeView(false);announce("أُغلقت المعايرة.")};
 $("tSpeech").onclick=toggleSpeech;
 $("tFx").onclick=toggleFx;
 $("tVib").onclick=toggleVib;
@@ -941,7 +1117,9 @@ loadLog();loadCal();loadMot();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
 paintFlame();paintGoal();
-if(!introSeen){
+if(!calDoneFlag){
+  calibIntroShow();
+}else if(!introSeen){
   showView("intro");
   try{$("introStart").focus()}catch(x){}
 }
