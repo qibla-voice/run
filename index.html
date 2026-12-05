@@ -1570,7 +1570,7 @@ function paintTrip(){
   $("locBtn").hidden=(trip.mode==="loc");
   $("tripBtn").hidden=false;
   $("tripBox").hidden=false;
-  $("locClear").textContent=trip.mode==="loc"?"حذف الموقع والعودة إلى رحلة القاهرة":"إعادة الرحلة من البداية";
+  $("locClear").textContent=trip.mode==="loc"?"حذف الموقع والعودة إلى رحلة المحطات":"إعادة الرحلة من البداية";
   $("strideInfo").textContent="طول الخطوة التقريبي: "+trip.stride+" سنتيمترًا، يعني الكيلو نحو "+numWords(Math.round(100000/trip.stride))+" خطوة";
   var km=tripKm(),i=nextStation();
   $("tripV").textContent=(Math.round(km*10)/10)+" كم";
@@ -1656,7 +1656,7 @@ function locClear(){
   trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;trip.seed=1+Math.floor(Math.random()*999999999);
   modePicked=true;
   buildStations();syncReached();saveTrip();paintTrip();
-  announce(wasLoc?"حُذف موقعك من هذا الهاتف. عدنا إلى رحلة القاهرة.":"بدأت رحلة القاهرة من جديد.");
+  announce(wasLoc?"حُذف موقعك من هذا الهاتف. عدنا إلى رحلة المحطات.":"بدأت رحلة المحطات من جديد.");
 }
 function strideAdj(d){
   var s=trip.stride+d;if(s<40)s=40;if(s>120)s=120;trip.stride=s;
