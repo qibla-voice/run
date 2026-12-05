@@ -106,7 +106,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button id="start">ابدأ</button>
 <button class="sec" id="stop" disabled>إيقاف</button>
 <button class="sec" id="reset" disabled>تصفير</button>
-<button class="sec" id="week">الأسبوع القادم</button>
+<button class="sec" id="week">تقدمي</button>
 <button class="sec" id="badgesBtn">جوائزي</button>
 <button class="sec" id="locBtn">اسمح بالموقع</button>
 <button class="sec" id="tripBtn" hidden>محطات رحلتي</button>
@@ -133,8 +133,8 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div id="log" aria-label="آخر الرسائل"></div>
 <p id="hint">أبقِ الشاشة مفتوحة أثناء الجري. كل شيء يُحفظ على هاتفك.</p>
 </div>
-<section id="weekView" hidden aria-label="الأسبوع القادم">
-<h2>الأسبوع القادم</h2>
+<section id="weekView" hidden aria-label="تقدمي">
+<h2>تقدمي</h2>
 <ul id="weekList"></ul>
 <button id="weekBack">العودة إلى العداد</button>
 </section>
@@ -167,78 +167,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </section>
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
-<h3>الشاشة الرئيسية</h3>
-<ul>
-<li>«الخطوات»: خطواتك في الجلسة الحالية.</li>
-<li>«الوقت»: كم مضى منذ ضغطت «ابدأ».</li>
-<li>«هدف اليوم»: هدفك لليوم، والشريط تحته يبين كم أنجزت منه.</li>
-<li>«الشعلة»: أيامك المتتابعة اللي كملت فيها الهدف.</li>
-<li>«الرحلة»: كم قطعت من رحلتك، وتحتها المحطة الجاية وكم باقي عليها.</li>
-<li>«الشاشة»: سطر يقول هل الشاشة مؤمّنة من الانطفاء أثناء العد.</li>
-<li>«آخر الرسائل»: آخر ما قاله التطبيق.</li>
-<li>صندوق التهنئة: يظهر لما توصلك شارة، ومعه زر «خذ الشارة».</li>
-</ul>
-<h3>الأزرار</h3>
-<ul>
-<li>«ابدأ»: يبدأ العد.</li>
-<li>«إيقاف»: يوقف العد ويحفظ خطواتك.</li>
-<li>«تصفير»: يرجّع خطوات الجلسة والوقت لصفر، ورحلتك وهدفك بيفضلوا.</li>
-<li>«الأسبوع القادم»: هدف كل يوم من الأيام السبعة الجاية.</li>
-<li>«جوائزي»: الشارات اللي وصلتها واللي جاية.</li>
-<li>«محطات رحلتي»: محطات رحلتك بالترتيب.</li>
-<li>«شرح الاستخدام»: يفتح هذه الشاشة.</li>
-<li>«اسمح بالموقع»: يطلب إذن الموقع لرحلة تبدأ من مكانك.</li>
-<li>«بدء الجري»: الزر اللي تحت، بيوديك لشاشة اختيار الوضع.</li>
-<li>«بدء»: يبدأ العد بالوضع اللي اخترته.</li>
-<li>«الناطق: يعمل» و«الناطق: متوقف»: يشغّل ويوقف الكلام.</li>
-<li>«المؤثرات: تعمل» و«المؤثرات: متوقفة»: يشغّل ويوقف الأصوات.</li>
-<li>«الاهتزاز: يعمل» و«الاهتزاز: متوقف»: يشغّل ويوقف الاهتزاز.</li>
-<li>«خذ الشارة»: يقبض الشارة اللي وصلتها.</li>
-<li>«العودة إلى العداد»: يرجّعك للشاشة الرئيسية.</li>
-<li>«إعدادات متقدمة»: يفتح الإعدادات الإضافية.</li>
-</ul>
-<h3>إعدادات متقدمة</h3>
-<ul>
-<li>«إعادة معايرة العداد»: اختبار قصير يظبط حساسية العد على مشيك.</li>
-<li>«إلغاء المعايرة»: يرجّع حساسية العد الأصلية.</li>
-<li>«طول الخطوة التقريبي»: طول خطوتك، وكم خطوة في الكيلو على أساسه.</li>
-<li>«زِد طول الخطوة»: يكبّر المسافة المحسوبة لكل خطوة.</li>
-<li>«أنقص طول الخطوة»: يصغّر المسافة المحسوبة لكل خطوة.</li>
-<li>«حذف الموقع والرحلة»: يمسح موقعك ورحلتك ويبدأ رحلة جديدة.</li>
-<li>«المعايرة»: سطر بيقول نسبة المعايرة الحالية أو إنها مش متعيرة.</li>
-</ul>
-<h3>شاشة اختيار الوضع</h3>
-<ul>
-<li>«اختر وضعك»: عنوان الشاشة.</li>
-<li>«وضع المحطات الافتراضية»: معالم في مصر ودول العالم، ولا يُطلب موقعك.</li>
-<li>«وضع الموقع»: يبدأ من مكانك، ويطلب موقعك مرة واحدة.</li>
-</ul>
-<h3>الشاشات الفرعية</h3>
-<ul>
-<li>«الأسبوع القادم»: صف لكل يوم فيه هدفه واللي أنجزته.</li>
-<li>«جوائزي»: صف لكل شارة، معلّمة لو خدتها، وجنبها محطتها.</li>
-<li>«محطات رحلتي»: صف لكل محطة، فيه البلد والمسافة.</li>
-<li>«أولًا: معايرة العداد»: شاشة اختبار الحساسية.</li>
-<li>«التالي: بدء الاختبار» و«ابدأ المعايرة»: يبدأ اختبار المعايرة.</li>
-<li>«خطوة»: بتضغطه مع كل خطوة لو الميكروفون مش شغال.</li>
-<li>«انتهيت من الخطوات العشر»: بيخلص الاختبار ويحسب الحساسية.</li>
-<li>«تخطّي المعايرة»: يعدّي الاختبار من غير معايرة.</li>
-</ul>
-<h3>المعاني</h3>
-<ul>
-<li>الخطوات: عدد خطواتك في الجلسة.</li>
-<li>الوقت: مدة الجلسة.</li>
-<li>الكيلومتر: المسافة اللي قطعتها، محسوبة من خطواتك وطول خطوتك.</li>
-<li>الهدف اليومي: رقم خطوات بتوصله النهارده، وبيكبر كل يوم.</li>
-<li>الشعلة: أيامك المتتابعة، بتنزل النص لو غبت يومين وبتنطفئ لو غبت تلاتة.</li>
-<li>السلسلة: نفس أيام الشعلة المتتابعة.</li>
-<li>الشارة: مكافأة بتتفتح لما مجموع خطواتك يوصل رقم معين.</li>
-<li>المحطة: مكان في رحلتك، وكل شارة مربوطة بمحطة.</li>
-<li>التراكم: مجموع خطواتك في الرحلة كلها، وهو اللي بيفتح الشارات.</li>
-<li>معايرة العداد: ضبط حساسية العد على مشيك.</li>
-<li>طول الخطوة: المسافة لكل خطوة، وهي اللي بتحوّل الخطوات لمتر وكيلومتر.</li>
-<li>الصندوق والهدية: صوتان في الشارة، ومفيش لهما زر على الشاشة.</li>
-</ul>
+<p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
+<p>طريقة الاستخدام: اضغط زر «بدء الجري». تظهر لك شاشة الاختيار: «وضع المحطات الافتراضية»، أو «وضع الموقع». اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة، وسيعمل العدّاد وحده.</p>
+<p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
+<p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك مربوطة بمحطة.</p>
+<p>ولكل حدث صوت واهتزاز قصير مختلف.</p>
+<p>ضع إصبعك على أي مربع، مثل الهدف أو الخطوات أو الوقت أو الشعلة أو الرحلة، فيقرأ قارئ الشاشة ما فيه.</p>
 <button id="introStart">بدء الجري</button>
 </section>
 <section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
@@ -487,6 +421,19 @@ function loadLog(){
   }catch(x){store={days:{},sessions:[]}}
 }
 function saveLog(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(x){}}
+/* Keep today's steps on the phone while he is still running, so closing the page
+   in the middle of a session never loses the day's work. Only the part that has
+   not been written yet is added, so nothing is counted twice. */
+function saveProgress(){
+  if(!running)return;
+  var T=ensureToday();
+  var ds=steps-sessSaved,dt=Math.round(elapsed)-sessSavedT;
+  if(ds<=0&&dt<=0)return;
+  if(ds>0)T.e.s+=ds;
+  if(dt>0)T.e.t+=dt;
+  sessSaved=steps;sessSavedT=Math.round(elapsed);
+  saveLog();
+}
 function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
 function parseKey(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -542,7 +489,7 @@ function ensureToday(){
 }
 function dayTotal(){
   var T=ensureToday();
-  return T.e.s+(running?steps:0);
+  return T.e.s+(running?Math.max(0,steps-sessSaved):0);
 }
 var STEP_ANCHORS=[300,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000,20000,30000,40000,50000,60000,70000,80000,90000,100000,125000,150000,200000,250000,300000,400000,500000,1000000];
 var DIST_LADDER=[1,3,5,10];
@@ -802,6 +749,7 @@ function paintCal(){ $("calState").textContent = cal===1 ? "المعايرة: ل
 
 /* ---------- state ---------- */
 var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone=50;
+var sessSaved=0,sessSavedT=0,lastSaveAt=0;
 var lastAnnounce=0,lastMin=0;
 var wl=null,wakeOk=null,wakeWarned=false,wakeRetry=null;
 
@@ -913,6 +861,7 @@ function addStep(){
     announce(stepsWords(steps)+"، "+timeWords(elapsed));
     stepMilestone=true;
   }
+  if(steps%20===0)saveProgress();
   var T=ensureToday();
   var spokeBefore=lastSpeakAt;
   if(!T.e.met&&dayTotal()>=T.e.goal)goalMet();
@@ -944,6 +893,7 @@ function tick(){
   if(!running)return;
   elapsed=(Date.now()-t0)/1000;
   paint();
+  if(Date.now()-lastSaveAt>15000){lastSaveAt=Date.now();saveProgress()}
   var m=Math.floor(elapsed/60);
   if(m>lastMin){
     lastMin=m;
@@ -1035,28 +985,38 @@ window.addEventListener("popstate",function(){
   if(openView)closeView(true);
 });
 
-/* ---------- week (forward) view ---------- */
+/* ---------- تقدمي: his days, from the first day he started to today ---------- */
 function weekOpen(){
-  var now=new Date(),i,list=$("weekList");
+  var list=$("weekList");
   list.textContent="";
-  var T=ensureToday();
-  var base=mot.idx+(T.e.met?0:1);
-  for(i=0;i<7;i++){
-    var d=addDays(now,i),goal;
-    var lab,spoken,shown;
-    if(i===0){
-      lab="اليوم";goal=T.e.goal;
-      var done=dayTotal();
-      spoken=T.e.met||done>=goal
-        ?lab+": الهدف "+stepsWords(goal)+"، تحقق. أنجزت "+stepsWords(done)
-        :lab+": الهدف "+stepsWords(goal)+"، أنجزت "+stepsWords(done)+"، تبقى "+stepsWords(Math.max(0,goal-done));
-      shown=lab+" — الهدف "+goal+" · أنجزت "+done;
-    }else{
-      goal=goalFor(base+i-1);
-      lab=i===1?"غدًا":i===2?"بعد غد":dateLabel(d);
-      spoken=lab+": الهدف "+stepsWords(goal);
-      shown=lab+" — الهدف "+goal;
-    }
+  var T=ensureToday(),tk=T.key,today=parseKey(tk),k;
+  var firstK=null;
+  for(k in store.days){
+    if(!store.days[k])continue;
+    if(firstK===null||parseKey(k)<parseKey(firstK))firstK=k;
+  }
+  if(!firstK)firstK=tk;
+  var d0=parseKey(firstK);
+  if(Math.round((today-d0)/86400000)>400)d0=addDays(today,-400);
+  var lastGoal=T.e.goal;
+  for(var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate());d<=today;d=addDays(d,1)){
+    var key=dkey(d),e=store.days[key],isToday=(key===tk);
+    var goal=(e&&typeof e.goal==="number")?e.goal:lastGoal;
+    lastGoal=goal;
+    var done=e?(isToday?dayTotal():e.s):0;
+    var st;
+    if(isToday){
+      if(T.e.met||done>=goal)st="كملت هدف اليوم";
+      else if(done>=goal/2)st="نصف الهدف";
+      else if(done>0)st="أقل من النصف";
+      else st="لم يبدأ بعد";
+    }else if(!e||e.s<=0)st="غياب";
+    else if(e.met||done>=goal)st="كملت الهدف";
+    else if(done>=goal/2)st="نصف الهدف";
+    else st="أقل من النصف";
+    var lab=(isToday?"اليوم — ":"")+dateLabel(d);
+    var shown=lab+" — الهدف "+goal+" · أنجزت "+done+" · "+st;
+    var spoken=lab+": الهدف "+stepsWords(goal)+"، أنجزت "+stepsWords(done)+"، "+st;
     var li=document.createElement("li");
     var btn=document.createElement("button");
     btn.type="button";
@@ -1066,8 +1026,8 @@ function weekOpen(){
     list.appendChild(li);
   }
   pushView("week");
-  var m="أهداف الأسبوع القادم. مرّر إلى الأسفل لتسمع كل يوم على حدة. وزر العودة إلى العداد في النهاية.";
-  say("الأسبوع القادم");speak(m);
+  var m="تقدمي. أيامك من أول يوم بدأت فيه لحد النهارده، يوم بيوم. مرّر إلى الأسفل لتسمع كل يوم. وزر العودة إلى العداد في النهاية.";
+  say("تقدمي");speak(m);
   var first=list.querySelector("button");
   if(first){try{first.focus()}catch(x){}}
 }
@@ -1213,6 +1173,7 @@ function start(){
   if(!modePicked){modeOpen();return}
   if(!$("introView").hidden&&openView!=="intro"){showView(null);markIntroSeen()}
   rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
+  sessSaved=0;sessSavedT=0;lastSaveAt=Date.now();
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   running=true;wakeWarned=false;wakeOk=null;
   sfx("start");buzz(VIB.start);
@@ -1263,7 +1224,9 @@ function stop(){
   lines.push(t);
   if(rawSteps>0){lastRaw=rawSteps;saveCal()}
   if(steps>0){
-    recordSession(now,steps,elapsed);
+    var remS=steps-sessSaved,remT=Math.max(0,Math.round(elapsed)-sessSavedT);
+    if(remS>0||remT>0)recordSession(now,remS,remT);
+    sessSaved=steps;sessSavedT=Math.round(elapsed);
     var tot=store.days[tk];
     if(!(tot.s===steps&&Math.abs(tot.t-Math.round(elapsed))<=1)){
       lines.push("مجموع اليوم: "+stepsWords(tot.s)+" في "+timeWords(tot.t)+".");
@@ -1923,6 +1886,10 @@ loadLog();loadCal();loadMot();loadTrip();buildStations();syncReached();paintTrip
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
 paintFlame();paintGoal();checkBadges();paintCheer();
+try{
+  var tdy=store.days[dkey(new Date())];
+  if(tdy&&tdy.s>0)showLines(["اليوم: "+stepsWords(tdy.s)+" حتى الآن."]);
+}catch(x){}
 if(!calDoneFlag){
   calibIntroShow();
 }else if(!introSeen){
@@ -1930,6 +1897,10 @@ if(!calDoneFlag){
   try{$("introStart").focus()}catch(x){}
 }
 window.addEventListener("devicemotion",onMotion,true);
+try{
+  window.addEventListener("pagehide",function(){try{saveProgress();saveTrip()}catch(x){}});
+  document.addEventListener("visibilitychange",function(){if(document.hidden){try{saveProgress();saveTrip()}catch(x){}}});
+}catch(x){}
 })();
 </script>
 </body>
