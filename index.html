@@ -40,7 +40,12 @@ button:focus-visible{outline:4px solid #fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 #calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
-#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden]{display:none}
+#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden],#modeView[hidden]{display:none}
+#modeView{display:flex;flex-direction:column;gap:14px}
+#modeView h2{font-size:2.2rem;margin:0;text-align:center;color:#f5c542}
+#modeView p{font-size:1.35rem;line-height:1.7;margin:0}
+#modeWorld,#modeLoc{min-height:110px;font-size:1.7rem}
+#modeNote{font-size:1.15rem;color:#ddd}
 #tripBox[hidden]{display:none}
 #tripView{display:flex;flex-direction:column;gap:12px}
 #tripView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
@@ -150,12 +155,19 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
 <p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
-<p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
+<p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ثم تظهر لك شاشة الاختيار: رحلة مدن العالم أو رحلة الموقع. لن يبدأ العدّ قبل أن تختار واحدة منهما. بعد الاختيار ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف بالخطوات. هدف اليوم الأول ثلاثمئة خطوة، ثم خمسمئة، ثم سبعمئة وخمسون، ثم ألف، ثم ألف وثلاثمئة، وهكذا يكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا.</p>
 <p>الشعلة: إذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله. إذا غبت يومين متتاليين دون نصف الهدف، تنزل الشعلة إلى النصف. وإذا غبت ثلاثة أيام متتالية، تنطفئ وتبدأ من الصفر.</p>
 <p>الأرقام: ضع إصبعك على أي مربع، مثل الهدف أو الخطوات أو الوقت أو الشعلة أو الرحلة، فيقرأ قارئ الشاشة ما فيه.</p>
-<p>الرحلة الافتراضية: كل خطواتك تقرّبك من محطات جديدة، ويشجعك التطبيق عند كل وصول. تبدأ بمسافات قريبة بين معالم معروفة، من نحو ثلاثمئة متر، ثم تكبر المسافات تدريجيًا. وطول الخطوة تقريبي. لها خياران. الأول، وهو العادي: رحلة بين معالم ومدن معروفة في أفريقيا وأوروبا وآسيا، بمسافات المشي على الأقدام. الثاني: اضغط زر «اسمح بالموقع»، فيقيس التطبيق المسافة بين موقعك وأماكن قريبة منك، وتصل إليها بخطواتك. موقعك يبقى على هاتفك ولا يُرسل لأحد.</p>
+<p>الرحلة: كل خطواتك تقرّبك من محطات جديدة، ويشجعك التطبيق عند كل وصول. تبدأ بمسافات قريبة بين معالم معروفة، من نحو ثلاثمئة متر، ثم تكبر المسافات تدريجيًا. وطول الخطوة تقريبي. قبل بدء العدّ تختار رحلتك من زرّين. الأول، وهو العادي: رحلة بين معالم ومدن معروفة في أفريقيا وأوروبا وآسيا، بمسافات المشي على الأقدام. الثاني: «اسمح بالموقع»، فيقيس التطبيق المسافة بين موقعك وأماكن قريبة منك، وتصل إليها بخطواتك. موقعك يبقى على هاتفك ولا يُرسل لأحد.</p>
 <button id="introStart">بدء الجري</button>
+</section>
+<section id="modeView" hidden aria-label="اختيار الرحلة قبل البدء">
+<h2>اختر رحلتك</h2>
+<p>لن يبدأ العدّ حتى تختار رحلتك. اختر واحدة من الزرّين في الأسفل.</p>
+<button id="modeWorld">الرحلة الافتراضية: مدن العالم</button>
+<button id="modeLoc">اسمح بالموقع: رحلة حول مكاني</button>
+<p id="modeNote">في رحلة مدن العالم لا يُطلب موقعك. وفي رحلة الموقع يسألك الهاتف السماح بالموقع مرة واحدة، ويبقى موقعك على هاتفك ولا يُرسل لأحد.</p>
 </section>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
@@ -719,6 +731,7 @@ function showView(name){
   $("calibView").hidden=(name!=="calib");
   $("calibIntro").hidden=(name!=="calibIntro");
   $("tripView").hidden=(name!=="trip");
+  $("modeView").hidden=(name!=="mode");
 }
 function pushView(name){
   openView=name;
@@ -807,12 +820,10 @@ var introSeen=false;
 try{introSeen=localStorage.getItem("run.intro")==="1"}catch(x){}
 function markIntroSeen(){introSeen=true;try{localStorage.setItem("run.intro","1")}catch(x){}}
 function introGo(){
-  var wasFirst=!$("introView").hidden&&openView!=="intro";
   if(openView==="intro")closeView(false);
   else{showView(null)}
   markIntroSeen();
-  try{start()}catch(err){say("تعذّر بدء العد. حاول مرة أخرى.")}
-  setTimeout(function(){if(!running&&openView===null&&!calMode){try{start()}catch(err){}}},350);
+  modeOpen();
 }
 function helpOpen(){
   pushView("intro");
@@ -821,9 +832,52 @@ function helpOpen(){
   try{$("introStart").focus()}catch(x){}
 }
 
+/* ---------- trip choice before the count starts ---------- */
+var modePicked=false,startExtra="";
+function modeOpen(){
+  pushView("mode");
+  say("اختر رحلتك");
+  speak("لن يبدأ العدّ حتى تختار رحلتك. رحلة مدن العالم، أو رحلة الموقع. زرّان في الأسفل.");
+  try{$("modeWorld").focus()}catch(x){}
+}
+function modeLeave(){
+  if(openView==="mode")closeView(false);
+  else{showView(null)}
+}
+function useLocMode(pos){
+  trip.mode="loc";trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
+  buildStations();syncReached();saveTrip();paintTrip();
+}
+function modePick(kind){
+  if(kind!=="loc"){
+    trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;
+    buildStations();syncReached();saveTrip();paintTrip();
+    modePicked=true;modeLeave();
+    try{start()}catch(err){announce("تعذّر بدء العد. حاول مرة أخرى.")}
+    return;
+  }
+  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع. اختر رحلة مدن العالم.");return}
+  announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
+  try{
+    navigator.geolocation.getCurrentPosition(function(pos){
+      useLocMode(pos);
+      modePicked=true;
+      startExtra="رحلتك الآن حول مكانك.";
+      modeLeave();
+      try{start()}catch(err){}
+    },function(err){
+      var m=err&&err.code===1
+        ?"لم يُسمح بالموقع. اختر رحلة مدن العالم الآن، أو اسمح بالموقع من إعدادات المتصفح ثم اضغط زر الموقع مرة أخرى."
+        :"تعذّر تحديد موقعك. اختر رحلة مدن العالم الآن، أو حاول مرة أخرى.";
+      announce(m);
+    },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+  }catch(x){announce("تعذّر تحديد الموقع. اختر رحلة مدن العالم.")}
+}
+
 /* ---------- controls ---------- */
 function start(){
   if(running)return;
+  if(!modePicked){modeOpen();return}
   if(!$("introView").hidden&&openView!=="intro"){showView(null);markIntroSeen()}
   rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
@@ -839,6 +893,7 @@ function start(){
   var go=function(){
     var T=ensureToday();
     var open="بدأ العد. امشِ أو اركض كالمعتاد. هدف اليوم "+stepsWords(T.e.goal)+".";
+    if(startExtra){open+=" "+startExtra;startExtra=""}
     announce(open);
     requestLock();
   };
@@ -1125,6 +1180,7 @@ function locAsk(){
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
       trip.mode="loc";trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
+      modePicked=true;
       buildStations();syncReached();saveTrip();paintTrip();
       var a=stations[0];
       var m="تم تحديد موقعك. بدأت رحلة الموقع من هنا. أقرب محطة: "+(a?a.t+"، تبعد "+kmWords(a.d):"")+" بخط مستقيم. المسافات تقريبية، وطول خطوتك "+strideWords()+". الموقع يبقى على هاتفك.";
@@ -1138,6 +1194,7 @@ function locAsk(){
 function locClear(){
   var wasLoc=trip.mode==="loc";
   trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;
+  modePicked=true;
   buildStations();syncReached();saveTrip();paintTrip();
   announce(wasLoc?"حُذف موقعك من هذا الهاتف. عدنا إلى رحلة مدن العالم.":"بدأت رحلة مدن العالم من جديد.");
 }
@@ -1381,6 +1438,8 @@ $("badgesBtn").onclick=badgesOpen;
 $("badgeBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
 $("helpBtn").onclick=helpOpen;
 $("introStart").onclick=introGo;
+$("modeWorld").onclick=function(){modePick("world")};
+$("modeLoc").onclick=function(){modePick("loc")};
 $("cal").onclick=function(){calibShow(false)};
 $("calibGo").onclick=calibGo;
 $("calibDone").onclick=calibFinish;
