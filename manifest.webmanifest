@@ -1,0 +1,12 @@
+{
+  "name": "عداد الجري بالصوت",
+  "short_name": "عداد الجري",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "عداد خطوات ووقت للجري بالصوت، متوافق مع قارئ الشاشة."
+}
