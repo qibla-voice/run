@@ -23,9 +23,17 @@ button:focus-visible{outline:4px solid #fff}
 .tg button{min-height:76px;font-size:1.2rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 .tg button[aria-checked="true"]{background:#5a0f24;color:#f5c542;border-color:#f5c542}
 #msg{min-height:1.6em;text-align:center;font-size:1.15rem;color:#f5c542}
+#lock{text-align:center;font-size:1rem;color:#9f9}
+#lock.bad{color:#f88}
 #log{display:flex;flex-direction:column;gap:6px;font-size:1.05rem;color:#eee}
 #log .ln{border-top:1px solid #444;padding-top:6px}
 #hint{font-size:.95rem;color:#bbb;text-align:center;margin:0}
+#calPanel{border:2px solid #f5c542;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#calPanel[hidden]{display:none}
+#calInfo{margin:0;text-align:center;font-size:1.3rem;color:#f5c542}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
+#calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
 </style>
 </head>
 <body>
@@ -38,10 +46,25 @@ button:focus-visible{outline:4px solid #fff}
 <button class="sec" id="stop" disabled>إيقاف</button>
 <button class="sec" id="reset" disabled>تصفير</button>
 <button class="sec" id="week">آخر سبع أيام</button>
+<button class="sec" id="cal">معايرة</button>
 <div class="tg" role="group" aria-label="الإعدادات">
 <button id="tSpeech" role="switch" aria-checked="true">الناطق: شغال</button>
 </div>
+<div id="lock" role="status" aria-live="polite">الشاشة: لسه ما بدأتش</div>
 <div id="msg" role="status" aria-live="polite"></div>
+<div id="calPanel" hidden>
+<p id="calInfo">العداد قال: 0 خطوة</p>
+<div class="grid2">
+<button id="calP10">زود عشرة</button>
+<button id="calM10">قلل عشرة</button>
+<button id="calP1">زود واحد</button>
+<button id="calM1">قلل واحد</button>
+</div>
+<button id="calOk">تمام</button>
+<button class="sec" id="calClear">إلغاء المعايرة</button>
+<button class="sec" id="calClose">قفل</button>
+</div>
+<p id="calState"></p>
 <div id="log" aria-label="سجل آخر الأيام"></div>
 <p id="hint">سيب الشاشة مفتوحة أثناء الجري. كل حاجة بتتسجل على تليفونك.</p>
 <script>
@@ -185,10 +208,23 @@ function recordSession(now,st,sec){
   saveLog();
 }
 
+/* ---------- calibration ---------- */
+var cal=1,lastRaw=0;
+function loadCal(){
+  try{
+    var v=parseFloat(localStorage.getItem("run.cal")||"1");
+    if(isFinite(v)&&v>=0.4&&v<=2.5)cal=v;
+    var r=parseInt(localStorage.getItem("run.lastRaw")||"0",10);
+    if(isFinite(r)&&r>0)lastRaw=r;
+  }catch(x){}
+}
+function saveCal(){try{localStorage.setItem("run.cal",String(cal));localStorage.setItem("run.lastRaw",String(lastRaw))}catch(x){}}
+function paintCal(){ $("calState").textContent = cal===1 ? "المعايرة: مفيش (زي الأصل)" : "المعايرة: ×"+cal.toFixed(2); }
+
 /* ---------- state ---------- */
-var running=false,steps=0,t0=0,elapsed=0,tickTimer=null;
+var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone=100;
 var lastAnnounce=0,lastMin=0;
-var wl=null,wakeOk=true,wakeChecked=false;
+var wl=null,wakeOk=null,wakeWarned=false,wakeRetry=null;
 
 function paint(){
   $("steps").textContent=String(steps);
@@ -203,8 +239,34 @@ function paintButtons(){
 }
 
 /* ---------- step detection ---------- */
-var gx=0,gy=0,gz=0,gInit=false,sv=0,above=false,tUp=0,peakMax=0,lastStep=0,ivs=[],rej=0,linearOnly=false;
-var MIN_GAP=260,HI=1.0,MAXPEAK=34,MINW=110,MAXW=900;
+var gx=0,gy=0,gz=0,gInit=false,sv=0,above=false,tUp=0,peakMax=0,lastStep=0,ivs=[],rej=0,linearOnly=false,peaks=[];
+var MIN_GAP=260,FAST_GAP=210,MINW=70,MAXW=900,MAXPEAK=40;
+function ampRef(){
+  if(peaks.length<3)return 0;
+  var a=peaks.slice(-5).sort(function(x,y){return x-y});
+  return a[Math.floor(a.length/2)];
+}
+function hiLevel(){
+  if(ivs.length<2)return 1.0;
+  var r=ampRef();
+  if(!r)return 1.0;
+  var h=r*0.3;
+  if(h<0.8)h=0.8;
+  if(h>8)h=8;
+  return h;
+}
+function meanIv(){
+  var a=0,i;
+  for(i=0;i<ivs.length;i++)a+=ivs[i];
+  return ivs.length?a/ivs.length:0;
+}
+function minWidth(){
+  return ivs.length<2?110:60;
+}
+function minGap(){
+  if(ivs.length>=3&&meanIv()<300)return FAST_GAP;
+  return MIN_GAP;
+}
 function onMotion(e){
   if(!running)return;
   var a=null,grav=true;
@@ -225,33 +287,46 @@ function onMotion(e){
   sv=sv*0.6+av*0.4;
   var now=Date.now();
   if(!above){
-    if(sv>HI){above=true;tUp=now;peakMax=sv}
+    if(sv>hiLevel()){above=true;tUp=now;peakMax=sv}
     return;
   }
   if(sv>peakMax)peakMax=sv;
   if(sv>=(linearOnly?peakMax*0.5:0))return;
   above=false;
   var w=now-tUp,gap=now-lastStep;
-  var ok=(peakMax<=MAXPEAK&&w>=MINW&&w<=MAXW&&gap>=MIN_GAP);
+  var ok=(peakMax<=MAXPEAK&&w>=minWidth()&&w<=MAXW&&gap>=minGap());
+  var ref=ampRef();
+  if(ok&&ref&&peakMax>ref*2.8+6)ok=false;
+  var newRhythm=false;
   if(ok&&ivs.length>=2){
-    var avg=0,i;
-    for(i=0;i<ivs.length;i++)avg+=ivs[i];
-    avg/=ivs.length;
-    if(gap>avg*1.8||gap<avg*0.55)ok=false;
+    var avg=meanIv();
+    if(gap<avg*0.55)ok=false;
+    else if(gap>avg*1.9)newRhythm=true;
   }
-  peakMax=0;
-  if(!ok){rej++;if(rej>=3){ivs=[];rej=0}return}
+  if(!ok){
+    peakMax=0;
+    rej++;
+    if(rej>=3){ivs=[];rej=0}
+    return;
+  }
   rej=0;
-  if(lastStep>0){ivs.push(gap);if(ivs.length>4)ivs.shift()}
+  peaks.push(peakMax);if(peaks.length>6)peaks.shift();
+  if(lastStep===0)ivs=[];
+  else if(newRhythm)ivs=[gap];
+  else{ivs.push(gap);if(ivs.length>5)ivs.shift()}
   lastStep=now;
+  peakMax=0;
   addStep();
 }
 function addStep(){
-  steps++;
+  rawSteps++;
+  steps=Math.round(rawSteps*cal);
   elapsed=(Date.now()-t0)/1000;
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
-  if(steps%100===0){
+  $("stepsBox").setAttribute("aria-label","الخطوات: "+(steps===0?"صفر":stepsWords(steps)));
+  if(steps>=nextMilestone){
+    while(steps>=nextMilestone)nextMilestone+=100;
     lastAnnounce=Date.now();
     announce(stepsWords(steps)+"، "+timeWords(elapsed));
   }
@@ -273,40 +348,69 @@ function tick(){
 }
 
 /* ---------- wake lock ---------- */
+function paintLock(){
+  var el=$("lock");
+  if(!running){el.textContent="الشاشة: العداد واقف";el.className=""}
+  else if(wakeOk===true){el.textContent="الشاشة: مفتوحة ومأمّنة، مش هتقفل";el.className=""}
+  else if(wakeOk===false){el.textContent="الشاشة: مش مقدر أمنعها تقفل";el.className="bad"}
+  else{el.textContent="الشاشة: بحاول أمنعها تقفل";el.className=""}
+}
+function warnWake(){
+  var m="تنبيه: مش قادر أمنع الشاشة تقفل. سيب الشاشة مفتوحة، لأن العداد بيقف لو الشاشة قفلت.";
+  say(m);speak(m);
+}
 function requestLock(){
+  if(!running)return;
   if(!("wakeLock" in navigator)||!navigator.wakeLock||!navigator.wakeLock.request){
-    wakeOk=false;wakeChecked=true;return;
+    wakeOk=false;paintLock();
+    if(!wakeWarned){wakeWarned=true;warnWake()}
+    return;
   }
   try{
     navigator.wakeLock.request("screen").then(function(l){
-      wl=l;wakeOk=true;wakeChecked=true;
-      try{l.addEventListener("release",function(){wl=null})}catch(x){}
-    }).catch(function(){wakeOk=false;wakeChecked=true});
-  }catch(x){wakeOk=false;wakeChecked=true}
+      wl=l;wakeOk=true;paintLock();
+      try{
+        l.addEventListener("release",function(){
+          wl=null;wakeOk=false;paintLock();
+          if(running)setTimeout(requestLock,250);
+        });
+      }catch(x){}
+    }).catch(function(){
+      wakeOk=false;paintLock();
+      if(!wakeWarned){wakeWarned=true;warnWake()}
+    });
+  }catch(x){
+    wakeOk=false;paintLock();
+    if(!wakeWarned){wakeWarned=true;warnWake()}
+  }
 }
-function warnWake(){
+function lockHousekeeping(){
   if(!running)return;
-  var m="تنبيه: مش قادر أخلي الشاشة تفضل مفتوحة. لو الشاشة قفلت العداد هيقف.";
-  say(m);speak(m);
+  if(!wl)requestLock();
 }
 document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="visible"&&running&&!wl)requestLock();
+  if(document.visibilityState==="visible"&&running)requestLock();
 });
+window.addEventListener("focus",lockHousekeeping);
+window.addEventListener("pageshow",lockHousekeeping);
+document.addEventListener("click",lockHousekeeping,true);
+document.addEventListener("touchstart",lockHousekeeping,true);
 
 /* ---------- controls ---------- */
 function start(){
   if(running)return;
-  steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;
-  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;
-  running=true;
-  showLines([]);
-  paint();paintButtons();
+  rawSteps=0;steps=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=100;
+  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
+  running=true;wakeWarned=false;wakeOk=null;
+  showLines([]);$("calPanel").hidden=true;
+  paint();paintButtons();paintLock();
   if(tickTimer)clearInterval(tickTimer);
   tickTimer=setInterval(tick,250);
+  if(wakeRetry)clearInterval(wakeRetry);
+  wakeRetry=setInterval(function(){if(running&&!wl)requestLock()},20000);
   var go=function(){
     announce("بدأت العد. امشي أو اجري عادي.");
     requestLock();
-    setTimeout(function(){if(running&&wakeChecked&&!wakeOk)warnWake()},1600);
   };
   if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
     DeviceMotionEvent.requestPermission().then(function(r){
@@ -319,6 +423,9 @@ function stop(){
   if(!running)return;
   running=false;
   if(tickTimer){clearInterval(tickTimer);tickTimer=null}
+  if(wakeRetry){clearInterval(wakeRetry);wakeRetry=null}
+  if(wl){try{wl.release()}catch(x){}wl=null}
+  wakeOk=null;paintLock();
   elapsed=(Date.now()-t0)/1000;
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
@@ -333,6 +440,7 @@ function stop(){
     t+=stepsWords(steps)+"، الوقت "+timeWords(elapsed)+"، متوسط السرعة "+numWords(spm)+" خطوة في الدقيقة.";
   }
   lines.push(t);
+  if(rawSteps>0){lastRaw=rawSteps;saveCal()}
   if(steps>0){
     recordSession(now,steps,elapsed);
     var tot=store.days[tk];
@@ -365,8 +473,11 @@ function stop(){
 function reset(){
   running=false;
   if(tickTimer){clearInterval(tickTimer);tickTimer=null}
-  steps=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;
-  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;
+  if(wakeRetry){clearInterval(wakeRetry);wakeRetry=null}
+  if(wl){try{wl.release()}catch(x){}wl=null}
+  wakeOk=null;paintLock();
+  rawSteps=0;steps=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=100;
+  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
   announce("اتصفر. اضغط ابدأ لما تيجي تجري.");
@@ -383,6 +494,54 @@ function weekLog(){
   showLines(lines);
   speakLines(lines);
 }
+
+/* ---------- calibration UI ---------- */
+var calTrue=0;
+function openCal(){
+  if(lastRaw<=0){
+    announce("معنديش جري متسجل. اجري الأول وبعدين اضغط معايرة.");
+    return;
+  }
+  calTrue=Math.round(lastRaw*cal);
+  $("calPanel").hidden=false;
+  paintCalInfo();
+  var m="العداد قال "+stepsWords(calTrue)+". زود أو قلل لحد عدد خطواتك الحقيقي، وبعدين اضغط تمام.";
+  say(m);speak(m);
+}
+function paintCalInfo(){
+  $("calInfo").textContent="العداد قال: "+stepsWords(calTrue);
+  $("calInfo").setAttribute("aria-label","العداد قال "+stepsWords(calTrue));
+}
+function calAdjust(d){
+  if($("calPanel").hidden)return;
+  calTrue=Math.max(1,calTrue+d);
+  paintCalInfo();
+  speak(stepsWords(calTrue));
+}
+function closeCal(){
+  $("calPanel").hidden=true;
+  announce("قفلت المعايرة.");
+}
+function applyCal(){
+  if($("calPanel").hidden)return;
+  if(lastRaw<=0){closeCal();return}
+  var f=calTrue/lastRaw;
+  if(f<0.4)f=0.4;
+  if(f>2.5)f=2.5;
+  cal=f;
+  saveCal();
+  paintCal();
+  $("calPanel").hidden=true;
+  var m="تم. من دلوقتي العداد هيعدّل نفسه بالمعايرة دي: ×"+cal.toFixed(2)+".";
+  say(m);speak(m);
+}
+function clearCal(){
+  cal=1;saveCal();paintCal();
+  $("calPanel").hidden=true;
+  announce("المعايرة اتلغت. العداد رجع زي الأصل.");
+}
+
+/* ---------- narrator toggle ---------- */
 var TG="tSpeech";
 function paintTg(){
   var b=$(TG);
@@ -394,13 +553,22 @@ function toggleSpeech(){
   if(!opt.speech){try{speechSynthesis.cancel()}catch(x){}say("الناطق متوقف")}
   else{speak("الناطق شغال");say("الناطق شغال")}
 }
+
 $("start").onclick=start;
 $("stop").onclick=stop;
 $("reset").onclick=reset;
 $("week").onclick=weekLog;
+$("cal").onclick=openCal;
+$("calP10").onclick=function(){calAdjust(10)};
+$("calM10").onclick=function(){calAdjust(-10)};
+$("calP1").onclick=function(){calAdjust(1)};
+$("calM1").onclick=function(){calAdjust(-1)};
+$("calOk").onclick=applyCal;
+$("calClear").onclick=clearCal;
+$("calClose").onclick=closeCal;
 $("tSpeech").onclick=toggleSpeech;
-loadLog();
-paintTg();paint();paintButtons();
+loadLog();loadCal();
+paintTg();paint();paintButtons();paintCal();paintLock();
 window.addEventListener("devicemotion",onMotion,true);
 })();
 </script>
