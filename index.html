@@ -44,8 +44,14 @@ button:focus-visible{outline:4px solid #fff}
 #modeView{display:flex;flex-direction:column;gap:14px}
 #modeView h2{font-size:2.2rem;margin:0;text-align:center;color:#f5c542}
 #modeView p{font-size:1.35rem;line-height:1.7;margin:0}
-#modeWorld,#modeLoc{min-height:110px;font-size:1.7rem}
-#modeNote{font-size:1.15rem;color:#ddd}
+#modeWorld,#modeLoc{min-height:100px;font-size:1.6rem}
+#modeStart{min-height:110px;font-size:2rem}
+#modeWorldNote,#modeLocNote{font-size:1.15rem;color:#ddd;line-height:1.6}
+#modeWorld[aria-checked='true'],#modeLoc[aria-checked='true']{border:4px solid #f5c542}
+#cheerBox{border:3px solid #f5c542;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#cheerBox[hidden]{display:none}
+#cheerTxt{margin:0;font-size:1.35rem;line-height:1.6;color:#f5c542;text-align:center}
+#cheerBtn{min-height:92px;font-size:1.7rem}
 #tripBox[hidden]{display:none}
 #tripView{display:flex;flex-direction:column;gap:12px}
 #tripView h2{font-size:1.5rem;margin:0;text-align:center;color:#f5c542}
@@ -109,6 +115,10 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <div id="lock" role="status" aria-live="polite">الشاشة: لم يبدأ العد بعد</div>
 <div id="msg" role="status" aria-live="polite"></div>
+<div id="cheerBox" hidden role="status" aria-live="polite" aria-atomic="true">
+<p id="cheerTxt"></p>
+<button id="cheerBtn">خذ الشارة</button>
+</div>
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="cal">إعادة معايرة العداد</button>
 <button class="sec small" id="calClear">إلغاء المعايرة</button>
@@ -155,24 +165,46 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
 <p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
-<p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ثم تظهر لك شاشة الاختيار: رحلة مدن العالم أو رحلة الموقع. لن يبدأ العدّ قبل أن تختار واحدة منهما. بعد الاختيار ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
+<p>طريقة الاستخدام: اضغط الزر «بدء الجري» في الأسفل. ثم تظهر لك شاشة الاختيار: وضع المحطات الافتراضية، أو وضع الموقع. اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة. سيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف بالخطوات. هدف اليوم الأول ثلاثمئة خطوة، ثم خمسمئة، ثم سبعمئة وخمسون، ثم ألف، ثم ألف وثلاثمئة، وهكذا يكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا.</p>
 <p>الشعلة: إذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله. إذا غبت يومين متتاليين دون نصف الهدف، تنزل الشعلة إلى النصف. وإذا غبت ثلاثة أيام متتالية، تنطفئ وتبدأ من الصفر.</p>
+<p>الجوائز: شارات على خطوات اليوم: ثلاثمئة، وألف، وثلاثة آلاف، وخمسة آلاف، وعشرة آلاف، ثم كل عشرة آلاف خطوة. وشارات على مسافة رحلتك: كيلومتر، وثلاثة، وخمسة، وعشرة، ثم كل عشرة كيلومترات. والشارات لا تنتهي. تجدها في زر «جوائزي». وعندما تصل إلى شارة تظهر رسالة تهنئة على الشاشة، ومعها زر «خذ الشارة». اضغطه لتأخذ الشارة، وتختفي الرسالة.</p>
 <p>الأرقام: ضع إصبعك على أي مربع، مثل الهدف أو الخطوات أو الوقت أو الشعلة أو الرحلة، فيقرأ قارئ الشاشة ما فيه.</p>
-<p>الرحلة: كل خطواتك تقرّبك من محطات جديدة، ويشجعك التطبيق عند كل وصول. تبدأ بمسافات قريبة بين معالم معروفة، من نحو ثلاثمئة متر، ثم تكبر المسافات تدريجيًا. وطول الخطوة تقريبي. قبل بدء العدّ تختار رحلتك من زرّين. الأول، وهو العادي: رحلة بين معالم ومدن معروفة في أفريقيا وأوروبا وآسيا، بمسافات المشي على الأقدام. الثاني: «اسمح بالموقع»، فيقيس التطبيق المسافة بين موقعك وأماكن قريبة منك، وتصل إليها بخطواتك. موقعك يبقى على هاتفك ولا يُرسل لأحد.</p>
+<p>الرحلة: كل خطواتك تقرّبك من محطات جديدة، ويشجعك التطبيق عند كل وصول. فيها نحو تسعين محطة بين معالم مشهورة في مصر والعالم، بمسافات مشي حقيقية. تبدأ بمسافات قريبة، من نحو ثلاثمئة متر، ثم تكبر المسافات تدريجيًا. وطول الخطوة تقريبي.</p>
+<p>قبل أن يبدأ العدّ تختار وضعك: وضع المحطات الافتراضية، أو وضع الموقع. اختر الوضع، ثم اضغط زر «بدء».</p>
+<p>وضع المحطات الافتراضية: تمشي بين معالم مشهورة في مصر والعالم، بمسافات مشي حقيقية، من القريب إلى البعيد. لا يُطلب موقعك في هذا الوضع.</p>
+<p>وضع الموقع: تشارك موقعك، ونجلب لك محطات من المكان الذي أنت فيه. تأكد من تشغيل الموقع من مركز الإشعارات أو من الإعدادات. موقعك يبقى على هاتفك ولا يُرسل لأحد.</p>
 <button id="introStart">بدء الجري</button>
 </section>
-<section id="modeView" hidden aria-label="اختيار الرحلة قبل البدء">
-<h2>اختر رحلتك</h2>
-<p>لن يبدأ العدّ حتى تختار رحلتك. اختر واحدة من الزرّين في الأسفل.</p>
-<button id="modeWorld">الرحلة الافتراضية: مدن العالم</button>
-<button id="modeLoc">اسمح بالموقع: رحلة حول مكاني</button>
-<p id="modeNote">في رحلة مدن العالم لا يُطلب موقعك. وفي رحلة الموقع يسألك الهاتف السماح بالموقع مرة واحدة، ويبقى موقعك على هاتفك ولا يُرسل لأحد.</p>
+<section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
+<h2>اختر وضعك</h2>
+<p>اختر وضعًا أولًا، ثم اضغط زر «بدء» في الأسفل. لن يبدأ العدّ قبل ذلك.</p>
+<div role="radiogroup" aria-label="الوضعان">
+<button id="modeWorld" role="radio" aria-checked="false">وضع المحطات الافتراضية</button>
+<p id="modeWorldNote">تمشي بين معالم مشهورة في مصر والعالم، بمسافات مشي حقيقية، من القريب إلى البعيد. لا يُطلب موقعك.</p>
+<button id="modeLoc" role="radio" aria-checked="false">وضع الموقع</button>
+<p id="modeLocNote">تشارك موقعك، ونجلب لك محطات من المكان الذي أنت فيه. تأكد من تشغيل الموقع من مركز الإشعارات أو من الإعدادات.</p>
+</div>
+<button id="modeStart">بدء</button>
 </section>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
 (function(){
 var $=function(i){return document.getElementById(i)};
+/* TEMP wipe for the tester's trial data. Remove this block after testing.
+   Runs once, on the first open after this version. It clears the step log (today and past days),
+   the flame/streak and the badges, and resets the trip distance. It keeps the settings,
+   the calibration and the chosen trip mode. */
+var WIPE_KEY="run.wipe.v1";
+try{
+  if(localStorage.getItem(WIPE_KEY)!=="1"){
+    localStorage.removeItem("run.log.v1");
+    localStorage.removeItem("run.mot.v1");
+    var tw=localStorage.getItem("run.trip.v1");
+    if(tw){var tow=JSON.parse(tw);tow.steps=0;localStorage.setItem("run.trip.v1",JSON.stringify(tow))}
+    localStorage.setItem(WIPE_KEY,"1");
+  }
+}catch(x){}
 var opt={speech:true,fx:true,vib:true};
 function loadOpt(){
   try{
@@ -368,7 +400,7 @@ function goalFor(i){
   if(i<0)i=0;
   return Math.floor(i/4)*1000+LADDER[i%4];
 }
-var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0};
+var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0,pending:[]};
 function loadMot(){
   try{
     var v=JSON.parse(localStorage.getItem("run.mot.v1")||"null");
@@ -378,6 +410,7 @@ function loadMot(){
       mot.bestStreak=v.bestStreak|0;
       mot.lastMet=v.lastMet||null;
       mot.badges=(v.badges&&typeof v.badges==="object")?v.badges:{};
+      mot.pending=(v.pending&&v.pending.length)?v.pending:[];
       mot.chk=v.chk||null;mot.miss=v.miss|0;
     }
   }catch(x){}
@@ -394,29 +427,87 @@ function dayTotal(){
   var T=ensureToday();
   return T.e.s+(running?steps:0);
 }
-var BADGES=[
- {id:"first",name:"البداية",desc:"أنهيت أول جري لك"},
- {id:"d1000",name:"الألف",desc:"بلغت ألف خطوة في يوم واحد"},
- {id:"d10000",name:"العشرة آلاف",desc:"بلغت عشرة آلاف خطوة في يوم واحد"}
-];
+var STEP_LADDER=[300,1000,3000,5000,10000];
+var DIST_LADDER=[1,3,5,10];
+function stepList(upto){
+  var a=STEP_LADDER.slice(),v=10000;
+  while(a[a.length-1]<upto){v+=10000;a.push(v)}
+  return a;
+}
+function distList(upto){
+  var a=DIST_LADDER.slice(),v=10;
+  while(a[a.length-1]<upto){v+=10;a.push(v)}
+  return a;
+}
+function stepBadgeName(n){return n===300?"نقطة البداية":stepsWords(n)}
+function distBadgeName(n){return n===1?"أول كيلومتر":kmWords(n)}
+function badgeLabel(kind,n){return kind==="s"?stepBadgeName(n):distBadgeName(n)}
+function badgeDesc(kind,n){return kind==="s"?stepsWords(n)+" في يوم واحد":kmWords(n)+" في رحلتك"}
 function earnBadge(id){
   if(mot.badges[id])return false;
   mot.badges[id]=dkey(new Date());
   saveMot();
   return true;
 }
+function badgeWon(id){
+  if(mot.badges[id])return mot.badges[id];
+  if(id==="s1000"&&mot.badges["d1000"])return mot.badges["d1000"];
+  if(id==="s10000"&&mot.badges["d10000"])return mot.badges["d10000"];
+  if(id==="first"&&mot.badges["first"])return mot.badges["first"];
+  return null;
+}
 function badgeName(id){
-  for(var i=0;i<BADGES.length;i++)if(BADGES[i].id===id)return BADGES[i].name;
-  return id;
+  if(id==="first")return "البداية";
+  var n=parseInt(String(id).slice(1),10);
+  if(!isFinite(n))return String(id);
+  return badgeLabel(String(id).charAt(0),n);
+}
+function queueBadge(id,name,news){
+  if(badgeWon(id))return;
+  if(mot.pending.indexOf(id)>=0)return;
+  mot.pending.push(id);
+  news.push(name);
 }
 function checkBadges(){
-  var news=[],T=ensureToday();
-  if(T.e.s>=1000&&earnBadge("d1000"))news.push(badgeName("d1000"));
-  if(T.e.s>=10000&&earnBadge("d10000"))news.push(badgeName("d10000"));
-  var i,has=false;
+  var news=[],T=ensureToday(),i,list,km,ds=dayTotal();
+  list=stepList(Math.max(ds,10000));
+  for(i=0;i<list.length;i++){
+    if(ds>=list[i])queueBadge("s"+list[i],stepBadgeName(list[i]),news);
+  }
+  km=tripKm();
+  list=distList(Math.max(km,10));
+  for(i=0;i<list.length;i++){
+    if(km>=list[i])queueBadge("k"+list[i],distBadgeName(list[i]),news);
+  }
+  var has=false;
   for(i=0;i<store.sessions.length;i++){if(store.sessions[i].s>0){has=true;break}}
-  if(has&&earnBadge("first"))news.push(badgeName("first"));
+  if(has&&!badgeWon("first"))queueBadge("first","البداية",news);
+  if(news.length){saveMot();paintCheer()}
   return news;
+}
+function cheerLine(){
+  if(!mot.pending.length)return "";
+  var id=mot.pending[0],nm=badgeName(id);
+  var c=CHEERS[cheerI%CHEERS.length];
+  var extra=(String(id).charAt(0)==="k")?" هذه المسافة لا يقطعها إلا القليل.":"";
+  return c+extra+" وصلت إلى شارة "+nm+". اضغط زر خذ الشارة لتأخذها.";
+}
+function paintCheer(){
+  var box=$("cheerBox");
+  if(!box)return;
+  if(!mot.pending||!mot.pending.length){box.hidden=true;$("cheerTxt").textContent="";return}
+  $("cheerTxt").textContent=cheerLine();
+  box.hidden=false;
+}
+function cheerTake(){
+  if(!mot.pending||!mot.pending.length){paintCheer();announce("لا توجد شارة بانتظار الأخذ.");return}
+  var id=mot.pending.shift();
+  var nm=badgeName(id);
+  mot.badges[id]=dkey(new Date());
+  saveMot();
+  cheerI++;
+  paintCheer();
+  announce("أخذت شارة "+nm+". أحسنت!");
 }
 var CHEERS=["أحسنت!","رائع!","ممتاز!","عمل جميل!","استمر!"];
 var cheerI=0;
@@ -441,7 +532,7 @@ function goalMet(){
   else msg=cheer()+" بلغت هدف اليوم: "+stepsWords(T.e.goal)+". عدد أيام الشعلة: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".";
   var nb=checkBadges();
   var lines=[msg];
-  for(var i=0;i<nb.length;i++)lines.push("حصلت على شارة: "+nb[i]+".");
+  for(var i=0;i<nb.length;i++)lines.push("وصلت إلى شارة "+nb[i]+". اضغط زر خذ الشارة لتأخذها.");
   say(msg);
   speakLines(lines);
   paintFlame();paintGoal();
@@ -641,6 +732,8 @@ function addStep(){
     while(steps>=nextMilestone)nextMilestone+=50;
     lastAnnounce=Date.now();
     announce(stepsWords(steps)+"، "+timeWords(elapsed));
+    var nbLive=checkBadges();
+    if(nbLive.length)setTimeout(function(){if(running)announce(cheerLine())},2400);
   }
   var T=ensureToday();
   var spokeBefore=lastSpeakAt;
@@ -791,26 +884,54 @@ function weekOpen(){
 }
 
 /* ---------- badges view ---------- */
+function badgeRows(kind){
+  var cur=(kind==="s")?ensureToday().e.s:tripKm();
+  var list=(kind==="s")?stepList(Math.max(cur,10000)):distList(Math.max(cur,10));
+  var out=[],i,won,shown=0,n;
+  for(i=0;i<list.length;i++){
+    n=list[i];won=badgeWon(kind+n);
+    if(won)out.push({id:kind+n,kind:kind,n:n,won:won});
+    else if(shown<3){shown++;out.push({id:kind+n,kind:kind,n:n,won:null})}
+  }
+  return out;
+}
 function badgesOpen(){
-  var list=$("badgeList"),i;
+  var list=$("badgeList"),i,rows=[],r;
+  checkBadges();
   list.textContent="";
-  for(i=0;i<BADGES.length;i++){
-    var b=BADGES[i];
-    var won=mot.badges[b.id];
-    var lab=won
-      ?"شارة "+b.name+": حصلت عليها يوم "+dateLabel(parseKey(won))+"."
-      :"شارة "+b.name+": لم تحصل عليها بعد. "+b.desc+".";
+  var fw=badgeWon("first"),fp=mot.pending.indexOf("first")>=0;
+  if(fw||fp){
+    var fli=document.createElement("li"),fb=document.createElement("button");
+    fb.type="button";
+    fb.setAttribute("aria-label",fw?"شارة البداية: حصلت عليها يوم "+dateLabel(parseKey(fw))+".":"شارة البداية: وصلت إليها ولم تأخذها بعد.");
+    fb.textContent=(fw?"🏅 ":"☆ ")+"البداية"+(fw?" — حصلت عليها":" — بانتظار الأخذ");
+    fb.className="won";
+    fli.appendChild(fb);list.appendChild(fli);
+  }
+  var rs=badgeRows("s"),rd=badgeRows("k");
+  for(i=0;i<rs.length;i++)rows.push(rs[i]);
+  for(i=0;i<rd.length;i++)rows.push(rd[i]);
+  for(i=0;i<rows.length;i++){
+    r=rows[i];
+    var nm=badgeLabel(r.kind,r.n);
+    var pend=mot.pending.indexOf(r.id)>=0;
+    var lab=r.won
+      ?"شارة "+nm+": حصلت عليها يوم "+dateLabel(parseKey(r.won))+"."
+      :"شارة "+nm+": لم تحصل عليها بعد. "+badgeDesc(r.kind,r.n)+".";
     var li=document.createElement("li");
     var btn=document.createElement("button");
     btn.type="button";
     btn.setAttribute("aria-label",lab);
-    btn.textContent=(won?"🏅 ":"☆ ")+b.name+(won?" — حصلت عليها":" — بعد");
-    if(won)btn.className="won";
-    li.appendChild(btn);
-    list.appendChild(li);
+    btn.textContent=(r.won?"🏅 ":"☆ ")+nm+(r.won?" — حصلت عليها":(pend?" — بانتظار الأخذ":" — بعد"));
+    if(r.won||pend)btn.className="won";
+    li.appendChild(btn);list.appendChild(li);
   }
   pushView("badges");
-  say("جوائزي");speak("جوائزك وشاراتك. مرّر إلى الأسفل لتسمع كل شارة. وزر العودة إلى العداد في النهاية.");
+  var ns=0,nk=0;
+  for(i=0;i<rs.length;i++)if(rs[i].won)ns++;
+  for(i=0;i<rd.length;i++)if(rd[i].won)nk++;
+  say("جوائزي");
+  speak("جوائزك وشاراتك. شارات الخطوات في اليوم: "+numWords(ns)+". شارات مسافة الرحلة: "+numWords(nk)+". مرّر إلى الأسفل لتسمع الشارات القادمة أيضًا. وزر العودة إلى العداد في النهاية.");
   var first=list.querySelector("button");
   if(first){try{first.focus()}catch(x){}}
 }
@@ -832,31 +953,49 @@ function helpOpen(){
   try{$("introStart").focus()}catch(x){}
 }
 
-/* ---------- trip choice before the count starts ---------- */
-var modePicked=false,startExtra="";
+/* ---------- choose the mode, then press start ---------- */
+var modePicked=false,modeSel=null,startExtra="";
+function paintMode(){
+  var w=modeSel==="world",l=modeSel==="loc";
+  $("modeWorld").setAttribute("aria-checked",w?"true":"false");
+  $("modeLoc").setAttribute("aria-checked",l?"true":"false");
+}
 function modeOpen(){
+  modeSel=null;paintMode();
   pushView("mode");
-  say("اختر رحلتك");
-  speak("لن يبدأ العدّ حتى تختار رحلتك. رحلة مدن العالم، أو رحلة الموقع. زرّان في الأسفل.");
+  say("اختر وضعك");
+  speak("اختر وضعًا أولًا، ثم اضغط زر بدء في الأسفل. لن يبدأ العدّ قبل ذلك. الوضعان: وضع المحطات الافتراضية، ووضع الموقع.");
   try{$("modeWorld").focus()}catch(x){}
 }
 function modeLeave(){
   if(openView==="mode")closeView(false);
   else{showView(null)}
 }
+function modeChoose(kind){
+  modeSel=(kind==="loc")?"loc":"world";
+  paintMode();
+  announce(modeSel==="loc"
+    ?"وضع الموقع. تشارك موقعك، ونجلب لك محطات من المكان الذي أنت فيه. تأكد من تشغيل الموقع من مركز الإشعارات أو من الإعدادات. اضغط زر بدء."
+    :"وضع المحطات الافتراضية. تمشي بين معالم مشهورة في مصر والعالم، بمسافات مشي حقيقية، من القريب إلى البعيد. لا يُطلب موقعك. اضغط زر بدء.");
+}
 function useLocMode(pos){
   trip.mode="loc";trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
   buildStations();syncReached();saveTrip();paintTrip();
 }
-function modePick(kind){
-  if(kind!=="loc"){
+function modeStartClick(){
+  if(!modeSel){
+    announce("اختر وضعًا أولًا: وضع المحطات الافتراضية، أو وضع الموقع.");
+    try{$("modeWorld").focus()}catch(x){}
+    return;
+  }
+  if(modeSel!=="loc"){
     trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;
     buildStations();syncReached();saveTrip();paintTrip();
     modePicked=true;modeLeave();
     try{start()}catch(err){announce("تعذّر بدء العد. حاول مرة أخرى.")}
     return;
   }
-  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع. اختر رحلة مدن العالم.");return}
+  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع. اختر وضع المحطات الافتراضية.");return}
   announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
@@ -867,11 +1006,11 @@ function modePick(kind){
       try{start()}catch(err){}
     },function(err){
       var m=err&&err.code===1
-        ?"لم يُسمح بالموقع. اختر رحلة مدن العالم الآن، أو اسمح بالموقع من إعدادات المتصفح ثم اضغط زر الموقع مرة أخرى."
-        :"تعذّر تحديد موقعك. اختر رحلة مدن العالم الآن، أو حاول مرة أخرى.";
+        ?"لم يُسمح بالموقع. اختر وضع المحطات الافتراضية الآن، أو اسمح بالموقع من إعدادات المتصفح ثم اضغط زر بدء مرة أخرى."
+        :"تعذّر تحديد موقعك. اختر وضع المحطات الافتراضية الآن، أو حاول مرة أخرى.";
       announce(m);
     },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
-  }catch(x){announce("تعذّر تحديد الموقع. اختر رحلة مدن العالم.")}
+  }catch(x){announce("تعذّر تحديد الموقع. اختر وضع المحطات الافتراضية.")}
 }
 
 /* ---------- controls ---------- */
@@ -959,7 +1098,7 @@ function stop(){
       else lines.push("تبقى "+stepsWords(Math.max(0,remain))+" على هدف اليوم: "+stepsWords(T.e.goal)+".");
     }
     var nb=checkBadges();
-    for(var bi=0;bi<nb.length;bi++)lines.push("حصلت على شارة: "+nb[bi]+".");
+    for(var bi=0;bi<nb.length;bi++)lines.push("وصلت إلى شارة "+nb[bi]+". اضغط زر خذ الشارة لتأخذها.");
   }
   say(lines[0]);
   showLines(lines);
@@ -1009,36 +1148,100 @@ var PLACES=[
 ];
 /* Walking distances: OpenStreetMap foot routing (routing.openstreetmap.de, routed-foot), between city-centre coordinates from English Wikipedia, 5 Dec 2026. */
 var WORLD=[
- {f:"خان الخليلي",t:"مسجد الأزهر في القاهرة",len:0.3},
- {f:"برج لندن",t:"جسر البرج",len:0.4},
- {f:"الكولوسيوم",t:"المنتدى الروماني",len:0.7},
- {f:"آيا صوفيا",t:"مسجد السلطان أحمد في إسطنبول",len:0.7},
- {f:"وات فو",t:"القصر الكبير في بانكوك",len:1.3},
+ {f:"كاتدرائية القديس باسيل",t:"الميدان الأحمر",len:0.28},
+ {f:"خان الخليلي",t:"مسجد الأزهر",len:0.32},
+ {f:"قلعة صلاح الدين",t:"مسجد محمد علي",len:0.34},
+ {f:"مسجد الأزهر",t:"مسجد الحسين",len:0.37},
+ {f:"برج لندن",t:"جسر البرج",len:0.39},
+ {f:"شرم الشيخ",t:"خليج نعمة",len:0.46},
+ {f:"عين لندن",t:"بيغ بن",len:0.61},
+ {f:"المتحف المصري في التحرير",t:"ميدان التحرير",len:0.62},
+ {f:"البانثيون في روما",t:"نافورة تريفي",len:0.63},
+ {f:"باب زويلة",t:"مسجد الأزهر",len:0.69},
+ {f:"الكولوسيوم",t:"المنتدى الروماني",len:0.72},
+ {f:"قصر توبكابي",t:"آيا صوفيا",len:0.84},
+ {f:"خان الخليلي",t:"باب زويلة",len:0.88},
+ {f:"استاد باناثينايكو",t:"معبد زيوس الأولمبي",len:0.9},
+ {f:"متحف برادو",t:"حديقة الريتيرو",len:1.02},
+ {f:"الكرملين",t:"الميدان الأحمر",len:1.1},
+ {f:"مسجد عمرو بن العاص",t:"الكنيسة المعلقة",len:1.11},
+ {f:"الأكروبوليس",t:"معبد زيوس الأولمبي",len:1.16},
+ {f:"أهرامات الجيزة",t:"أبو الهول",len:1.28},
+ {f:"آيا صوفيا",t:"البازار الكبير",len:1.29},
  {f:"بيغ بن",t:"قصر باكنغهام",len:1.3},
- {f:"برج القاهرة",t:"ميدان التحرير",len:1.6},
- {f:"معبد سينسوجي",t:"برج طوكيو سكاي تري",len:1.7},
- {f:"تمثال الميرليون",t:"ماريناباي ساندز في سنغافورة",len:1.7},
- {f:"ميدان تيانانمن",t:"المدينة المحرمة في بكين",len:1.8},
- {f:"قصر غيونغبوك",t:"قصر تشانغدوك في سول",len:2.0},
- {f:"برج القاهرة",t:"المتحف المصري",len:2.0},
- {f:"برج إيفل",t:"قوس النصر",len:2.3},
- {f:"قلعة صلاح الدين",t:"مسجد الأزهر",len:2.4},
- {f:"برج إيفل",t:"متحف اللوفر",len:3.7},
- {f:"بيغ بن",t:"جسر البرج في لندن",len:4.1},
- {f:"الكولوسيوم",t:"كاتدرائية القديس بطرس",len:4.0},
- {f:"المتحف المصري",t:"قلعة صلاح الدين",len:4.4},
- {f:"قلعة قايتباي",t:"مكتبة الإسكندرية",len:4.6},
- {f:"القاهرة",t:"أهرامات الجيزة",len:14.9},
- {f:"باريس",t:"فرساي",len:20.0},
- {f:"روما",t:"تيفولي",len:31.9},
- {f:"طوكيو",t:"يوكوهاما",len:32.9},
- {f:"سول",t:"إنتشون",len:38.9},
- {f:"أمستردام",t:"أوترخت",len:40.2},
- {f:"كيب تاون",t:"ستيلينبوش",len:45.0},
- {f:"الإسكندرية",t:"رشيد",len:66.6},
- {f:"فيينا",t:"براتيسلافا",len:66.9},
- {f:"الدار البيضاء",t:"الرباط",len:102.1},
- {f:"بكين",t:"تيانجين",len:133.3}
+ {f:"تمثالا ممنون",t:"معبد مدينة هابو",len:1.39},
+ {f:"قلعة سانت أنجلو",t:"كاتدرائية القديس بطرس",len:1.41},
+ {f:"معبد الأقصر",t:"متحف الأقصر",len:1.42},
+ {f:"الكولوسيوم",t:"نافورة تريفي",len:1.7},
+ {f:"متحف اللوفر",t:"كاتدرائية نوتردام",len:1.71},
+ {f:"وادي الملوك",t:"معبد حتشبسوت",len:1.72},
+ {f:"تمثال الميرليون",t:"مارينا باي ساندز في سنغافورة",len:1.74},
+ {f:"ميدان تيانانمن",t:"المدينة المحرمة في بكين",len:1.82},
+ {f:"برج القاهرة",t:"المتحف المصري في التحرير",len:1.98},
+ {f:"قصر عابدين",t:"المتحف المصري في التحرير",len:2.15},
+ {f:"برج إيفل",t:"قوس النصر في باريس",len:2.26},
+ {f:"قلعة صلاح الدين",t:"مسجد الأزهر",len:2.35},
+ {f:"المتحف المصري الكبير",t:"أهرامات الجيزة",len:2.62},
+ {f:"معبد الكرنك",t:"معبد الأقصر",len:2.98},
+ {f:"تاج محل",t:"قلعة أغرا",len:3.07},
+ {f:"وادي الملوك",t:"معبد مدينة هابو",len:3.23},
+ {f:"مكتبة الإسكندرية",t:"مسجد أبو العباس المرسي",len:3.34},
+ {f:"معبد حتشبسوت",t:"معبد مدينة هابو",len:3.48},
+ {f:"برج إيفل",t:"متحف اللوفر",len:3.69},
+ {f:"المتحف المصري الكبير",t:"أبو الهول",len:3.83},
+ {f:"الكولوسيوم",t:"كاتدرائية القديس بطرس",len:4},
+ {f:"بيغ بن",t:"جسر البرج",len:4.05},
+ {f:"المتحف المصري في التحرير",t:"قلعة صلاح الدين",len:4.44},
+ {f:"مكتبة الإسكندرية",t:"قلعة قايتباي",len:4.64},
+ {f:"قلعة قايتباي",t:"مقابر كوم الشقافة",len:5.13},
+ {f:"سقارة",t:"منف",len:5.33},
+ {f:"معبد السماء",t:"المدينة المحرمة في بكين",len:5.42},
+ {f:"قلعة صلاح الدين",t:"الكنيسة المعلقة",len:6.36},
+ {f:"معبد الأقصر",t:"وادي الملوك",len:7.03},
+ {f:"معبد الكرنك",t:"وادي الملوك",len:9.86},
+ {f:"دهشور",t:"سقارة",len:10.87},
+ {f:"ضريح ميجي",t:"معبد سينسوجي",len:11.89},
+ {f:"برج القاهرة",t:"أهرامات الجيزة",len:14.77},
+ {f:"ميدان التحرير",t:"أهرامات الجيزة",len:14.88},
+ {f:"المتحف المصري في التحرير",t:"أهرامات الجيزة",len:15.3},
+ {f:"الإسكندرية",t:"قصر المنتزه",len:17.1},
+ {f:"قصر المنتزه",t:"مسجد أبو العباس المرسي",len:18.09},
+ {f:"تونس",t:"قرطاج",len:18.59},
+ {f:"أهرامات الجيزة",t:"سقارة",len:19.86},
+ {f:"باريس",t:"قصر فرساي",len:20.04},
+ {f:"المتحف المصري الكبير",t:"سقارة",len:22.41},
+ {f:"أهرامات الجيزة",t:"دهشور",len:28.14},
+ {f:"برلين",t:"بوتسدام",len:30.22},
+ {f:"روما",t:"تيفولي",len:31.94},
+ {f:"طوكيو",t:"يوكوهاما",len:32.89},
+ {f:"القاهرة",t:"دهشور",len:35.33},
+ {f:"لندن",t:"قلعة وندسور",len:36.85},
+ {f:"سول",t:"إنتشون",len:38.89},
+ {f:"أمستردام",t:"أوترخت",len:40.15},
+ {f:"كيوتو",t:"نارا",len:41.73},
+ {f:"بروكسل",t:"أنتويرب",len:44.72},
+ {f:"بروج",t:"غنت",len:44.86},
+ {f:"كيب تاون",t:"ستيلينبوش",len:45.02},
+ {f:"كيوتو",t:"أوساكا",len:48.29},
+ {f:"المنصورة",t:"طنطا",len:52.14},
+ {f:"إسنا",t:"إدفو",len:53.14},
+ {f:"معبد الكرنك",t:"معبد دندرة",len:59.7},
+ {f:"الأقصر",t:"إسنا",len:61.13},
+ {f:"الأقصر",t:"معبد دندرة",len:62.17},
+ {f:"الإسكندرية",t:"رشيد",len:66.61},
+ {f:"فيينا",t:"براتيسلافا",len:66.93},
+ {f:"بانكوك",t:"أيوتايا",len:76.18},
+ {f:"القدس",t:"عمّان",len:89.93},
+ {f:"القاهرة",t:"طنطا",len:97.33},
+ {f:"الدار البيضاء",t:"الرباط",len:102.11},
+ {f:"مكة المكرمة",t:"جدة",len:118.18},
+ {f:"القاهرة",t:"المنصورة",len:132.5},
+ {f:"بكين",t:"تيانجين",len:133.29},
+ {f:"القاهرة",t:"الفيوم",len:146.42},
+ {f:"القاهرة",t:"الإسكندرية",len:214.04},
+ {f:"الأقصر",t:"أسوان",len:233.87},
+ {f:"مراكش",t:"الدار البيضاء",len:262.03},
+ {f:"باريس",t:"لندن",len:394.98},
 ];
 var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0};
 function loadTrip(){
@@ -1438,8 +1641,10 @@ $("badgesBtn").onclick=badgesOpen;
 $("badgeBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
 $("helpBtn").onclick=helpOpen;
 $("introStart").onclick=introGo;
-$("modeWorld").onclick=function(){modePick("world")};
-$("modeLoc").onclick=function(){modePick("loc")};
+$("modeWorld").onclick=function(){modeChoose("world")};
+$("modeLoc").onclick=function(){modeChoose("loc")};
+$("modeStart").onclick=modeStartClick;
+$("cheerBtn").onclick=cheerTake;
 $("cal").onclick=function(){calibShow(false)};
 $("calibGo").onclick=calibGo;
 $("calibDone").onclick=calibFinish;
@@ -1460,7 +1665,7 @@ $("tVib").onclick=toggleVib;
 loadLog();loadCal();loadMot();loadTrip();buildStations();syncReached();paintTrip();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
-paintFlame();paintGoal();
+paintFlame();paintGoal();checkBadges();paintCheer();
 if(!calDoneFlag){
   calibIntroShow();
 }else if(!introSeen){
