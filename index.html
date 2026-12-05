@@ -187,12 +187,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=10"></script>
+<script src="sfx.js?v=11"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
 (function(){
 var $=function(i){return document.getElementById(i)};
-var BUILD="v10";
+var BUILD="v11";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -379,22 +379,28 @@ function sfxPreload(){
     })(k,SFXDATA[k]);
   }
 }
-var sfxUntil=0,sfxTimer=null;
+var sfxUntil=0,sfxTimer=null,sfxPlaying="",sfxQueued="";
 function sfx(n){
   var AC=actxGet();
   if(!AC||!SFX[n])return false;
+  /* the same cue never plays twice in a row: if it is already playing or
+     already waiting its turn, ignore the second request */
+  if(sfxPlaying===n&&AC.currentTime<sfxUntil-0.05)return true;
+  if(sfxQueued===n)return true;
   var wait=(sfxUntil-AC.currentTime)*1000;
   if(wait>15){
     /* one sound at a time: a second cue waits for the first to finish, so two
        sounds never play over each other */
     if(sfxTimer)clearTimeout(sfxTimer);
-    sfxTimer=setTimeout(function(){sfx(n)},Math.round(wait)+20);
+    sfxQueued=n;
+    sfxTimer=setTimeout(function(){sfxQueued="";sfx(n)},Math.round(wait)+20);
     return true;
   }
   try{
     var src=AC.createBufferSource(),g=AC.createGain();
     src.buffer=SFX[n];g.gain.value=0.95;
     src.connect(g);g.connect(AC.destination);src.start(0);
+    sfxPlaying=n;
     sfxUntil=AC.currentTime+(SFX[n].duration||1)+0.05;
     return true;
   }catch(x){return false}
@@ -415,7 +421,7 @@ function buzz(pat){
   if(!opt.vib)return;
   try{if(navigator.vibrate)navigator.vibrate(pat||VIB.badge)}catch(x){}
 }
-function chime(){sfx("goal")}
+function chime(){sfx("box")}
 function vib(){buzz(VIB.badge)}
 try{
   var unlockAudio=function(){actxGet();sfxPreload()};
@@ -697,7 +703,7 @@ function takeBadge(id){
   mot.badges[id]=dkey(new Date());
   saveMot();
   cheerI++;
-  sfx("gift");buzz(VIB.gift);
+  buzz(VIB.gift);
   paintCheer();
   return nm;
 }
@@ -722,7 +728,7 @@ function goalMet(){
   mot.lastMet=T.key;
   mot.idx=mot.idx+1;if(mot.idx>2000)mot.idx=2000;
   saveMot();
-  sfx("goal");buzz(VIB.goal);
+  buzz(VIB.goal);
   var msg;
   if(returning)msg=cheer()+" عدت! بلغت هدف اليوم: "+stepsWords(T.e.goal)+". اشتعلت الشعلة من جديد: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".";
   else if(firstEver)msg=cheer()+" بلغت هدف اليوم: "+stepsWords(T.e.goal)+". هذه شعلتك الأولى: "+flameDays()+". هدف الغد: "+stepsWords(goalFor(mot.idx))+".";
@@ -1310,9 +1316,11 @@ function stop(){
   elapsed=(Date.now()-t0)/1000;
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
-  /* One sound only at the end of the run: design5/05-goalreached.ogg, byte for
-     byte. No generated cue, no second playback, no repeat. */
-  sfx("cheer");buzz(VIB.cheer);
+  /* End of the run: the end whistle first, then the real crowd applause
+     (crowd-1.ogg, Freesound CC0). One applause only, played once. */
+  sfx("end");buzz(VIB.end);
+  sfx("cheer");
+  setTimeout(function(){buzz(VIB.cheer)},1500);
   var now=new Date();
   var tk=dkey(now),yk=dkey(addDays(now,-1));
   var lines=[];
