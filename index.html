@@ -73,7 +73,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div id="mainView">
 <h1>عداد الجري بالصوت</h1>
 <div class="row">
-<div class="box" id="flameBox" role="group" tabindex="0" aria-label="الشعلة: مطفأة"><div class="l" aria-hidden="true">الشعلة</div><div class="v flame flameOff" id="flameV" aria-hidden="true">🔥 0</div></div>
+<div class="box" id="flameBox" role="group" tabindex="0" aria-label="الشعلة: مطفأة"><div class="l" aria-hidden="true">الشعلة</div><div class="v flame flameOff" id="flameV" aria-hidden="true">🔥 0</div><div class="sub" id="flameSub" aria-hidden="true">0% من هدف اليوم</div></div>
 <div class="box" id="goalBox" role="group" tabindex="0" aria-label="هدف اليوم"><div class="l" aria-hidden="true">هدف اليوم</div><div class="v" id="goalV" aria-hidden="true">300</div><div class="bar" aria-hidden="true"><div id="goalFill"></div></div><div class="sub" id="goalSub" aria-hidden="true">0 من 300</div></div>
 </div>
 <div class="row">
@@ -240,7 +240,9 @@ function mkU(t){
   u.rate=1.35;
   return u;
 }
+var lastSpeakAt=0;
 function speak(t){
+  lastSpeakAt=Date.now();
   if(!opt.speech||!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel()}catch(x){}
   try{speechSynthesis.speak(mkU(t))}catch(x){}
@@ -360,9 +362,6 @@ function dayTotal(){
 var BADGES=[
  {id:"first",name:"البداية",desc:"أنهيت أول جري لك"},
  {id:"d1000",name:"الألف",desc:"بلغت ألف خطوة في يوم واحد"},
- {id:"s3",name:"شعلة ثلاثة أيام",desc:"بلغت هدفك ثلاثة أيام متتالية"},
- {id:"s7",name:"شعلة أسبوع",desc:"بلغت هدفك سبعة أيام متتالية"},
- {id:"s30",name:"شعلة شهر",desc:"بلغت هدفك ثلاثين يومًا متتالية"},
  {id:"d10000",name:"العشرة آلاف",desc:"بلغت عشرة آلاف خطوة في يوم واحد"}
 ];
 function earnBadge(id){
@@ -377,9 +376,6 @@ function badgeName(id){
 }
 function checkBadges(){
   var news=[],T=ensureToday();
-  if(mot.streak>=3&&earnBadge("s3"))news.push(badgeName("s3"));
-  if(mot.streak>=7&&earnBadge("s7"))news.push(badgeName("s7"));
-  if(mot.streak>=30&&earnBadge("s30"))news.push(badgeName("s30"));
   if(T.e.s>=1000&&earnBadge("d1000"))news.push(badgeName("d1000"));
   if(T.e.s>=10000&&earnBadge("d10000"))news.push(badgeName("d10000"));
   var i,has=false;
@@ -433,7 +429,15 @@ function flameCheck(){
 }
 
 /* ---------- flame + goal paint ---------- */
+function pctDone(){
+  var T=ensureToday(),done=dayTotal();
+  return T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
+}
+function pctWords(){return numWords(pctDone())+" في المئة"}
 function flameLabel(){
+  return flameBase()+". أنجزت "+pctWords()+" من هدف اليوم";
+}
+function flameBase(){
   if(mot.streak===1)return "الشعلة: مشتعلة، اليوم الأول";
   if(mot.streak>1)return "الشعلة: مشتعلة، "+daysWords(mot.streak)+" على التوالي";
   return "الشعلة: مطفأة";
@@ -446,6 +450,7 @@ function goalLabel(){
 }
 function paintFlame(){
   var v=$("flameV");
+  $("flameSub").textContent=pctDone()+"% من هدف اليوم";
   v.textContent="🔥 "+mot.streak;
   v.className="v flame"+(mot.streak>0?"":" flameOff");
   if(document.activeElement!==$("flameBox"))$("flameBox").setAttribute("aria-label",flameLabel());
@@ -457,6 +462,8 @@ function paintGoal(){
   $("goalSub").textContent=done+" من "+T.e.goal;
   var pct=T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
   $("goalFill").style.width=pct+"%";
+  $("flameSub").textContent=pct+"% من هدف اليوم";
+  if(document.activeElement!==$("flameBox"))$("flameBox").setAttribute("aria-label",flameLabel());
   if(document.activeElement!==$("goalBox"))$("goalBox").setAttribute("aria-label",goalLabel());
 }
 
@@ -754,7 +761,8 @@ function introGo(){
   if(openView==="intro")closeView(false);
   else{showView(null)}
   markIntroSeen();
-  start();
+  try{start()}catch(err){say("تعذّر بدء العد. حاول مرة أخرى.")}
+  setTimeout(function(){if(!running&&openView===null&&!calMode){try{start()}catch(err){}}},350);
 }
 function helpOpen(){
   pushView("intro");
@@ -1113,6 +1121,31 @@ $("stepsBox").addEventListener("focus",function(){this.setAttribute("aria-label"
 $("timeBox").addEventListener("focus",function(){this.setAttribute("aria-label",labelTime())});
 $("flameBox").addEventListener("focus",function(){this.setAttribute("aria-label",flameLabel())});
 $("goalBox").addEventListener("focus",function(){this.setAttribute("aria-label",goalLabel())});
+function boxSpoken(t){
+  var id=t.id;
+  if(id==="stepsBox")return labelSteps();
+  if(id==="timeBox")return labelTime();
+  if(id==="flameBox")return flameLabel();
+  if(id==="goalBox")return goalLabel();
+  return t.getAttribute("aria-label")||"";
+}
+function isSayable(t){
+  if(!t||!t.matches)return false;
+  return t.matches(".box")||(t.matches("button")&&t.closest&&t.closest("#weekList,#badgeList"));
+}
+document.addEventListener("focusin",function(e){
+  var t=e.target;
+  if(!isSayable(t))return;
+  if(Date.now()-lastSpeakAt<700)return;
+  var tx=boxSpoken(t);
+  if(tx){t.setAttribute("aria-label",tx);speak(tx)}
+});
+document.addEventListener("click",function(e){
+  var t=e.target&&e.target.closest?e.target.closest(".box"):null;
+  if(!t)return;
+  var tx=boxSpoken(t);
+  if(tx){t.setAttribute("aria-label",tx);speak(tx)}
+});
 loadLog();loadCal();loadMot();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
