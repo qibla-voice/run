@@ -175,7 +175,6 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <p>كل شارة بتفتحها بتاخدك لمحطة جديدة في رحلتك، ورحلتك في مصر ودول العالم.</p>
 <p>يوم ورا يوم، خطوتك بتقرّبك.</p>
 <p>يلا نبدأ.</p>
-<p>وفي آخر الصفحة زر «مشاريعي» يرجعك لقايمة تطبيقاتك.</p>
 <button id="introStart">بدء الجري</button>
 </section>
 <section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
@@ -624,17 +623,27 @@ function paintCheer(){
   if(!cheerOpen){
     cheerOpen=true;
     if(running){sfx("box");buzz(VIB.box)}
+    /* the box sits low on a long page: bring it to the screen and put the
+       cursor on its button, otherwise it cannot be found by touch or by TalkBack */
+    try{box.scrollIntoView({block:"center"})}catch(x){}
+    try{$("cheerBtn").focus()}catch(x){}
   }
 }
-function cheerTake(){
-  if(!mot.pending||!mot.pending.length){paintCheer();announce("لا توجد شارة بانتظار الأخذ.");return}
-  var id=mot.pending.shift();
+function takeBadge(id){
+  var at=mot.pending?mot.pending.indexOf(id):-1;
+  if(at<0)return false;
+  mot.pending.splice(at,1);
   var nm=badgeName(id);
   mot.badges[id]=dkey(new Date());
   saveMot();
   cheerI++;
   sfx("gift");buzz(VIB.gift);
   paintCheer();
+  return nm;
+}
+function cheerTake(){
+  if(!mot.pending||!mot.pending.length){paintCheer();announce("لا توجد شارة بانتظار الأخذ.");return}
+  var nm=takeBadge(mot.pending[0]);
   announce("أخذت شارة "+nm+". أحسنت!");
 }
 var CHEERS=["أحسنت!","رائع!","ممتاز!","عمل جميل!","استمر!"];
@@ -960,6 +969,7 @@ document.addEventListener("touchstart",lockHousekeeping,true);
 var openView=null;
 function showView(name){
   $("mainView").hidden=(name!==null);
+  if(name===null){try{paintCheer()}catch(x){}}
   $("weekView").hidden=(name!=="week");
   $("badgeView").hidden=(name!=="badges");
   $("introView").hidden=(name!=="intro");
@@ -1081,6 +1091,13 @@ function badgesOpen(){
     btn.setAttribute("aria-label",lab);
     btn.textContent=(r.won?"🏅 ":"☆ ")+nm+(r.won?" — حصلت عليها":(pend?" — بانتظار الأخذ":" — بعد"));
     if(r.won||pend)btn.className="won";
+    if(pend){
+      btn.dataset.take=r.id;
+      btn.addEventListener("click",function(){
+        var nm=takeBadge(this.dataset.take);
+        if(nm){announce("أخذت شارة "+nm+". أحسنت!");badgesOpen()}
+      });
+    }
     li.appendChild(btn);list.appendChild(li);
   }
   pushView("badges");
@@ -1907,4 +1924,4 @@ try{
 })();
 </script>
 </body>
-   </html>
+</html>
