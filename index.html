@@ -169,7 +169,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 </div>
 <div class="counters">
-<div class="cnt" id="stepsBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><div class="l">الخطوات</div><div class="v" id="steps">0</div></div>
+<div class="cnt" id="stepsBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><div class="l">خطوات هذه المرة</div><div class="v" id="steps">0</div></div>
 <div class="cnt" id="timeBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><div class="l">الوقت</div><div class="v" id="time">0:00</div></div>
 </div>
 <div class="tripLine" id="tripLine" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><span>الرحلة</span><span class="v" id="tripV">0 كم</span><span class="sub" id="tripSub"></span></div>
@@ -282,7 +282,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=22"></script>
+<script src="sfx.js?v=23"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -346,7 +346,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v22";
+var BUILD="v23";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -666,7 +666,7 @@ function goalFor(i){
   if(i<0)i=0;
   return Math.floor(i/4)*1000+LADDER[i%4];
 }
-var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0,pending:[]};
+var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0,pending:[],life:0,lifeInit:false};
 function loadMot(){
   try{
     var v=JSON.parse(localStorage.getItem("run.mot.v1")||"null");
@@ -678,9 +678,20 @@ function loadMot(){
       mot.badges=(v.badges&&typeof v.badges==="object")?v.badges:{};
       mot.pending=(v.pending&&v.pending.length)?v.pending.filter(function(x){return x!=="first"}):[];
       mot.chk=v.chk||null;mot.miss=v.miss|0;
+      mot.life=Math.max(0,+v.life||0);mot.lifeInit=!!v.lifeInit;
     }
   }catch(x){}
 }
+/* Lifetime step counter: never zeroed by reset, mode switch or trip restart.
+   First run of v23: start from the larger of the trip steps and the day-log sum. */
+function initLife(){
+  if(mot.lifeInit)return;
+  var sum=0,k;
+  for(k in store.days){if(store.days[k]&&store.days[k].s>0)sum+=store.days[k].s}
+  mot.life=Math.max(trip.steps|0,sum,mot.life|0);
+  mot.lifeInit=true;saveMot();
+}
+function lifeSteps(){return Math.max(mot.life|0,trip.steps|0)}
 function saveMot(){try{localStorage.setItem("run.mot.v1",JSON.stringify(mot))}catch(x){}}
 function ensureToday(){
   var tk=dkey(new Date());
@@ -798,10 +809,15 @@ function queueBadge(id,name,news){
   news.push(name);
 }
 function checkBadges(){
-  var news=[],T=ensureToday(),i,list,km,ds=trip.steps;
+  var news=[],T=ensureToday(),i,list,km,ds=lifeSteps();
   list=stepLadderFull();
   for(i=0;i<list.length;i++){
     if(ds>=list[i])queueBadge("s"+list[i],stepBadgeName(list[i]),news);
+  }
+  km=Math.max(tripKm(),ds*trip.stride/100000);
+  list=distLadderFull();
+  for(i=0;i<list.length;i++){
+    if(km>=Math.min(list[i],tripTotalKm()))queueBadge("d"+list[i],distBadgeName(list[i]),news);
   }
   if(news.length){saveMot();paintCheer()}
   return news;
@@ -1005,7 +1021,7 @@ var sessSaved=0,sessSavedT=0,lastSaveAt=0;
 var lastAnnounce=0,lastMin=0;
 var wl=null,wakeOk=null,wakeWarned=false,wakeRetry=null;
 
-function labelSteps(){return "الخطوات: "+(steps===0?"صفر":stepsWords(steps))}
+function labelSteps(){return "خطوات هذه المرة: "+(steps===0?"صفر":stepsWords(steps))}
 function labelTime(){return "الوقت: "+timeWords(elapsed)}
 function paint(){
   $("steps").textContent=String(steps);
@@ -1137,12 +1153,13 @@ function addStep(){
   if(steps%20===0)saveProgress();
   var T=ensureToday();
   var spokeBefore=lastSpeakAt;
-  if(!T.e.met&&dayTotal()>=T.e.goal)goalMet();
   var td=steps-tripPrev;tripPrev=steps;
+  if(td>0){mot.life=(mot.life|0)+td;if(mot.life%10===0)saveMot()}
   var tm=tripAdd(td);
+  if(!T.e.met&&dayTotal()>=T.e.goal)goalMet();
+  var nbLive=checkBadges();
   if(stepMilestone){
     stepMilestone=false;
-    var nbLive=checkBadges();
     if(nbLive.length)setTimeout(function(){if(running)announce(cheerLine())},2400);
   }
   if(!T.e.met&&!T.e.third&&dayTotal()>=Math.ceil(T.e.goal/3)){
@@ -1372,7 +1389,12 @@ function badgesOpen(){
     var btn=document.createElement("button");
     btn.type="button";
     btn.setAttribute("aria-label",lab);
-    btn.textContent=(r.won?"🏅 ":"☆ ")+nm+(r.won?" — حصلت عليها":(pend?" — بانتظار الأخذ":" — بعد"));
+    var tail;
+    if(r.won)tail=" — حصلت عليها";
+    else if(pend)tail=" — بانتظار الأخذ";
+    else if(r.kind==="s")tail=" — بعد "+Math.max(0,r.n-lifeSteps())+" خطوة";
+    else tail=" — بعد "+(Math.round(Math.max(0,r.n-lifeSteps()*trip.stride/100000)*10)/10)+" كم";
+    btn.textContent=(r.won?"🏅 ":"☆ ")+nm+tail;
     if(r.won||pend)btn.className="won";
     if(pend){
       btn.dataset.take=r.id;
@@ -1591,6 +1613,7 @@ function stop(reachedGoal){
   }
   lines.push(t);
   if(rawSteps>0){lastRaw=rawSteps;saveCal()}
+  saveMot();
   if(steps>0){
     var remS=steps-sessSaved,remT=Math.max(0,Math.round(elapsed)-sessSavedT);
     if(remS>0||remT>0)recordSession(now,remS,remT);
@@ -2464,7 +2487,7 @@ $("strideM").onclick=function(){strideAdj(-5)};
 $("tSpeech").onclick=toggleSpeech;
 $("tFx").onclick=toggleFx;
 $("tVib").onclick=toggleVib;
-loadLog();loadCal();loadMot();loadTrip();buildStations();syncReached();paintTrip();
+loadLog();loadCal();loadMot();loadTrip();initLife();buildStations();syncReached();paintTrip();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
 paintFlame();paintGoal();checkBadges();paintCheer();checkBuild();
