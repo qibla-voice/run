@@ -42,7 +42,7 @@ a.secbtn:focus-visible{outline:4px solid #fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 #calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
-#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden],#modeView[hidden]{display:none}
+#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden],#modeView[hidden],#cityView[hidden]{display:none}
 #modeView{display:flex;flex-direction:column;gap:14px}
 #modeView h2{font-size:2.2rem;margin:0;text-align:center;color:#ffffff}
 #modeView p{font-size:1.35rem;line-height:1.7;margin:0}
@@ -56,11 +56,11 @@ a.secbtn:focus-visible{outline:4px solid #fff}
 #cheerBtn{min-height:120px;font-size:1.9rem}
 body.cheerOn{overflow:hidden}
 #tripBox[hidden]{display:none}
-#tripView{display:flex;flex-direction:column;gap:12px}
-#tripView h2{font-size:1.5rem;margin:0;text-align:center;color:#ffffff}
-#tripNote{font-size:1.1rem;line-height:1.6;margin:0}
-#tripList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-#tripList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
+#tripView,#cityView{display:flex;flex-direction:column;gap:12px}
+#tripView h2,#cityView h2{font-size:1.5rem;margin:0;text-align:center;color:#ffffff}
+#tripNote,#cityNote{font-size:1.1rem;line-height:1.6;margin:0}
+#tripList,#cityList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#tripList button,#cityList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
 #tripList button.won{border-color:#ffffff;color:#ffffff}
 #tripList button.now{border-color:#c62828;border-width:3px}
 #badgeList li.grp,#tripList li.grp{list-style:none;font-size:1rem;color:#ffffff;border-top:2px solid #c62828;padding-top:8px;margin-top:4px}
@@ -211,6 +211,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button class="srow" id="tFx" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="7" cy="17" r="3"/><path d="M10 17V6l9-2v11"/><circle cx="16" cy="15" r="3"/></svg>المؤثرات</span><span class="pill">تعمل</span></button>
 <button class="srow" id="tVib" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M2 11v2M20 9v6M22 11v2"/></svg>الاهتزاز</span><span class="pill">يعمل</span></button>
 <button class="srow" id="modeRow"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M4 12h16"/></svg>الوضع</span><span class="pill" id="modePill">الافتراضي</span></button>
+<button class="srow" id="cityRow"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>مكاني يدويًا</span><span class="pill">اختيار مدينة</span></button>
 <button class="srow" id="cal"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>معايرة</span><span class="pill" id="calPill">غير مضبوطة</span></button>
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="locBtn">اسمح بالموقع</button>
@@ -227,13 +228,13 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <section id="weekView" hidden aria-label="تقدمي">
 <h2>تقدمي</h2>
 <ul id="weekList"></ul>
-<button id="weekBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
+<button id="weekBack" aria-label="رجوع إلى الخلف، إلى المسيرة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
 </section>
 <section id="badgeView" hidden aria-label="جوائزي">
 <h2>جوائزي</h2>
 <p id="badgeNote">الشارات بتتفتح على مجموع خطواتك في الرحلة، وكل شارة مربوطة بمحطة. 300 خطوة تعني 225 مترًا.</p>
 <ul id="badgeList"></ul>
-<button id="badgeBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
+<button id="badgeBack" aria-label="رجوع إلى الخلف، إلى المسيرة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
 </section>
 <section id="calibIntro" hidden aria-label="شرح المعايرة">
 <h2>أولًا: معايرة العداد</h2>
@@ -254,7 +255,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <h2>محطات رحلتي</h2>
 <p id="tripNote"></p>
 <ul id="tripList"></ul>
-<button id="tripBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
+<button id="tripBack" aria-label="رجوع إلى الخلف، إلى المسيرة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
 </section>
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
@@ -265,16 +266,23 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <p>ولكل حدث صوت واهتزاز قصير مختلف.</p>
 <button id="introStart">بدء الجري</button>
 </section>
+<section id="cityView" hidden aria-label="مكان البداية">
+<h2>مكان البداية</h2>
+<p id="cityNote">اختار مدينتك من القائمة لو الموقع مش متاح أو دقته ضعيفة. رحلتك هتبدأ من المدينة اللي تختارها، والمحطات بعدها بمسافات بين المدن. الموقع مش بيتبعت لأي حد، وبيتخزن على هاتفك وحده.</p>
+<ul id="cityList"></ul>
+<button id="cityBack" aria-label="رجوع إلى الخلف، إلى الإعدادات"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
+</section>
+
 <section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
 <h2>اختر وضعك</h2>
 <p>اختر وضعًا أولًا، ثم اضغط زر «بدء» في الأسفل. لن يبدأ العدّ قبل ذلك.</p>
 <div role="radiogroup" aria-label="الوضعان">
 <button id="modeWorld" role="radio" aria-checked="false">وضع المحطات الافتراضية<span class="mnote">تمشي بين معالم في مصر ودول العالم. لا يُطلب موقعك، ولا تحتاج إنترنت.</span></button>
-<button id="modeLoc" role="radio" aria-checked="false">وضع الموقع<span class="mnote">يطلب إذن الموقع مرة واحدة فقط. يبني رحلة متصلة تبدأ من مكانك، وكل محطة بعد المحطة التي قبلها. الموقع يُخزَّن على هاتفك وحده، ولا يوجد تتبع، ويمكنك حذف الموقع والرحلة من الإعدادات المتقدمة.</span></button>
+<button id="modeLoc" role="radio" aria-checked="false">وضع الموقع<span class="mnote">يطلب إذن الموقع مرة واحدة فقط. يبني رحلة متصلة تبدأ من مكانك، وكل محطة بعد المحطة التي قبلها. الموقع يُخزَّن على هاتفك وحده، ولا يوجد تتبع، ويمكنك حذف الموقع والرحلة من الإعدادات المتقدمة. ولو الموقع مش متاح أو دقته ضعيفة، تقدر تختار مدينتك بنفسك من «مكاني يدويًا» في الإعدادات.</span></button>
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=21"></script>
+<script src="sfx.js?v=22"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -338,7 +346,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v21";
+var BUILD="v22";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -1233,24 +1241,32 @@ function showView(name){
   $("calibIntro").hidden=(name!=="calibIntro");
   $("tripView").hidden=(name!=="trip");
   $("modeView").hidden=(name!=="mode");
+  $("cityView").hidden=(name!=="city");
 }
 function pushView(name){
   openView=name;
   try{history.pushState({runview:name},"")}catch(x){}
   showView(name);
 }
+var VIEW_PARENT={maseera:null,settings:null,week:"maseera",badges:"maseera",trip:"maseera",intro:"settings",calib:"settings",calibIntro:"settings",mode:null,city:"settings"};
 function closeView(fromPop){
   var name=openView;
-  openView=null;
-  showView(null);
-  if(!fromPop){try{history.back()}catch(x){}}
+  var prev=(name&&VIEW_PARENT.hasOwnProperty(name))?VIEW_PARENT[name]:null;
+  openView=prev;
+  showView(prev);
+  if(!fromPop){navPopIgnore=true;try{history.back()}catch(x){}}
   if(name==="week"){try{$("week").focus()}catch(x){}}
   else if(name==="badges"){try{$("badgesBtn").focus()}catch(x){}}
   else if(name==="trip"){try{$("tripBtn").focus()}catch(x){}}
   else if(name==="calib"){try{$("adv").open=true;$("cal").focus()}catch(x){}}
   else if(name==="intro"){try{$("helpBtn").focus()}catch(x){}}
+  else if(name==="settings"){try{$("settingsBtn").focus()}catch(x){}}
+  else if(name==="maseera"){try{$("maseeraBtn").focus()}catch(x){}}
+  else if(name==="city"){try{$("cityRow").focus()}catch(x){}}
 }
+var navPopIgnore=false;
 window.addEventListener("popstate",function(){
+  if(navPopIgnore){navPopIgnore=false;return}
   if(cheerPopIgnore){cheerPopIgnore=false;return}
   if(cheerOpen){try{history.pushState({cheer:1},"")}catch(x){} return}
   if(openView)closeView(true);
@@ -1322,14 +1338,11 @@ function badgeRows(kind){
    مش مئات الصفوف: كل ١٠ كم لحد ١٠٠، كل ٥٠ لحد ٥٠٠، كل ١٠٠ لحد ١٠٠٠، كل ٥٠٠ لحد ٥٠٠٠، ثم آخر الرحلة. */
 function distLadderFull(){
   var cap=Math.max(10,Math.round(tripTotalKm()));
-  var a=[1,3,5],v=10;
-  while(v<cap&&a.length<4000){
+  var a=[1,3,5],v=10,step;
+  while(v<cap&&a.length<40){
     a.push(v);
-    if(v<100)v+=10;
-    else if(v<500)v+=50;
-    else if(v<1000)v+=100;
-    else if(v<5000)v+=500;
-    else v+=1000;
+    step=(v<100)?10:(v<500)?50:(v<1000)?100:(v<5000)?500:(v<20000)?1000:(v<100000)?5000:Math.max(10000,Math.round(v/4/10000)*10000);
+    v+=step;
   }
   if(a[a.length-1]!==cap)a.push(cap);
   return a;
@@ -1446,9 +1459,28 @@ function modeChoose(kind){
     ?"وضع الموقع. يبدأ من مكانك، ويطلب موقعك مرة واحدة. شغّل الموقع من مركز الإشعارات. اضغط زر بدء."
     :"وضع المحطات الافتراضية. تمشي بين معالم في مصر ودول العالم، ولا يُطلب موقعك. اضغط زر بدء.");
 }
-function useLocMode(pos){
-  trip.mode="loc";trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
+/* حدّ الدقة: قراءة أسوأ من كيلومترين مش بتُستخدم، بنعرض اختيار المدينة بدالها */
+var ACC_LIMIT=2000;
+function locPool(){
+  var i,minD=1e9,d;
+  for(i=0;i<PLACES.length;i++){d=hav(trip.lat,trip.lon,PLACES[i].lat,PLACES[i].lon);if(d<minD)minD=d}
+  return (minD<=50)?PLACES:WORLD_CITIES;
+}
+function setStart(lat,lon,name){
+  trip.mode="loc";trip.lat=lat;trip.lon=lon;trip.steps=0;trip.startName=name||"";
   buildStations();syncReached();saveTrip();paintTrip();
+}
+function useLocMode(pos){
+  var c=pos&&pos.coords;
+  if(!c)return false;
+  var acc=(typeof c.accuracy==="number")?c.accuracy:0;
+  if(acc>ACC_LIMIT){
+    announce("إشارة الموقع ضعيفة، دقتها "+Math.round(acc)+" مترًا. اختار مدينتك من القائمة.");
+    cityOpen();
+    return false;
+  }
+  setStart(c.latitude,c.longitude,"موقعك");
+  return true;
 }
 function modeStartClick(){
   if(!modeSel){
@@ -1477,7 +1509,7 @@ function modeStartClick(){
         ?"لم يُسمح بالموقع. اختر وضع المحطات الافتراضية الآن، أو اسمح بالموقع من إعدادات المتصفح ثم اضغط زر بدء مرة أخرى."
         :"تعذّر تحديد موقعك. اختر وضع المحطات الافتراضية الآن، أو حاول مرة أخرى.";
       announce(m);
-    },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   }catch(x){announce("تعذّر تحديد الموقع. اختر وضع المحطات الافتراضية.")}
 }
 
@@ -1493,7 +1525,7 @@ function startLocFlow(){
       try{start()}catch(err){}
     },function(err){
       announce("تعذّر تحديد الموقع. اضغط مطولًا على زر ابدأ لتغيير الوضع إلى الافتراضي.");
-    },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   }catch(x){announce("تعذّر تحديد الموقع.")}
 }
 function start(){
@@ -1665,137 +1697,137 @@ var PLACES=[
 ];
 /* Walking distances: OpenStreetMap foot routing (routing.openstreetmap.de, routed-foot), between city-centre coordinates from English Wikipedia, 5 Dec 2026. */
 var MIX=[
- {f:"خان الخليلي",t:"مسجد الحسين",len:0.435,c:"مصر"},
- {f:"مسجد الحسين",t:"مدرسة وخانقاة السلطان برقوق",len:0.5,c:"مصر"},
- {f:"مدرسة وخانقاة السلطان برقوق",t:"الجامع الأزهر",len:0.719,c:"مصر"},
- {f:"الجامع الأزهر",t:"مسجد الصالح طلائع",len:0.766,c:"مصر"},
- {f:"مسجد الصالح طلائع",t:"حديقة الأزهر",len:2.134,c:"مصر"},
- {f:"حديقة الأزهر",t:"باب زويلة",len:2.189,c:"مصر"},
- {f:"باب زويلة",t:"جامع الأقمر",len:1.307,c:"مصر"},
- {f:"جامع الأقمر",t:"متحف قصر عابدين",len:2.543,c:"مصر"},
- {f:"متحف قصر عابدين",t:"المتحف المصري",len:1.887,c:"مصر"},
- {f:"المتحف المصري",t:"برج القاهرة",len:1.996,c:"مصر"},
- {f:"برج القاهرة",t:"ساقية الصاوي",len:2.318,c:"مصر"},
- {f:"ساقية الصاوي",t:"كوبري قصر النيل",len:3.193,c:"مصر"},
- {f:"كوبري قصر النيل",t:"السيدة زينب",len:3.115,c:"مصر"},
- {f:"السيدة زينب",t:"قلعة صلاح الدين",len:2.796,c:"مصر"},
- {f:"قلعة صلاح الدين",t:"الامام الشافعي",len:3.275,c:"مصر"},
- {f:"الامام الشافعي",t:"عمرو بن العاص",len:3.545,c:"مصر"},
- {f:"عمرو بن العاص",t:"مسجد أحمد إبن طولون",len:4.077,c:"مصر"},
- {f:"مسجد أحمد إبن طولون",t:"بيت السحيمي",len:3.241,c:"مصر"},
- {f:"بيت السحيمي",t:"متحف جاير أندرسون",len:3.268,c:"مصر"},
- {f:"متحف جاير أندرسون",t:"وكالة قايتباي",len:3.491,c:"مصر"},
- {f:"وكالة قايتباي",t:"ميدان التحرير",len:3.832,c:"مصر"},
- {f:"ميدان التحرير",t:"حديقة الحيوانات",len:4.781,c:"مصر"},
- {f:"حديقة الحيوانات",t:"برج الزمالك",len:4.731,c:"مصر"},
- {f:"برج الزمالك",t:"جامعة القاهرة",len:5.212,c:"مصر"},
- {f:"جامعة القاهرة",t:"الفسطاط",len:6.583,c:"مصر"},
- {f:"الفسطاط",t:"مسجد الرفاعي",len:5.038,c:"مصر"},
- {f:"مسجد الرفاعي",t:"سقارة",len:29.275,c:"مصر",jump:1},
- {f:"سقارة",t:"دهشور",len:8.824,c:"مصر"},
- {f:"دهشور",t:"الفيوم",len:115.221,c:"مصر"},
- {f:"الفيوم",t:"المنيا",len:163.432,c:"مصر"},
- {f:"المنيا",t:"أسيوط",len:131.783,c:"مصر"},
- {f:"أسيوط",t:"سوهاج",len:92.601,c:"مصر"},
- {f:"سوهاج",t:"الأقصر",len:200.213,c:"مصر"},
- {f:"الأقصر",t:"أسوان",len:235.302,c:"مصر"},
- {f:"أسوان",t:"الإسكندرية",len:1102.393,c:"مصر"},
- {f:"كاتدرائية القديس باسيل",t:"الميدان الأحمر",len:0.28,c:"روسيا"},
+ {f:"الكلوسيوم",t:"المنتدى الروماني",len:0.2,c:"إيطاليا"},
+ {f:"البانثيون في روما",t:"نافورة تريفي",len:0.2,c:"إيطاليا"},
+ {f:"الكلوسيوم",t:"نافورة تريفي",len:1.39,c:"إيطاليا"},
+ {f:"قلعة سانت أنجلو",t:"كاتدرائية القديس بطرس",len:1.66,c:"إيطاليا"},
+ {f:"روما",t:"تيفولي",len:25.7,c:"إيطاليا"},
+ {f:"فلورنسا",t:"بيزا",len:69.31,c:"إيطاليا"},
+ {f:"البندقية",t:"فيرونا",len:103.77,c:"إيطاليا"},
+ {f:"ميلانو",t:"كومو",len:39.69,c:"إيطاليا"},
+ {f:"نابولي",t:"بومبي",len:20.88,c:"إيطاليا"},
+ {f:"بولونيا",t:"فلورنسا",len:80.31,c:"إيطاليا"},
+ {f:"برج لندن",t:"جسر البرج",len:0.34,c:"المملكة المتحدة"},
+ {f:"لندن آي",t:"بيغ بن",len:0.48,c:"المملكة المتحدة"},
+ {f:"بيغ بن",t:"قصر باكنغهام",len:1.18,c:"المملكة المتحدة"},
+ {f:"بيغ بن",t:"جسر البرج",len:3.51,c:"المملكة المتحدة"},
+ {f:"لندن",t:"قلعة وندسور",len:32.94,c:"المملكة المتحدة"},
+ {f:"مانشستر",t:"ليفربول",len:49.62,c:"المملكة المتحدة"},
+ {f:"إدنبرة",t:"غلاسكو",len:66.83,c:"المملكة المتحدة"},
+ {f:"متحف اللوفر",t:"كاتدرائية نوتردام",len:1.3,c:"فرنسا"},
+ {f:"برج إيفل",t:"قوس النصر في باريس",len:1.78,c:"فرنسا"},
+ {f:"برج إيفل",t:"متحف اللوفر",len:3.09,c:"فرنسا"},
+ {f:"باريس",t:"قصر فرساي",len:17.95,c:"فرنسا"},
+ {f:"نيس",t:"كان",len:26.14,c:"فرنسا"},
+ {f:"مرسيليا",t:"آكس إن بروفانس",len:26.38,c:"فرنسا"},
+ {f:"ستراسبورغ",t:"كولمار",len:61.64,c:"فرنسا"},
+ {f:"ضريح ميجي",t:"معبد سينسوجي",len:9.73,c:"اليابان"},
+ {f:"طوكيو",t:"يوكوهاما",len:27.07,c:"اليابان"},
+ {f:"كيوتو",t:"نارا",len:35.69,c:"اليابان"},
+ {f:"كيوتو",t:"أوساكا",len:43.28,c:"اليابان"},
+ {f:"أوساكا",t:"كوبي",len:27.43,c:"اليابان"},
+ {f:"ناغويا",t:"كيوتو",len:105.42,c:"اليابان"},
+ {f:"سابورو",t:"أوتارو",len:31.87,c:"اليابان"},
+ {f:"ميدان تيانانمن",t:"المدينة المحرمة في بكين",len:1.22,c:"الصين"},
+ {f:"معبد السماء",t:"المدينة المحرمة في بكين",len:3.86,c:"الصين"},
+ {f:"بكين",t:"تيانجين",len:109.73,c:"الصين"},
+ {f:"شنغهاي",t:"سوتشو",len:84.95,c:"الصين"},
+ {f:"هانغتشو",t:"شنغهاي",len:165.24,c:"الصين",jump:1},
+ {f:"كاتدرائية القديس باسيل",t:"الميدان الأحمر",len:0.22,c:"روسيا"},
+ {f:"الكرملين",t:"الميدان الأحمر",len:0.22,c:"روسيا"},
+ {f:"موسكو",t:"سانت بطرسبرغ",len:635.07,c:"روسيا",jump:1},
+ {f:"كازان",t:"موسكو",len:717.88,c:"روسيا",jump:1},
+ {f:"قصر توبكابي",t:"آيا صوفيا",len:0.47,c:"تركيا"},
+ {f:"آيا صوفيا",t:"البازار الكبير",len:1.03,c:"تركيا"},
+ {f:"إسطنبول",t:"بورصة",len:91.43,c:"تركيا"},
+ {f:"إزمير",t:"أفسس",len:55.99,c:"تركيا"},
+ {f:"استاد باناثينايكو",t:"معبد زيوس الأولمبي",len:0.71,c:"اليونان"},
+ {f:"الأكروبوليس",t:"معبد زيوس الأولمبي",len:0.65,c:"اليونان"},
+ {f:"أثينا",t:"بيرايوس",len:8.31,c:"اليونان"},
+ {f:"سالونيك",t:"أثينا",len:303.48,c:"اليونان",jump:1},
+ {f:"بروكسل",t:"أنتويرب",len:41.29,c:"بلجيكا"},
+ {f:"بروج",t:"غنت",len:39.16,c:"بلجيكا"},
+ {f:"أنتويرب",t:"غنت",len:51.07,c:"بلجيكا"},
+ {f:"بروكسل",t:"لويفن",len:24.79,c:"بلجيكا"},
+ {f:"الدار البيضاء",t:"الرباط",len:86.23,c:"المغرب"},
+ {f:"مراكش",t:"الدار البيضاء",len:219.28,c:"المغرب",jump:1},
+ {f:"فاس",t:"مكناس",len:53.06,c:"المغرب"},
+ {f:"طنجة",t:"تطوان",len:46.62,c:"المغرب"},
+ {f:"متحف برادو",t:"حديقة الريتيرو",len:0.83,c:"إسبانيا"},
+ {f:"مدريد",t:"توليدو",len:68.3,c:"إسبانيا"},
+ {f:"برشلونة",t:"مونسيرات",len:35.36,c:"إسبانيا"},
+ {f:"إشبيلية",t:"قرطبة",len:119.39,c:"إسبانيا"},
+ {f:"غرناطة",t:"مالقة",len:89.03,c:"إسبانيا"},
+ {f:"بلباو",t:"سان سيباستيان",len:77.18,c:"إسبانيا"},
+ {f:"تمثال الميرليون",t:"مارينا باي ساندز في سنغافورة",len:0.8,c:"سنغافورة"},
+ {f:"تمثال الميرليون",t:"حدائق الخليج",len:1.3,c:"سنغافورة"},
+ {f:"مارينا باي ساندز في سنغافورة",t:"سنتوسا",len:5.59,c:"سنغافورة"},
+ {f:"تاج محل",t:"قلعة أغرا",len:2.12,c:"الهند"},
+ {f:"دلهي",t:"أغرا",len:177.82,c:"الهند",jump:1},
+ {f:"مومباي",t:"بونا",len:120.49,c:"الهند",jump:1},
+ {f:"جايبور",t:"دلهي",len:235.06,c:"الهند",jump:1},
+ {f:"تونس",t:"قرطاج",len:13.23,c:"تونس"},
+ {f:"سوسة",t:"المنستير",len:18.01,c:"تونس"},
+ {f:"صفاقس",t:"سوسة",len:121.69,c:"تونس",jump:1},
+ {f:"تونس",t:"بنزرت",len:58.08,c:"تونس"},
+ {f:"برلين",t:"بوتسدام",len:26.62,c:"ألمانيا"},
+ {f:"ميونخ",t:"داخاو",len:17.37,c:"ألمانيا"},
+ {f:"هامبورغ",t:"بريمن",len:94.76,c:"ألمانيا"},
+ {f:"كولونيا",t:"دوسلدورف",len:34.61,c:"ألمانيا"},
+ {f:"سول",t:"إنتشون",len:26.77,c:"كوريا الجنوبية"},
+ {f:"سول",t:"سوون",len:34.75,c:"كوريا الجنوبية"},
+ {f:"بوسان",t:"غيونغجو",len:76.67,c:"كوريا الجنوبية"},
+ {f:"أمستردام",t:"أوترخت",len:34.55,c:"هولندا"},
+ {f:"لاهاي",t:"روتردام",len:21.26,c:"هولندا"},
+ {f:"آيندهوفن",t:"تيلبورغ",len:29.49,c:"هولندا"},
+ {f:"هارلم",t:"أمستردام",len:17.79,c:"هولندا"},
+ {f:"كيب تاون",t:"ستيلينبوش",len:40.61,c:"جنوب أفريقيا"},
+ {f:"جوهانسبرغ",t:"بريتوريا",len:51.96,c:"جنوب أفريقيا"},
+ {f:"ديربان",t:"بيترماريتسبورغ",len:67.31,c:"جنوب أفريقيا"},
+ {f:"فيينا",t:"غراتس",len:144.65,c:"النمسا",jump:1},
+ {f:"سالزبورغ",t:"هالشتات",len:52.82,c:"النمسا"},
+ {f:"إنسبروك",t:"سالزبورغ",len:137.64,c:"النمسا",jump:1},
+ {f:"بانكوك",t:"أيوتايا",len:66.04,c:"تايلاند"},
+ {f:"تشيانغ ماي",t:"تشيانغ راي",len:152.56,c:"تايلاند",jump:1},
+ {f:"باتايا",t:"بانكوك",len:101.03,c:"تايلاند"},
+ {f:"القدس",t:"بيت لحم",len:9.09,c:"فلسطين"},
+ {f:"رام الله",t:"نابلس",len:35.89,c:"فلسطين"},
+ {f:"غزة",t:"رفح",len:31.33,c:"فلسطين"},
+ {f:"مكة المكرمة",t:"جدة",len:70.23,c:"السعودية"},
+ {f:"الرياض",t:"الدرعية",len:11.97,c:"السعودية"},
+ {f:"جدة",t:"الطائف",len:129.69,c:"السعودية",jump:1},
  {f:"خان الخليلي",t:"مسجد الأزهر",len:0.32,c:"مصر"},
  {f:"قلعة صلاح الدين",t:"مسجد محمد علي",len:0.34,c:"مصر"},
  {f:"مسجد الأزهر",t:"مسجد الحسين",len:0.37,c:"مصر"},
- {f:"برج لندن",t:"جسر البرج",len:0.39,c:"المملكة المتحدة"},
+ {f:"خان الخليلي",t:"مسجد الحسين",len:0.43,c:"مصر"},
  {f:"شرم الشيخ",t:"خليج نعمة",len:0.46,c:"مصر"},
- {f:"لندن آي",t:"بيغ بن",len:0.61,c:"المملكة المتحدة"},
+ {f:"مسجد الحسين",t:"مدرسة وخانقاة السلطان برقوق",len:0.5,c:"مصر"},
  {f:"المتحف المصري في التحرير",t:"ميدان التحرير",len:0.62,c:"مصر"},
- {f:"البانثيون في روما",t:"نافورة تريفي",len:0.63,c:"إيطاليا"},
  {f:"باب زويلة",t:"مسجد الأزهر",len:0.69,c:"مصر"},
- {f:"الكولوسيوم",t:"المنتدى الروماني",len:0.72,c:"إيطاليا"},
- {f:"قصر توبكابي",t:"آيا صوفيا",len:0.84,c:"تركيا"},
+ {f:"مدرسة وخانقاة السلطان برقوق",t:"الجامع الأزهر",len:0.72,c:"مصر"},
+ {f:"الجامع الأزهر",t:"مسجد الصالح طلائع",len:0.77,c:"مصر"},
  {f:"خان الخليلي",t:"باب زويلة",len:0.88,c:"مصر"},
- {f:"استاد باناثينايكو",t:"معبد زيوس الأولمبي",len:0.9,c:"اليونان"},
- {f:"متحف برادو",t:"حديقة الريتيرو",len:1.02,c:"إسبانيا"},
- {f:"الكرملين",t:"الميدان الأحمر",len:1.1,c:"روسيا"},
  {f:"مسجد عمرو بن العاص",t:"الكنيسة المعلقة",len:1.11,c:"مصر"},
- {f:"الأكروبوليس",t:"معبد زيوس الأولمبي",len:1.16,c:"اليونان"},
  {f:"أهرامات الجيزة",t:"أبو الهول",len:1.28,c:"مصر"},
- {f:"آيا صوفيا",t:"البازار الكبير",len:1.29,c:"تركيا"},
- {f:"بيغ بن",t:"قصر باكنغهام",len:1.3,c:"المملكة المتحدة"},
+ {f:"باب زويلة",t:"جامع الأقمر",len:1.31,c:"مصر"},
  {f:"تمثالا ممنون",t:"معبد مدينة هابو",len:1.39,c:"مصر"},
- {f:"قلعة سانت أنجلو",t:"كاتدرائية القديس بطرس",len:1.41,c:"إيطاليا"},
  {f:"معبد الأقصر",t:"متحف الأقصر",len:1.42,c:"مصر"},
- {f:"الكولوسيوم",t:"نافورة تريفي",len:1.7,c:"إيطاليا"},
- {f:"متحف اللوفر",t:"كاتدرائية نوتردام",len:1.71,c:"فرنسا"},
  {f:"وادي الملوك",t:"معبد حتشبسوت",len:1.72,c:"مصر"},
- {f:"تمثال الميرليون",t:"مارينا باي ساندز في سنغافورة",len:1.74,c:"سنغافورة"},
- {f:"ميدان تيانانمن",t:"المدينة المحرمة في بكين",len:1.82,c:"الصين"},
+ {f:"متحف قصر عابدين",t:"المتحف المصري",len:1.89,c:"مصر"},
  {f:"برج القاهرة",t:"المتحف المصري في التحرير",len:1.98,c:"مصر"},
+ {f:"المتحف المصري",t:"برج القاهرة",len:2,c:"مصر"},
+ {f:"مسجد الصالح طلائع",t:"حديقة الأزهر",len:2.13,c:"مصر"},
  {f:"قصر عابدين",t:"المتحف المصري في التحرير",len:2.15,c:"مصر"},
- {f:"برج إيفل",t:"قوس النصر في باريس",len:2.26,c:"فرنسا"},
+ {f:"حديقة الأزهر",t:"باب زويلة",len:2.19,c:"مصر"},
+ {f:"برج القاهرة",t:"ساقية الصاوي",len:2.32,c:"مصر"},
  {f:"قلعة صلاح الدين",t:"مسجد الأزهر",len:2.35,c:"مصر"},
+ {f:"جامع الأقمر",t:"متحف قصر عابدين",len:2.54,c:"مصر"},
  {f:"المتحف المصري الكبير",t:"أهرامات الجيزة",len:2.62,c:"مصر"},
+ {f:"السيدة زينب",t:"قلعة صلاح الدين",len:2.8,c:"مصر"},
  {f:"معبد الكرنك",t:"معبد الأقصر",len:2.98,c:"مصر"},
- {f:"تاج محل",t:"قلعة أغرا",len:3.07,c:"الهند"},
- {f:"وادي الملوك",t:"معبد مدينة هابو",len:3.23,c:"مصر"},
- {f:"مكتبة الإسكندرية",t:"مسجد أبو العباس المرسي",len:3.34,c:"مصر"},
- {f:"معبد حتشبسوت",t:"معبد مدينة هابو",len:3.48,c:"مصر"},
- {f:"برج إيفل",t:"متحف اللوفر",len:3.69,c:"فرنسا"},
- {f:"المتحف المصري الكبير",t:"أبو الهول",len:3.83,c:"مصر"},
- {f:"الكولوسيوم",t:"كاتدرائية القديس بطرس",len:4.0,c:"إيطاليا"},
- {f:"بيغ بن",t:"جسر البرج",len:4.05,c:"المملكة المتحدة"},
- {f:"المتحف المصري في التحرير",t:"قلعة صلاح الدين",len:4.44,c:"مصر"},
- {f:"مكتبة الإسكندرية",t:"قلعة قايتباي",len:4.64,c:"مصر"},
- {f:"قلعة قايتباي",t:"مقابر كوم الشقافة",len:5.13,c:"مصر"},
- {f:"سقارة",t:"منف",len:5.33,c:"مصر"},
- {f:"معبد السماء",t:"المدينة المحرمة في بكين",len:5.42,c:"الصين"},
- {f:"قلعة صلاح الدين",t:"الكنيسة المعلقة",len:6.36,c:"مصر"},
- {f:"معبد الأقصر",t:"وادي الملوك",len:7.03,c:"مصر"},
- {f:"معبد الكرنك",t:"وادي الملوك",len:9.86,c:"مصر"},
- {f:"دهشور",t:"سقارة",len:10.87,c:"مصر"},
- {f:"ضريح ميجي",t:"معبد سينسوجي",len:11.89,c:"اليابان"},
- {f:"برج القاهرة",t:"أهرامات الجيزة",len:14.77,c:"مصر"},
- {f:"ميدان التحرير",t:"أهرامات الجيزة",len:14.88,c:"مصر"},
- {f:"المتحف المصري في التحرير",t:"أهرامات الجيزة",len:15.3,c:"مصر"},
- {f:"الإسكندرية",t:"قصر المنتزه",len:17.1,c:"مصر"},
- {f:"قصر المنتزه",t:"مسجد أبو العباس المرسي",len:18.09,c:"مصر"},
- {f:"تونس",t:"قرطاج",len:18.59,c:"تونس"},
- {f:"أهرامات الجيزة",t:"سقارة",len:19.86,c:"مصر"},
- {f:"باريس",t:"قصر فرساي",len:20.04,c:"فرنسا"},
- {f:"المتحف المصري الكبير",t:"سقارة",len:22.41,c:"مصر"},
- {f:"أهرامات الجيزة",t:"دهشور",len:28.14,c:"مصر"},
- {f:"برلين",t:"بوتسدام",len:30.22,c:"ألمانيا"},
- {f:"روما",t:"تيفولي",len:31.94,c:"إيطاليا"},
- {f:"طوكيو",t:"يوكوهاما",len:32.89,c:"اليابان"},
- {f:"القاهرة",t:"دهشور",len:35.33,c:"مصر"},
- {f:"لندن",t:"قلعة وندسور",len:36.85,c:"المملكة المتحدة"},
- {f:"سول",t:"إنتشون",len:38.89,c:"كوريا الجنوبية"},
- {f:"أمستردام",t:"أوترخت",len:40.15,c:"هولندا"},
- {f:"كيوتو",t:"نارا",len:41.73,c:"اليابان"},
- {f:"بروكسل",t:"أنتويرب",len:44.72,c:"بلجيكا"},
- {f:"بروج",t:"غنت",len:44.86,c:"بلجيكا"},
- {f:"كيب تاون",t:"ستيلينبوش",len:45.02,c:"جنوب أفريقيا"},
- {f:"كيوتو",t:"أوساكا",len:48.29,c:"اليابان"},
- {f:"المنصورة",t:"طنطا",len:52.14,c:"مصر"},
- {f:"إسنا",t:"إدفو",len:53.14,c:"مصر"},
- {f:"معبد الكرنك",t:"معبد دندرة",len:59.7,c:"مصر"},
- {f:"الأقصر",t:"إسنا",len:61.13,c:"مصر"},
- {f:"الأقصر",t:"معبد دندرة",len:62.17,c:"مصر"},
- {f:"الإسكندرية",t:"رشيد",len:66.61,c:"مصر"},
- {f:"فيينا",t:"براتيسلافا",len:66.93,c:"النمسا"},
- {f:"بانكوك",t:"أيوتايا",len:76.18,c:"تايلاند"},
- {f:"القدس",t:"عمّان",len:89.93,c:"فلسطين"},
- {f:"القاهرة",t:"طنطا",len:97.33,c:"مصر"},
- {f:"الدار البيضاء",t:"الرباط",len:102.11,c:"المغرب"},
- {f:"مكة المكرمة",t:"جدة",len:118.18,c:"السعودية"},
- {f:"القاهرة",t:"المنصورة",len:132.5,c:"مصر"},
- {f:"بكين",t:"تيانجين",len:133.29,c:"الصين"},
- {f:"القاهرة",t:"الفيوم",len:146.42,c:"مصر"},
- {f:"القاهرة",t:"الإسكندرية",len:214.04,c:"مصر"},
- {f:"الأقصر",t:"أسوان",len:233.87,c:"مصر"},
- {f:"مراكش",t:"الدار البيضاء",len:262.03,c:"المغرب"},
- {f:"باريس",t:"لندن",len:394.98,c:"فرنسا"},
+ {f:"كوبري قصر النيل",t:"السيدة زينب",len:3.12,c:"مصر"}
 ];
-var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0,seed:0};
+var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0,seed:0,startName:""};
 function loadTrip(){
   try{
     var v=JSON.parse(localStorage.getItem("run.trip.v1")||"null");
@@ -1803,40 +1835,149 @@ function loadTrip(){
       trip.mode=v.mode==="loc"?"loc":"world";if(trip.mode==="loc"&&!(v.lat||v.lon))trip.mode="world";trip.lat=+v.lat||0;trip.lon=+v.lon||0;trip.steps=Math.max(0,v.steps|0);
       var st=+v.stride;if(isFinite(st)&&st>=40&&st<=120)trip.stride=Math.round(st);
       var sd=+v.seed;if(isFinite(sd)&&sd>0)trip.seed=Math.floor(sd);
+      trip.startName=typeof v.start==="string"?v.start:"";
     }
   }catch(x){}
 }
-function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({mode:trip.mode,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride,seed:trip.seed}))}catch(x){}}
+function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({mode:trip.mode,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride,seed:trip.seed,start:trip.startName||""}))}catch(x){}}
 function hav(la1,lo1,la2,lo2){
   var R=6371.0088,r=Math.PI/180,p1=la1*r,p2=la2*r,dp=p2-p1,dl=(lo2-lo1)*r;
   var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
   return 2*R*Math.asin(Math.sqrt(h));
 }
 function seedRnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+var WORLD_CITIES=[
+ {n:"الإسكندرية",c:"مصر",lat:31.2,lon:29.92},
+ {n:"أسوان",c:"مصر",lat:24.09,lon:32.9},
+ {n:"القاهرة",c:"مصر",lat:30.04,lon:31.24},
+ {n:"الجيزة",c:"مصر",lat:30.01,lon:31.21},
+ {n:"المنصورة",c:"مصر",lat:31.05,lon:31.38},
+ {n:"طنطا",c:"مصر",lat:30.79,lon:31.0},
+ {n:"كفر الشيخ",c:"مصر",lat:31.11,lon:30.94},
+ {n:"أسيوط",c:"مصر",lat:27.18,lon:31.18},
+ {n:"الأقصر",c:"مصر",lat:25.69,lon:32.64},
+ {n:"بورسعيد",c:"مصر",lat:31.26,lon:32.3},
+ {n:"السويس",c:"مصر",lat:29.97,lon:32.53},
+ {n:"الإسماعيلية",c:"مصر",lat:30.6,lon:32.27},
+ {n:"دمشق",c:"سوريا",lat:33.51,lon:36.28},
+ {n:"حلب",c:"سوريا",lat:36.2,lon:37.13},
+ {n:"حمص",c:"سوريا",lat:34.73,lon:36.71},
+ {n:"اللاذقية",c:"سوريا",lat:35.52,lon:35.79},
+ {n:"حماة",c:"سوريا",lat:35.13,lon:36.75},
+ {n:"عمّان",c:"الأردن",lat:31.95,lon:35.93},
+ {n:"إربد",c:"الأردن",lat:32.55,lon:35.85},
+ {n:"بيروت",c:"لبنان",lat:33.89,lon:35.5},
+ {n:"طرابلس",c:"لبنان",lat:34.44,lon:35.85},
+ {n:"بغداد",c:"العراق",lat:33.31,lon:44.36},
+ {n:"البصرة",c:"العراق",lat:30.51,lon:47.78},
+ {n:"الموصل",c:"العراق",lat:36.34,lon:43.13},
+ {n:"الرياض",c:"السعودية",lat:24.71,lon:46.68},
+ {n:"جدة",c:"السعودية",lat:21.49,lon:39.19},
+ {n:"مكة المكرمة",c:"السعودية",lat:21.39,lon:39.86},
+ {n:"المدينة المنورة",c:"السعودية",lat:24.47,lon:39.61},
+ {n:"الدمام",c:"السعودية",lat:26.43,lon:50.1},
+ {n:"الكويت",c:"الكويت",lat:29.37,lon:47.98},
+ {n:"دبي",c:"الإمارات",lat:25.2,lon:55.27},
+ {n:"أبو ظبي",c:"الإمارات",lat:24.45,lon:54.38},
+ {n:"الدوحة",c:"قطر",lat:25.29,lon:51.53},
+ {n:"المنامة",c:"البحرين",lat:26.23,lon:50.58},
+ {n:"مسقط",c:"عُمان",lat:23.59,lon:58.41},
+ {n:"صنعاء",c:"اليمن",lat:15.37,lon:44.19},
+ {n:"عدن",c:"اليمن",lat:12.79,lon:45.03},
+ {n:"الخرطوم",c:"السودان",lat:15.5,lon:32.56},
+ {n:"طرابلس الغرب",c:"ليبيا",lat:32.89,lon:13.19},
+ {n:"بنغازي",c:"ليبيا",lat:32.12,lon:20.07},
+ {n:"تونس",c:"تونس",lat:36.81,lon:10.18},
+ {n:"الجزائر",c:"الجزائر",lat:36.75,lon:3.06},
+ {n:"وهران",c:"الجزائر",lat:35.7,lon:-0.63},
+ {n:"الدار البيضاء",c:"المغرب",lat:33.57,lon:-7.59},
+ {n:"الرباط",c:"المغرب",lat:34.02,lon:-6.83},
+ {n:"مراكش",c:"المغرب",lat:31.63,lon:-8.01},
+ {n:"القدس",c:"فلسطين",lat:31.78,lon:35.22},
+ {n:"غزة",c:"فلسطين",lat:31.5,lon:34.47},
+ {n:"رام الله",c:"فلسطين",lat:31.9,lon:35.2},
+ {n:"إسطنبول",c:"تركيا",lat:41.01,lon:28.98},
+ {n:"أنقرة",c:"تركيا",lat:39.93,lon:32.86},
+ {n:"إزمير",c:"تركيا",lat:38.42,lon:27.14},
+ {n:"لندن",c:"المملكة المتحدة",lat:51.51,lon:-0.13},
+ {n:"مانشستر",c:"المملكة المتحدة",lat:53.48,lon:-2.24},
+ {n:"برمنغهام",c:"المملكة المتحدة",lat:52.49,lon:-1.89},
+ {n:"إدنبرة",c:"المملكة المتحدة",lat:55.95,lon:-3.19},
+ {n:"غلاسكو",c:"المملكة المتحدة",lat:55.86,lon:-4.25},
+ {n:"ليفربول",c:"المملكة المتحدة",lat:53.41,lon:-2.98},
+ {n:"ليدز",c:"المملكة المتحدة",lat:53.8,lon:-1.55},
+ {n:"بريستول",c:"المملكة المتحدة",lat:51.45,lon:-2.59},
+ {n:"باريس",c:"فرنسا",lat:48.86,lon:2.35},
+ {n:"مرسيليا",c:"فرنسا",lat:43.3,lon:5.37},
+ {n:"ليون",c:"فرنسا",lat:45.76,lon:4.84},
+ {n:"برلين",c:"ألمانيا",lat:52.52,lon:13.4},
+ {n:"ميونخ",c:"ألمانيا",lat:48.14,lon:11.58},
+ {n:"روما",c:"إيطاليا",lat:41.9,lon:12.5},
+ {n:"ميلانو",c:"إيطاليا",lat:45.46,lon:9.19},
+ {n:"مدريد",c:"إسبانيا",lat:40.42,lon:-3.7},
+ {n:"برشلونة",c:"إسبانيا",lat:41.39,lon:2.17},
+ {n:"أمستردام",c:"هولندا",lat:52.37,lon:4.9},
+ {n:"بروكسل",c:"بلجيكا",lat:50.85,lon:4.35},
+ {n:"فيينا",c:"النمسا",lat:48.21,lon:16.37},
+ {n:"أثينا",c:"اليونان",lat:37.98,lon:23.73},
+ {n:"موسكو",c:"روسيا",lat:55.75,lon:37.62},
+ {n:"كييف",c:"أوكرانيا",lat:50.45,lon:30.52},
+ {n:"نيويورك",c:"الولايات المتحدة",lat:40.71,lon:-74.01},
+ {n:"واشنطن",c:"الولايات المتحدة",lat:38.91,lon:-77.04},
+ {n:"شيكاغو",c:"الولايات المتحدة",lat:41.88,lon:-87.63},
+ {n:"لوس أنجلوس",c:"الولايات المتحدة",lat:34.05,lon:-118.24},
+ {n:"تورونتو",c:"كندا",lat:43.65,lon:-79.38},
+ {n:"مونتريال",c:"كندا",lat:45.5,lon:-73.57},
+ {n:"ساو باولو",c:"البرازيل",lat:-23.55,lon:-46.63},
+ {n:"ريو دي جانيرو",c:"البرازيل",lat:-22.91,lon:-43.17},
+ {n:"مكسيكو سيتي",c:"المكسيك",lat:19.43,lon:-99.13},
+ {n:"دلهي",c:"الهند",lat:28.61,lon:77.21},
+ {n:"مومباي",c:"الهند",lat:19.08,lon:72.88},
+ {n:"كراتشي",c:"باكستان",lat:24.86,lon:67.01},
+ {n:"لاهور",c:"باكستان",lat:31.55,lon:74.34},
+ {n:"دكا",c:"بنغلاديش",lat:23.81,lon:90.41},
+ {n:"جاكرتا",c:"إندونيسيا",lat:-6.21,lon:106.85},
+ {n:"كوالالمبور",c:"ماليزيا",lat:3.14,lon:101.69},
+ {n:"سنغافورة",c:"سنغافورة",lat:1.35,lon:103.82},
+ {n:"بكين",c:"الصين",lat:39.9,lon:116.4},
+ {n:"شنغهاي",c:"الصين",lat:31.23,lon:121.47},
+ {n:"طوكيو",c:"اليابان",lat:35.68,lon:139.69},
+ {n:"أوساكا",c:"اليابان",lat:34.69,lon:135.5},
+ {n:"سول",c:"كوريا الجنوبية",lat:37.57,lon:126.98},
+ {n:"بانكوك",c:"تايلاند",lat:13.76,lon:100.5},
+ {n:"سيدني",c:"أستراليا",lat:-33.87,lon:151.21},
+ {n:"ملبورن",c:"أستراليا",lat:-37.81,lon:144.96},
+ {n:"جوهانسبرغ",c:"جنوب أفريقيا",lat:-26.2,lon:28.05},
+ {n:"كيب تاون",c:"جنوب أفريقيا",lat:-33.92,lon:18.42},
+ {n:"لاغوس",c:"نيجيريا",lat:6.52,lon:3.38},
+ {n:"نيروبي",c:"كينيا",lat:-1.29,lon:36.82},
+ {n:"أديس أبابا",c:"إثيوبيا",lat:9.03,lon:38.74}
+];
 var stations=[];
 function buildStations(){
   stations=[];
   var i,c,cum=0;
   if(trip.mode==="loc"){
+    var pool=locPool(),LOC_MAX=40,LOC_LEG=1200;
     /* A connected route: start at his position, then every leg runs from the place before it.
        Each leg is the shortest one that is still longer than the leg before, so the chain grows
        step by step, and no place is used twice. */
-    var usedP=[],curLat=trip.lat,curLon=trip.lon,curName="موقعك",prevLen=0,guard=0;
-    while(guard++<PLACES.length+2){
+    var usedP=[],curLat=trip.lat,curLon=trip.lon,curName=trip.startName||"موقعك",prevLen=0,guard=0;
+    while(guard++<pool.length+2&&stations.length<LOC_MAX){
       var best=-1,bestD=1e9,grow=-1,growD=1e9;
-      for(i=0;i<PLACES.length;i++){
-        if(usedP[i])continue;
-        var dd=hav(curLat,curLon,PLACES[i].lat,PLACES[i].lon);
-        if(dd<0.05)continue;
+      for(i=0;i<pool.length;i++){
+        if(usedP[i]||pool[i].n===curName)continue;
+        var dd=hav(curLat,curLon,pool[i].lat,pool[i].lon);
+        if(dd<0.05||dd>LOC_LEG)continue;
         if(dd<bestD){bestD=dd;best=i}
         if(dd>prevLen*1.05&&dd<growD){growD=dd;grow=i}
       }
       if(best<0)break;
       var pick=(grow>=0)?grow:best;
-      var d3=hav(curLat,curLon,PLACES[pick].lat,PLACES[pick].lon);
+      var d3=hav(curLat,curLon,pool[pick].lat,pool[pick].lon);
       cum+=d3;
-      stations.push({f:curName,t:PLACES[pick].n,len:d3,c:"مصر",d:cum});
-      usedP[pick]=1;curLat=PLACES[pick].lat;curLon=PLACES[pick].lon;curName=PLACES[pick].n;prevLen=d3;
+      stations.push({f:curName,t:pool[pick].n,len:d3,c:pool[pick].c||"مصر",d:cum});
+      usedP[pick]=1;curLat=pool[pick].lat;curLon=pool[pick].lon;curName=pool[pick].n;prevLen=d3;
     }
   }else{
     if(!trip.seed){trip.seed=1+Math.floor(Math.random()*999999999);saveTrip()}
@@ -1929,11 +2070,35 @@ function tripAdd(delta){
   }
   return msg;
 }
+function cityOpen(){
+  var list=$("cityList"),i;
+  list.textContent="";
+  for(i=0;i<WORLD_CITIES.length;i++){
+    (function(ct){
+      var li=document.createElement("li"),b=document.createElement("button");
+      b.type="button";
+      b.setAttribute("aria-label",ct.n+"، "+ct.c+". اضغط لتبدأ رحلتك من هنا.");
+      b.textContent=ct.n+" — "+ct.c;
+      b.addEventListener("click",function(){cityPick(ct)});
+      li.appendChild(b);list.appendChild(li);
+    })(WORLD_CITIES[i]);
+  }
+  pushView("city");
+  say("مكان البداية");
+  speak("مكان البداية. اختار مدينتك من القائمة. رحلتك هتبدأ من المدينة اللي تختارها، والمحطات بعدها بمسافات بين المدن. القائمة فيها "+numWords(WORLD_CITIES.length)+" مدينة. مرّر لتسمعها كلها. وزر رجوع إلى الخلف في النهاية.");
+  var f=list.querySelector("button");if(f){try{f.focus()}catch(x){}}
+}
+function cityPick(ct){
+  setStart(ct.lat,ct.lon,ct.n);
+  var a=stations[0];
+  openView=null;showView(null);
+  announce("بدأت رحلتك من "+ct.n+" في "+ct.c+". "+(a?"أقرب محطة: "+a.t+"، تبعد "+kmWords(a.d)+". ":"")+"طول خطوتك "+strideWords()+"، وتقدر تعدّله من الإعدادات المتقدمة.");
+}
 function tripOpen(){
   var list=$("tripList"),i,km=tripKm(),n=nextStation();
   list.textContent="";
   $("tripNote").textContent="أنت الآن قطعت "+(Math.round(km*10)/10)+" كم من "+Math.round(tripTotalKm())+" كم، يعني "+trip.steps+" خطوة. "
-    +(trip.mode==="loc"?"كل محطة من اللي قبلها، بخط مستقيم.":"محطات في مصر ودول العالم بمسافات مشي حقيقي.")
+    +(trip.mode==="loc"?"كل محطة من اللي قبلها، بخط مستقيم.":"محطات في مصر ودول العالم بمسافات بين المدن، مرتبة من الأقصر إلى الأطول.")
     +" الرحلة فيها "+stations.length+" محطة، وكلها في القائمة تحت بالترتيب.";
   if(stations.length&&km>=stations[stations.length-1].d)$("tripNote").textContent+=" وصلت آخر محطة.";
   for(i=0;i<stations.length;i++){
@@ -1960,16 +2125,15 @@ function locAsk(){
   announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
-      trip.mode="loc";trip.lat=pos.coords.latitude;trip.lon=pos.coords.longitude;trip.steps=0;
-      modePicked=true;
-      buildStations();syncReached();saveTrip();paintTrip();
+      if(!useLocMode(pos))return;
+      modePicked=true;saveMode();
       var a=stations[0];
       var m="تم تحديد موقعك. بدأت رحلة الموقع من هنا. أقرب محطة: "+(a?a.t+"، تبعد "+kmWords(a.d):"")+" بخط مستقيم. المسافات تقريبية، وطول خطوتك "+strideWords()+". الموقع يبقى على هاتفك.";
       say(m);speak(m);
     },function(err){
       var m=err&&err.code===1?"لم يُسمح بالموقع. يمكنك السماح به من إعدادات المتصفح للموقع، ثم اضغط الزر مرة أخرى.":"تعذّر تحديد موقعك. تأكد من تشغيل الموقع في الهاتف وحاول مرة أخرى.";
       announce(m);
-    },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   }catch(x){announce("تعذّر تحديد الموقع.")}
 }
 function locClear(){
@@ -2213,9 +2377,9 @@ $("start").onclick=start;
 $("stop").onclick=function(){stop(false)};
 $("reset").onclick=reset;
 $("week").onclick=weekOpen;
-$("weekBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
+$("weekBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
 $("badgesBtn").onclick=badgesOpen;
-$("badgeBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
+$("badgeBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
 $("helpBtn").onclick=helpOpen;
 $("introStart").onclick=introGo;
 $("modeWorld").onclick=function(){modeChoose("world")};
@@ -2291,7 +2455,9 @@ $("calibNext").onclick=function(){calibShow(true)};
 $("calClear").onclick=clearCal;
 $("locBtn").onclick=locAsk;
 $("tripBtn").onclick=tripOpen;
-$("tripBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
+$("tripBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
+$("cityRow").onclick=function(){cityOpen()};
+$("cityBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف.")};
 $("locClear").onclick=locClear;
 $("strideP").onclick=function(){strideAdj(5)};
 $("strideM").onclick=function(){strideAdj(-5)};
@@ -2320,4 +2486,4 @@ try{
 })();
 </script>
 </body>
-</html>
+  </html>
