@@ -140,6 +140,8 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 .slider input[type=range]{width:100%;height:46px;accent-color:#c62828}
 .slider .ends{display:flex;justify-content:space-between;font-size:1rem;color:#ddd}
 .slider .val{font-size:1.05rem;font-weight:700;color:#fff}
+.rateBtns{display:flex;gap:10px}
+.rateBtn{flex:1 1 0;min-height:72px;border:3px solid #fff;border-radius:16px;background:#1c1c1c;color:#fff;font-size:1.15rem;font-weight:800;margin:0}
 </style>
 </head>
 <body>
@@ -195,6 +197,10 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div class="slider">
 <label for="rate"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>سرعة النطق</label>
 <input id="rate" type="range" min="50" max="200" step="10" value="100" aria-label="سرعة النطق بالنسبة المئوية">
+<div class="rateBtns">
+<button class="rateBtn" id="rateUp">أسرع</button>
+<button class="rateBtn" id="rateDown">أبطأ</button>
+</div>
 <div class="ends" aria-hidden="true"><span>بطيء ٥٠٪</span><span>سريع ٢٠٠٪</span></div>
 <div class="val" id="rateVal" aria-live="polite">سرعة النطق: ١٠٠٪</div>
 </div>
@@ -263,7 +269,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=15"></script>
+<script src="sfx.js?v=16"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -290,7 +296,7 @@ if('serviceWorker' in navigator&&window.isSecureContext){
 }
 (function(){
 var $=function(i){return document.getElementById(i)};
-var BUILD="v15";
+var BUILD="v16";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -2120,6 +2126,7 @@ function arNum(x){
 function paintRate(){
   var r=$("rate");if(!r)return;
   r.value=String(opt.ratePct);
+  r.setAttribute("aria-valuenow",String(opt.ratePct));
   r.setAttribute("aria-valuetext",arNum(opt.ratePct)+" في المئة");
   var v=$("rateVal");if(v)v.textContent="سرعة النطق: "+arNum(opt.ratePct)+"٪";
 }
@@ -2186,4 +2193,4 @@ try{
 })();
 </script>
 </body>
-</html>
+  </html>
