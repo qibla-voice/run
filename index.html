@@ -306,7 +306,12 @@ function checkBuild(){
     fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
       var v=(t||"").trim();
       if(v&&v!==BUILD){
-        try{sessionStorage.setItem("run.upd",BUILD)}catch(e){}
+        var key="run.try."+v;
+        try{
+          if(sessionStorage.getItem(key))return;
+          sessionStorage.setItem(key,"1");
+          sessionStorage.setItem("run.upd",BUILD);
+        }catch(e){}
         location.replace(location.pathname+"?u="+Date.now());
       }
     }).catch(function(){});
