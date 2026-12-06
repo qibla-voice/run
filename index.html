@@ -209,7 +209,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button class="srow" id="tFx" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="7" cy="17" r="3"/><path d="M10 17V6l9-2v11"/><circle cx="16" cy="15" r="3"/></svg>المؤثرات</span><span class="pill">تعمل</span></button>
 <button class="srow" id="tVib" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M2 11v2M20 9v6M22 11v2"/></svg>الاهتزاز</span><span class="pill">يعمل</span></button>
 <button class="srow" id="modeRow"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M4 12h16"/></svg>الوضع</span><span class="pill" id="modePill">الافتراضي</span></button>
-<button class="srow" id="cal"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>معايرة</span><span class="pill">ابدأ</span></button>
+<button class="srow" id="cal"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>معايرة</span><span class="pill" id="calPill">غير مضبوطة</span></button>
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="locBtn">اسمح بالموقع</button>
 <button class="sec small" id="helpBtn">شرح الاستخدام</button>
@@ -272,7 +272,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=19"></script>
+<script src="sfx.js?v=20"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -336,7 +336,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v19";
+var BUILD="v20";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -983,7 +983,11 @@ function loadCal(){
   }catch(x){}
 }
 function saveCal(){try{localStorage.setItem("run.cal",String(cal));localStorage.setItem("run.lastRaw",String(lastRaw))}catch(x){}}
-function paintCal(){ $("calState").textContent = cal===1 ? "المعايرة: لا شيء (الوضع الأصلي)" : "المعايرة: ×"+cal.toFixed(2); }
+function paintCal(){
+  $("calState").textContent = cal===1 ? "المعايرة: لا شيء (الوضع الأصلي)" : "المعايرة: ×"+cal.toFixed(2);
+  var cp=$("calPill");
+  if(cp)cp.textContent=calDoneFlag?"مضبوطة":"غير مضبوطة";
+}
 
 /* ---------- state ---------- */
 var running=false,rawSteps=0,steps=0,t0=0,elapsed=0,tickTimer=null,nextMilestone=50;
@@ -1495,7 +1499,7 @@ function start(){
   wakeRetry=setInterval(function(){if(running&&!wl)requestLock()},20000);
   var go=function(){
     var T=ensureToday();
-    metAtStart=T.e.met;
+    metAtStart=T.e.met||dayTotal()>=T.e.goal;
     var open="بدأ العد. امشِ أو اركض كالمعتاد. هدف اليوم "+stepsWords(T.e.goal)+". الشعلة: "+(mot.streak>0?flameDays():"مطفأة")+".";
     if(startExtra){open+=" "+startExtra;startExtra=""}
     announce(open);
@@ -1967,7 +1971,7 @@ function strideAdj(d){
 /* ---------- guided calibration (10 steps, counted aloud) ---------- */
 var calMode=false,calRaw=0,calLast=0,calStart=0,calTimer=null,calDoneFlag=false,calFirst=false;
 try{calDoneFlag=localStorage.getItem("run.calDone")==="1"}catch(x){}
-function markCalDone(){calDoneFlag=true;try{localStorage.setItem("run.calDone","1")}catch(x){}}
+function markCalDone(){calDoneFlag=true;try{localStorage.setItem("run.calDone","1")}catch(x){}try{paintCal()}catch(x){}}
 var calVoiceMax=0,calVoiceT=0,calTaps=0,calTapMode=false,calRec=null,calHeard=false;
 function normAr(t){
   return String(t).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
@@ -2188,7 +2192,7 @@ function toggleVib(){
 }
 
 $("start").onclick=start;
-$("stop").onclick=stop;
+$("stop").onclick=function(){stop(false)};
 $("reset").onclick=reset;
 $("week").onclick=weekOpen;
 $("weekBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
