@@ -102,6 +102,8 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 .statusRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sbox{background:#0e0e0e;border:3px solid #fff;border-radius:18px;padding:10px 8px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;justify-content:flex-start}
 .sbox.hot{border-color:#c62828;background:#0e0e0e}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.vis{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
 .sbox .k{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1.02rem;color:#e8e8e8}
 .sbox .k .ico{width:22px;height:22px;margin:0}
 .sbox .v{font-size:1.9rem;font-weight:800;line-height:1.15}
@@ -123,7 +125,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 .panel{background:#0e0e0e;border:2px solid #333;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .panel h2{margin:0;font-size:1.25rem;color:#fff;font-weight:800;text-align:center}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:76px;border:2px solid #666;border-radius:16px;background:#1c1c1c;color:#fff;font-size:1.15rem;font-weight:700;padding:8px 14px;width:100%;margin:0}
-.srow .pill{background:#3a3a3a;color:#ddd;border-radius:999px;padding:6px 14px;font-size:1rem;flex:0 0 auto}
+.srow .pill{background:#3a3a3a;color:#ddd;border-radius:999px;padding:8px 16px;font-size:1rem;flex:0 0 auto;white-space:nowrap;line-height:1.45}
 .srow[aria-checked="true"]{border-color:#c62828}
 .srow[aria-checked="true"] .pill{background:#c62828;color:#fff}
 #reset.armed{background:#fff;color:#c62828;border-color:#c62828}
@@ -152,23 +154,23 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div id="mainView">
 <h1>عداد الجري بالصوت</h1>
 <div class="statusRow">
-<div class="sbox" id="flameBox" aria-atomic="true" tabindex="0">
+<div class="sbox" id="flameBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true">
 <div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M12 3c2.2 3.2 5 4.4 5 8a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2 0 2 1 3 2 3 0-3 1-4.8 1-6.8z"/></svg>الشعلة</div>
 <div class="v" id="flameTxt">مطفأة</div>
-<div class="sub" id="flameSub">٠ في المئة من هدف اليوم</div>
+<div class="sub" id="flameSub">0 في المئة من هدف اليوم</div>
 </div>
-<div class="sbox" id="goalBox" aria-atomic="true" tabindex="0">
+<div class="sbox" id="goalBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true">
 <div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>هدف اليوم</div>
-<div class="v" id="goalV">٣٠٠</div>
+<div class="v" id="goalV">300</div>
 <div class="bar" aria-hidden="true"><div id="goalFill"></div></div>
-<div class="sub" id="goalSub">أنجزت ٠ من ٣٠٠ خطوة</div>
+<div class="sub" id="goalSub">أنجزت 0 من 300 خطوة</div>
 </div>
 </div>
 <div class="counters">
-<div class="cnt" id="stepsBox" aria-atomic="true" tabindex="0"><div class="l">الخطوات</div><div class="v" id="steps">0</div></div>
-<div class="cnt" id="timeBox" aria-atomic="true" tabindex="0"><div class="l">الوقت</div><div class="v" id="time">0:00</div></div>
+<div class="cnt" id="stepsBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><div class="l">الخطوات</div><div class="v" id="steps">0</div></div>
+<div class="cnt" id="timeBox" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><div class="l">الوقت</div><div class="v" id="time">0:00</div></div>
 </div>
-<div class="tripLine" id="tripLine" aria-atomic="true" tabindex="0"><span>الرحلة</span><span class="v" id="tripV">0 كم</span><span class="sub" id="tripSub"></span></div>
+<div class="tripLine" id="tripLine" tabindex="0" role="status" aria-live="polite" aria-atomic="true"><span>الرحلة</span><span class="v" id="tripV">0 كم</span><span class="sub" id="tripSub"></span></div>
 <div class="btnrow">
 <button id="start"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M7 4l13 8-13 8z"/></svg>ابدأ</button>
 <button class="sec" id="stop" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="6" y="6" width="12" height="12" rx="2"/></svg>إيقاف</button>
@@ -201,11 +203,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button class="rateBtn" id="rateUp">أسرع</button>
 <button class="rateBtn" id="rateDown">أبطأ</button>
 </div>
-<div class="ends" aria-hidden="true"><span>بطيء ٥٠٪</span><span>سريع ٢٠٠٪</span></div>
-<div class="val" id="rateVal" aria-live="polite">سرعة النطق: ١٠٠٪</div>
+<div class="ends" aria-hidden="true"><span>بطيء 50٪</span><span>سريع 200٪</span></div>
+<div class="val" id="rateVal" aria-live="polite">سرعة النطق: 100٪</div>
 </div>
 <button class="srow" id="tFx" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="7" cy="17" r="3"/><path d="M10 17V6l9-2v11"/><circle cx="16" cy="15" r="3"/></svg>المؤثرات</span><span class="pill">تعمل</span></button>
 <button class="srow" id="tVib" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M2 11v2M20 9v6M22 11v2"/></svg>الاهتزاز</span><span class="pill">يعمل</span></button>
+<button class="srow" id="modeRow"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M4 12h16"/></svg>الوضع</span><span class="pill" id="modePill">الافتراضي</span></button>
 <button class="srow" id="cal"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>معايرة</span><span class="pill">ابدأ</span></button>
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="locBtn">اسمح بالموقع</button>
@@ -226,7 +229,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </section>
 <section id="badgeView" hidden aria-label="جوائزي">
 <h2>جوائزي</h2>
-<p id="badgeNote">الشارات بتتفتح على مجموع خطواتك في الرحلة، وكل شارة مربوطة بمحطة. ٣٠٠ خطوة تعني ٢٢٥ مترًا.</p>
+<p id="badgeNote">الشارات بتتفتح على مجموع خطواتك في الرحلة، وكل شارة مربوطة بمحطة. 300 خطوة تعني 225 مترًا.</p>
 <ul id="badgeList"></ul>
 <button id="badgeBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
@@ -269,7 +272,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=18"></script>
+<script src="sfx.js?v=19"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -296,28 +299,27 @@ if('serviceWorker' in navigator&&window.isSecureContext){
 }
 (function(){
 var $=function(i){return document.getElementById(i)};
-/* أرقام عربية-هندية في كل الواجهة */
-function arDigits(v){
-  var m={"0":"٠","1":"١","2":"٢","3":"٣","4":"٤","5":"٥","6":"٦","7":"٧","8":"٨","9":"٩"};
-  return String(v).replace(/[0-9]/g,function(c){return m[c]});
+/* أرقام إنجليزية (0-9) في كل الواجهة، حتى لو النص جاي بأرقام عربية-هندية */
+function fixNums(v){
+  return String(v).replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-1776)});
 }
 function arFixNode(n){
   if(!n)return;
   if(n.nodeType===3){
     var t=n.nodeValue;
-    if(t&&/[0-9]/.test(t)){
+    if(t&&/[\u0660-\u0669\u06F0-\u06F9]/.test(t)){
       var p=n.parentNode;
       if(p&&p.nodeName&&/^(SCRIPT|STYLE|TEXTAREA)$/i.test(p.nodeName))return;
-      n.nodeValue=arDigits(t);
+      n.nodeValue=fixNums(t);
     }
     return;
   }
   if(n.nodeType!==1)return;
   if(/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/i.test(n.nodeName))return;
   var a=n.getAttribute&&n.getAttribute("aria-label");
-  if(a&&/[0-9]/.test(a))n.setAttribute("aria-label",arDigits(a));
+  if(a&&/[\u0660-\u0669]/.test(a))n.setAttribute("aria-label",fixNums(a));
   var ti=n.getAttribute&&n.getAttribute("title");
-  if(ti&&/[0-9]/.test(ti))n.setAttribute("title",arDigits(ti));
+  if(ti&&/[\u0660-\u0669]/.test(ti))n.setAttribute("title",fixNums(ti));
   for(var c=n.firstChild;c;c=c.nextSibling)arFixNode(c);
 }
 function arSweep(){try{arFixNode(document.body)}catch(e){}}
@@ -334,7 +336,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v18";
+var BUILD="v19";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -490,14 +492,14 @@ function mkU(t){
 }
 var lastSpeakAt=0;
 function speak(t){
-  t=arDigits(t);
+  t=fixNums(t);
   lastSpeakAt=Date.now();
   if(!opt.speech||!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel()}catch(x){}
   try{speechSynthesis.speak(mkU(t))}catch(x){}
 }
 function speakLines(lines){
-  for(var z=0;z<lines.length;z++)lines[z]=arDigits(lines[z]);
+  for(var z=0;z<lines.length;z++)lines[z]=fixNums(lines[z]);
   if(!opt.speech||!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel()}catch(x){}
   for(var i=0;i<lines.length;i++){try{speechSynthesis.speak(mkU(lines[i]))}catch(x){}}
@@ -588,7 +590,7 @@ try{
 }catch(x){}
 setTimeout(sfxPreload,0);
 
-function say(t){$("msg").textContent=arDigits(t)}
+function say(t){$("msg").textContent=fixNums(t)}
 function announce(t){say(t);speak(t)}
 function showLines(lines){
   var box=$("log");
@@ -953,7 +955,6 @@ function flameSubPaint(){
   var t=arNum(pctDone())+" في المئة من هدف اليوم";
   if(!T.e.met&&T.e.half)t+=". الشعلة محفوظة اليوم";
   var el=$("flameSub"); if(el)el.textContent=t;
-  setLab("flameBox","الشعلة، "+(mot.streak>0?flameDays():"مطفأة")+"، النسبة "+pctWords());
   var box=$("flameBox"); if(box)box.classList.toggle("hot",mot.streak>0);
 }
 function paintFlame(){
@@ -969,7 +970,6 @@ function paintGoal(){
   var pct=T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
   $("goalFill").style.width=pct+"%";
   flameSubPaint();
-  setLab("goalBox","هدف اليوم "+numWords(T.e.goal)+"، أنجزت "+numWords(done)+" من "+numWords(T.e.goal)+"، النسبة "+pctWords());
 }
 
 /* ---------- calibration ---------- */
@@ -996,8 +996,6 @@ function labelTime(){return "الوقت: "+timeWords(elapsed)}
 function paint(){
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
-  setLab("stepsBox","الخطوات "+stepsWords(steps));
-  setLab("timeBox","الوقت "+timeWords(elapsed));
   paintFlame();paintGoal();
   try{syncWeek()}catch(x){}
 }
@@ -1154,6 +1152,7 @@ function tick(){
   if(!running)return;
   elapsed=(Date.now()-t0)/1000;
   paint();
+  if(!metAtStart&&dayTotal()>=ensureToday().e.goal){stop(true);return}
   if(Date.now()-lastSaveAt>15000){lastSaveAt=Date.now();saveProgress()}
   var m=Math.floor(elapsed/60);
   if(m>lastMin){
@@ -1372,7 +1371,7 @@ function introGo(){
   if(openView==="intro")closeView(false);
   else{showView(null)}
   markIntroSeen();
-  modeOpen();
+  if(!modePicked)modeOpen();
 }
 function helpOpen(){
   pushView("intro");
@@ -1382,7 +1381,27 @@ function helpOpen(){
 }
 
 /* ---------- choose the mode, then press start ---------- */
-var modePicked=false,modeSel=null,startExtra="";
+var modePicked=false,modeSel=null,startExtra="",metAtStart=false;
+try{
+  var savedMode=localStorage.getItem("run.mode");
+  if(savedMode==="loc"||savedMode==="world"){modeSel=savedMode;modePicked=true}
+}catch(x){}
+function saveMode(){try{localStorage.setItem("run.mode",modeSel||"world")}catch(x){}paintModePill()}
+function modeLabel(){return modeSel==="loc"?"موقعي":"الافتراضي"}
+function paintModePill(){
+  var p=$("modePill");
+  if(p)p.textContent=modeLabel();
+  var r=$("modeRow");
+  if(r)r.setAttribute("aria-label","الوضع: "+modeLabel()+". اضغط للتبديل إلى "+(modeSel==="loc"?"الافتراضي":"موقعي"));
+}
+function toggleSavedMode(){
+  var was=modeSel;
+  modeSel=(was==="loc")?"world":"loc";
+  modePicked=true;saveMode();paintMode();
+  var m="الوضع: "+modeLabel();
+  say(m);speak(m);
+  if(modeSel==="loc"&&!("geolocation" in navigator)){say("هذا المتصفح لا يدعم تحديد الموقع");speak("هذا المتصفح لا يدعم تحديد الموقع")}
+}
 function paintMode(){
   var w=modeSel==="world",l=modeSel==="loc";
   $("modeWorld").setAttribute("aria-checked",w?"true":"false");
@@ -1419,7 +1438,7 @@ function modeStartClick(){
   if(modeSel!=="loc"){
     trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;
     buildStations();syncReached();saveTrip();paintTrip();
-    modePicked=true;modeLeave();
+    modePicked=true;saveMode();modeLeave();
     try{start()}catch(err){announce("تعذّر بدء العد. حاول مرة أخرى.")}
     return;
   }
@@ -1428,7 +1447,7 @@ function modeStartClick(){
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
       useLocMode(pos);
-      modePicked=true;
+      modePicked=true;saveMode();
       startExtra="رحلتك الآن حول مكانك.";
       modeLeave();
       try{start()}catch(err){}
@@ -1442,9 +1461,24 @@ function modeStartClick(){
 }
 
 /* ---------- controls ---------- */
+function startLocFlow(){
+  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع.");return}
+  announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
+  try{
+    navigator.geolocation.getCurrentPosition(function(pos){
+      useLocMode(pos);
+      modePicked=true;saveMode();
+      startExtra="رحلتك الآن حول مكانك.";
+      try{start()}catch(err){}
+    },function(err){
+      announce("تعذّر تحديد الموقع. اضغط مطولًا على زر ابدأ لتغيير الوضع إلى الافتراضي.");
+    },{enableHighAccuracy:false,timeout:20000,maximumAge:600000});
+  }catch(x){announce("تعذّر تحديد الموقع.")}
+}
 function start(){
   if(running)return;
   if(!modePicked){modeOpen();return}
+  if(modeSel==="loc"&&trip.mode!=="loc"){startLocFlow();return}
   if(!$("introView").hidden&&openView!=="intro"){showView(null);markIntroSeen()}
   rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   sessSaved=0;sessSavedT=0;lastSaveAt=Date.now();
@@ -1461,6 +1495,7 @@ function start(){
   wakeRetry=setInterval(function(){if(running&&!wl)requestLock()},20000);
   var go=function(){
     var T=ensureToday();
+    metAtStart=T.e.met;
     var open="بدأ العد. امشِ أو اركض كالمعتاد. هدف اليوم "+stepsWords(T.e.goal)+". الشعلة: "+(mot.streak>0?flameDays():"مطفأة")+".";
     if(startExtra){open+=" "+startExtra;startExtra=""}
     announce(open);
@@ -1473,8 +1508,9 @@ function start(){
     }).catch(function(){running=false;paintButtons();announce("لا أستطيع الوصول إلى حساس الحركة.")});
   }else go();
 }
-function stop(){
+function stop(reachedGoal){
   if(!running)return;
+  reachedGoal=!!reachedGoal;
   running=false;
   if(tickTimer){clearInterval(tickTimer);tickTimer=null}
   if(wakeRetry){clearInterval(wakeRetry);wakeRetry=null}
@@ -1483,15 +1519,17 @@ function stop(){
   elapsed=(Date.now()-t0)/1000;
   paint();paintButtons();
   try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
-  /* End of the run: the end whistle first, then the real crowd applause
-     (crowd-1.ogg, Freesound CC0). One applause only, played once. */
-  sfx("end");buzz(VIB.end);
-  sfx("cheer");
-  setTimeout(function(){buzz(VIB.cheer)},1500);
+  /* الصفارة والتصفيق فقط عند الوصول إلى هدف اليوم.
+     الإيقاف اليدوي في النص: كلام فقط، بدون صفارة ولا تصفيق. */
+  if(reachedGoal){
+    sfx("end");buzz(VIB.end);
+    sfx("cheer");
+    setTimeout(function(){buzz(VIB.cheer)},1500);
+  }
   var now=new Date();
   var tk=dkey(now),yk=dkey(addDays(now,-1));
   var lines=[];
-  var t="توقف العد. ";
+  var t=reachedGoal?"وصلت إلى هدف اليوم. توقف العد. ":"توقف العد. ";
   if(steps===0){
     t+="لا توجد خطوات مسجلة. الوقت "+timeWords(elapsed)+".";
   }else{
@@ -1836,7 +1874,6 @@ function paintTrip(){
   var km=tripKm(),i=nextStation();
   $("tripV").textContent=(Math.round(km*10)/10)+" كم";
   $("tripSub").textContent=i<0?"وصلت إلى كل المحطات":stName(stations[i])+". تبقى "+(Math.round((stations[i].d-km)*10)/10)+" كم";
-  setLab("tripLine","الرحلة "+numWords(Math.round(km))+" كيلومتر، "+(i<0?"وصلت إلى كل المحطات":stName(stations[i])+"، تبقى "+numWords(Math.round((stations[i].d-km)*1000))+" مترًا"));
 }
 function syncReached(){
   var km=tripKm(),n=0;
@@ -2165,8 +2202,7 @@ $("modeStart").onclick=modeStartClick;
 $("cheerBtn").onclick=cheerTake;
 $("cal").onclick=function(){calibShow(false)};
 function arNum(x){
-  var m={"0":"٠","1":"١","2":"٢","3":"٣","4":"٤","5":"٥","6":"٦","7":"٧","8":"٨","9":"٩"};
-  return String(x).replace(/[0-9]/g,function(c){return m[c]});
+  return fixNums(x);
 }
 function paintRate(){
   var r=$("rate");if(!r)return;
@@ -2205,6 +2241,21 @@ function speakFlame(){
 }
 $("goalBox").onclick=speakStatus;
 $("flameBox").onclick=speakFlame;
+$("modeRow").onclick=function(){toggleSavedMode()};
+paintModePill();
+(function(){
+  var el=$("start"),t=null,fired=false;
+  el.addEventListener("pointerdown",function(){
+    fired=false;if(t)clearTimeout(t);
+    t=setTimeout(function(){fired=true;toggleSavedMode()},600);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    el.addEventListener(ev,function(){if(t){clearTimeout(t);t=null}});
+  });
+  el.addEventListener("click",function(e){
+    if(fired){e.preventDefault();e.stopPropagation();fired=false;return}
+  },true);
+})();
 $("maseeraBtn").onclick=function(){pushView("maseera");say("المسيرة");speak("المسيرة. تقدمي، جوائزي، محطات رحلتي.")};
 $("settingsBtn").onclick=function(){pushView("settings");say("الإعدادات");speak("الإعدادات. الناطق، المؤثرات، الاهتزاز، معايرة.")};
 $("maseeraBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
