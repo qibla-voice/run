@@ -101,10 +101,11 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 #mainView h1{font-size:1.55rem;margin:0;text-align:center}
 .statusRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sbox{background:#0e0e0e;border:3px solid #fff;border-radius:18px;padding:10px 8px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;justify-content:flex-start}
-.sbox.hot{border-color:#c62828;background:#1a0c0c}
-.sbox .k{font-size:1rem;color:#e2e2e2}
+.sbox.hot{border-color:#c62828;background:#0e0e0e}
+.sbox .k{display:flex;align-items:center;justify-content:center;gap:6px;font-size:1.02rem;color:#e8e8e8}
+.sbox .k .ico{width:22px;height:22px;margin:0}
 .sbox .v{font-size:1.9rem;font-weight:800;line-height:1.15}
-.sbox .sub{font-size:.98rem;color:#e0e0e0;line-height:1.3}
+.sbox .sub{font-size:.98rem;color:#e0e0e0;line-height:1.3;text-align:center}
 .sbox .bar{width:100%;height:14px;background:#2b2b2b;border-radius:7px;overflow:hidden;margin-top:2px}
 #goalFill{height:100%;width:0;background:#c62828;border-radius:7px}
 #flameTxt{font-size:1.55rem}
@@ -126,6 +127,14 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 .srow[aria-checked="true"]{border-color:#c62828}
 .srow[aria-checked="true"] .pill{background:#c62828;color:#fff}
 #reset.armed{background:#fff;color:#c62828;border-color:#c62828}
+.ico{width:1.3em;height:1.3em;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;margin-inline-end:.35em}
+.btnrow>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.btnrow>button .ico{width:28px;height:28px;margin:0}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px}
+.bigbtn .ico{width:30px;height:30px;margin:0}
+.srow .lbl{display:flex;align-items:center;gap:10px;font-weight:700}
+.srow .lbl .ico{width:26px;height:26px;margin:0}
+#week,#badgesBtn,#tripBtn,#maseeraBack,#settingsBack,#weekBack,#badgeBack,#tripBack{display:flex;align-items:center;justify-content:center;gap:10px}
 .slider{display:flex;flex-direction:column;gap:8px;background:#0e0e0e;border:2px solid #444;border-radius:16px;padding:12px 14px;margin:0 0 10px}
 .slider label{font-size:1.1rem;font-weight:700;color:#fff}
 .slider input[type=range]{width:100%;height:46px;accent-color:#c62828}
@@ -141,31 +150,30 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div id="mainView">
 <h1>عداد الجري بالصوت</h1>
 <div class="statusRow">
-<div class="sbox" id="flameBox" role="status" aria-live="off" aria-atomic="true" tabindex="0" aria-label="الشعلة">
-<div class="k">الشعلة</div>
+<div class="sbox" id="flameBox" role="status" aria-live="off" aria-atomic="true" tabindex="0">
+<div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M12 3c2.2 3.2 5 4.4 5 8a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2 0 2 1 3 2 3 0-3 1-4.8 1-6.8z"/></svg>الشعلة</div>
 <div class="v" id="flameTxt">مطفأة</div>
-<div class="sub" id="flameSub">لا سلسلة بعد</div>
+<div class="sub" id="flameSub">٠ في المئة من هدف اليوم</div>
 </div>
-<div class="sbox" id="goalBox" role="status" aria-live="off" aria-atomic="true" tabindex="0" aria-label="هدف اليوم">
-<div class="k">هدف اليوم</div>
-<div class="v" id="goalV">300</div>
+<div class="sbox" id="goalBox" role="status" aria-live="off" aria-atomic="true" tabindex="0">
+<div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>هدف اليوم</div>
+<div class="v" id="goalV">٣٠٠</div>
 <div class="bar" aria-hidden="true"><div id="goalFill"></div></div>
-<div class="sub" id="goalSub">أنجزت 0 من 300 خطوة</div>
-<div class="sub" id="pctLine">0 في المئة من هدف اليوم</div>
+<div class="sub" id="goalSub">أنجزت ٠ من ٣٠٠ خطوة</div>
 </div>
 </div>
 <div class="counters">
-<div class="cnt" role="status" aria-live="off" aria-atomic="true" tabindex="0"><div class="l">الخطوات</div><div class="v" id="steps">0</div></div>
-<div class="cnt" role="status" aria-live="off" aria-atomic="true" tabindex="0"><div class="l">الوقت</div><div class="v" id="time">0:00</div></div>
+<div class="cnt" id="stepsBox" role="status" aria-live="off" aria-atomic="true" tabindex="0"><div class="l">الخطوات</div><div class="v" id="steps">0</div></div>
+<div class="cnt" id="timeBox" role="status" aria-live="off" aria-atomic="true" tabindex="0"><div class="l">الوقت</div><div class="v" id="time">0:00</div></div>
 </div>
-<div class="tripLine" role="status" aria-live="off" aria-atomic="true" tabindex="0" aria-label="الرحلة"><span>الرحلة</span><span class="v" id="tripV">0 كم</span><span class="sub" id="tripSub"></span></div>
+<div class="tripLine" id="tripLine" role="status" aria-live="off" aria-atomic="true" tabindex="0" aria-label="الرحلة"><span>الرحلة</span><span class="v" id="tripV">0 كم</span><span class="sub" id="tripSub"></span></div>
 <div class="btnrow">
-<button id="start">ابدأ</button>
-<button class="sec" id="stop" disabled>إيقاف</button>
-<button class="sec" id="reset" disabled>تصفير</button>
+<button id="start"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M7 4l13 8-13 8z"/></svg>ابدأ</button>
+<button class="sec" id="stop" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="6" y="6" width="12" height="12" rx="2"/></svg>إيقاف</button>
+<button class="sec" id="reset" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>تصفير</button>
 </div>
-<button class="bigbtn" id="maseeraBtn">المسيرة</button>
-<button class="bigbtn" id="settingsBtn">الإعدادات</button>
+<button class="bigbtn" id="maseeraBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M7 3L4 21"/><path d="M17 3l3 18"/><path d="M12 5v3"/><path d="M12 11v3"/><path d="M12 17v3"/></svg>المسيرة</button>
+<button class="bigbtn" id="settingsBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>الإعدادات</button>
 <div id="lock" role="status" aria-live="polite">الشاشة: لم يبدأ العد بعد</div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="log" aria-label="آخر الرسائل"></div>
@@ -175,24 +183,24 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 
 <section id="maseeraView" hidden aria-label="المسيرة">
 <h2>المسيرة</h2>
-<button class="srow" id="week"><span>تقدمي</span><span class="pill">اليوم والأسبوع</span></button>
-<button class="srow" id="badgesBtn"><span>جوائزي</span><span class="pill">الشارات</span></button>
-<button class="srow" id="tripBtn"><span>محطات رحلتي</span><span class="pill">الرحلة</span></button>
-<button id="maseeraBack">العودة إلى العداد</button>
+<button class="srow" id="week"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20V14"/><path d="M22 20H2"/></svg>تقدمي</span><span class="pill">اليوم والأسبوع</span></button>
+<button class="srow" id="badgesBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>جوائزي</span><span class="pill">الشارات</span></button>
+<button class="srow" id="tripBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>محطات رحلتي</span><span class="pill">الرحلة</span></button>
+<button id="maseeraBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 
 <section id="settingsView" hidden aria-label="الإعدادات">
 <h2>الإعدادات</h2>
-<button class="srow" id="tSpeech" role="switch" aria-checked="true"><span>الناطق</span><span class="pill">يعمل</span></button>
+<button class="srow" id="tSpeech" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 9h3.5L13 4.5v15L7.5 15H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>الناطق</span><span class="pill">يعمل</span></button>
 <div class="slider">
-<label for="rate">سرعة النطق</label>
-<input id="rate" type="range" min="0.6" max="2.2" step="0.05" value="1.35" aria-label="سرعة النطق">
-<div class="ends" aria-hidden="true"><span>بطيء</span><span>سريع</span></div>
-<div class="val" id="rateVal" aria-live="polite">سرعة النطق: ١٫٣٥</div>
+<label for="rate"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>سرعة النطق</label>
+<input id="rate" type="range" min="50" max="200" step="10" value="100" aria-label="سرعة النطق بالنسبة المئوية">
+<div class="ends" aria-hidden="true"><span>بطيء ٥٠٪</span><span>سريع ٢٠٠٪</span></div>
+<div class="val" id="rateVal" aria-live="polite">سرعة النطق: ١٠٠٪</div>
 </div>
-<button class="srow" id="tFx" role="switch" aria-checked="true"><span>المؤثرات</span><span class="pill">تعمل</span></button>
-<button class="srow" id="tVib" role="switch" aria-checked="true"><span>الاهتزاز</span><span class="pill">يعمل</span></button>
-<button class="srow" id="cal"><span>معايرة</span><span class="pill">ابدأ</span></button>
+<button class="srow" id="tFx" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="7" cy="17" r="3"/><path d="M10 17V6l9-2v11"/><circle cx="16" cy="15" r="3"/></svg>المؤثرات</span><span class="pill">تعمل</span></button>
+<button class="srow" id="tVib" role="switch" aria-checked="true"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M2 11v2M20 9v6M22 11v2"/></svg>الاهتزاز</span><span class="pill">يعمل</span></button>
+<button class="srow" id="cal"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>معايرة</span><span class="pill">ابدأ</span></button>
 <details id="adv"><summary>إعدادات متقدمة</summary>
 <button class="sec small" id="locBtn">اسمح بالموقع</button>
 <button class="sec small" id="helpBtn">شرح الاستخدام</button>
@@ -202,19 +210,19 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button class="sec small" id="locClear">حذف الموقع والرحلة</button>
 <p id="calState"></p>
 </details>
-<button id="settingsBack">العودة إلى العداد</button>
+<button id="settingsBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 
 <section id="weekView" hidden aria-label="تقدمي">
 <h2>تقدمي</h2>
 <ul id="weekList"></ul>
-<button id="weekBack">العودة إلى العداد</button>
+<button id="weekBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 <section id="badgeView" hidden aria-label="جوائزي">
 <h2>جوائزي</h2>
 <p id="badgeNote">الشارات بتتفتح على مجموع خطواتك في الرحلة، وكل شارة مربوطة بمحطة. ٣٠٠ خطوة تعني ٢٢٥ مترًا.</p>
 <ul id="badgeList"></ul>
-<button id="badgeBack">العودة إلى العداد</button>
+<button id="badgeBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 <section id="calibIntro" hidden aria-label="شرح المعايرة">
 <h2>أولًا: معايرة العداد</h2>
@@ -235,7 +243,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <h2>محطات رحلتي</h2>
 <p id="tripNote"></p>
 <ul id="tripList"></ul>
-<button id="tripBack">العودة إلى العداد</button>
+<button id="tripBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 <section id="introView" hidden aria-label="شرح الاستخدام">
 <h2>عداد الجري بالصوت</h2>
@@ -255,12 +263,34 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=14"></script>
+<script src="sfx.js?v=15"></script>
 <script>
-if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
+if('serviceWorker' in navigator&&window.isSecureContext){
+  var runReloaded=false;
+  function runReloadOnce(){
+    if(runReloaded)return;
+    runReloaded=true;
+    try{
+      var last=parseInt(sessionStorage.getItem('run.reloadedAt')||'0',10);
+      if(Date.now()-last<8000)return;
+      sessionStorage.setItem('run.reloadedAt',String(Date.now()));
+    }catch(e){}
+    location.replace(location.pathname+'?n='+Date.now());
+  }
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(function(reg){
+      try{reg.update()}catch(e){}
+      setInterval(function(){try{reg.update()}catch(e){}},60000);
+    }).catch(function(){});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',runReloadOnce);
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e&&e.data&&e.data.run==='reload')runReloadOnce();
+  });
+}
 (function(){
 var $=function(i){return document.getElementById(i)};
-var BUILD="v14";
+var BUILD="v15";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -290,14 +320,19 @@ try{
     localStorage.setItem(WIPE_KEY,"1");
   }
 }catch(x){}
-var opt={speech:true,fx:true,vib:true,rate:1.35};
+var opt={speech:true,fx:true,vib:true,ratePct:100,rate:1};
 function loadOpt(){
   try{
     var v=localStorage.getItem('run.speech');if(v==='0')opt.speech=false;
     var f=localStorage.getItem('run.fx');if(f==='0')opt.fx=false;
     var b=localStorage.getItem('run.vib');if(b==='0')opt.vib=false;
-    var rt=parseFloat(localStorage.getItem('run.rate')||"");
-    if(isFinite(rt)&&rt>=0.6&&rt<=2.2)opt.rate=rt;
+    var pc=parseInt(localStorage.getItem('run.ratePct')||"",10);
+    if(!isFinite(pc)||pc<50||pc>200){
+      var old=parseFloat(localStorage.getItem('run.rate')||"");
+      pc=isFinite(old)&&old>=0.5&&old<=2?Math.round(old*100):100;
+    }
+    pc=Math.max(50,Math.min(200,Math.round(pc/10)*10));
+    opt.ratePct=pc;opt.rate=pc/100;
   }catch(x){}
 }
 function saveOpt(){
@@ -305,7 +340,7 @@ function saveOpt(){
     localStorage.setItem('run.speech',opt.speech?'1':'0');
     localStorage.setItem('run.fx',opt.fx?'1':'0');
     localStorage.setItem('run.vib',opt.vib?'1':'0');
-    localStorage.setItem('run.rate',String(opt.rate));
+    localStorage.setItem('run.ratePct',String(opt.ratePct));
   }catch(x){}
 }
 loadOpt();
@@ -644,7 +679,7 @@ function kmTxt(n){
   var str=t.toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
   return str+" كم";
 }
-function mTxt(n){var m=mOfSteps(n),t=String(m);return t.replace(/\B(?=(\d{3})+(?!\d))/g,",")+" متر"}
+function mTxt(n){var m=mOfSteps(n),t=String(m);return t.replace(/\B(?=(\d{3})+(?!\d))/g,",")+" مترًا"}
 function distTxt(n){return n<1000?mTxt(n):kmTxt(n)}
 function mascFull(n){
   n=Math.floor(n);
@@ -847,6 +882,7 @@ function pctDone(){
   return T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
 }
 function pctWords(){return numWords(pctDone())+" في المئة"}
+function setLab(id,t){var e=$(id);if(e)e.setAttribute("aria-label",t)}
 function flameLabel(){
   return flameBase()+". أنجزت "+pctWords()+" من هدف اليوم";
 }
@@ -863,26 +899,26 @@ function goalLabel(){
 }
 function flameSubPaint(){
   var T=ensureToday();
-  var t=pctDone()+" في المئة من هدف اليوم";
+  var t=arNum(pctDone())+" في المئة من هدف اليوم";
   if(!T.e.met&&T.e.half)t+=". الشعلة محفوظة اليوم";
-  var el=$("pctLine"); if(el)el.textContent=t;
+  var el=$("flameSub"); if(el)el.textContent=t;
+  setLab("flameBox","الشعلة، "+(mot.streak>0?flameDays():"مطفأة")+"، النسبة "+pctWords());
   var box=$("flameBox"); if(box)box.classList.toggle("hot",mot.streak>0);
 }
 function paintFlame(){
   flameSubPaint();
   var el=$("flameTxt");
   if(el)el.textContent=mot.streak>0?daysWords(mot.streak):"مطفأة";
-  var sub=$("flameSub");
-  if(sub)sub.textContent=mot.streak>0?"أيام متتابعة":"لا سلسلة بعد";
 }
 function paintGoal(){
   var T=ensureToday();
   var done=dayTotal();
-  $("goalV").textContent=String(T.e.goal);
-  $("goalSub").textContent="أنجزت "+done+" من "+T.e.goal+" خطوة";
+  $("goalV").textContent=arNum(T.e.goal);
+  $("goalSub").textContent="أنجزت "+arNum(done)+" من "+arNum(T.e.goal)+" خطوة";
   var pct=T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
   $("goalFill").style.width=pct+"%";
   flameSubPaint();
+  setLab("goalBox","هدف اليوم "+numWords(T.e.goal)+"، أنجزت "+numWords(done)+" من "+numWords(T.e.goal)+"، النسبة "+pctWords());
 }
 
 /* ---------- calibration ---------- */
@@ -909,6 +945,8 @@ function labelTime(){return "الوقت: "+timeWords(elapsed)}
 function paint(){
   $("steps").textContent=String(steps);
   $("time").textContent=clock(elapsed);
+  setLab("stepsBox","الخطوات "+stepsWords(steps));
+  setLab("timeBox","الوقت "+timeWords(elapsed));
   paintFlame();paintGoal();
   try{syncWeek()}catch(x){}
 }
@@ -933,6 +971,9 @@ function paintButtons(){
   $("start").disabled=running;
   $("stop").disabled=!running;
   $("reset").disabled=!running&&steps===0&&elapsed===0;
+  $("start").setAttribute("aria-label","ابدأ، بدء العد");
+  $("stop").setAttribute("aria-label","إيقاف، إيقاف العد");
+  $("reset").setAttribute("aria-label",resetArmed?"تصفير، متأكد؟ اضغط مرة ثانية خلال ست ثوانٍ":"تصفير، يحتاج ضغطتين");
 }
 
 /* ---------- step detection ---------- */
@@ -1027,7 +1068,7 @@ function addStep(){
     while(steps>=nextMilestone)nextMilestone+=50;
     lastAnnounce=Date.now();
     buzz(VIB.fifty);
-    announce(stepsWords(steps)+"، "+timeWords(elapsed));
+    announce(stepsWords(steps)+"، "+timeWords(elapsed)+"، "+pctWords()+" من هدف اليوم.");
     stepMilestone=true;
   }
   if(steps%20===0)saveProgress();
@@ -1369,7 +1410,7 @@ function start(){
   wakeRetry=setInterval(function(){if(running&&!wl)requestLock()},20000);
   var go=function(){
     var T=ensureToday();
-    var open="بدأ العد. امشِ أو اركض كالمعتاد. هدف اليوم "+stepsWords(T.e.goal)+".";
+    var open="بدأ العد. امشِ أو اركض كالمعتاد. هدف اليوم "+stepsWords(T.e.goal)+". الشعلة: "+(mot.streak>0?flameDays():"مطفأة")+".";
     if(startExtra){open+=" "+startExtra;startExtra=""}
     announce(open);
     requestLock();
@@ -1715,7 +1756,7 @@ function mascWords(n){
   return numWords(n);
 }
 function kmWords(k){
-  if(k<1){var m=Math.max(50,Math.round(k*1000/50)*50);return numWords(m)+" متر"}
+  if(k<1){var m=Math.max(50,Math.round(k*1000/50)*50);return numWords(m)+" مترًا"}
   var t=Math.round(k*10),ip=Math.floor(t/10),dp=t%10;
   if(dp!==0)return mascWords(ip)+" فاصلة "+mascWords(dp)+" كيلومتر";
   if(ip===1)return "كيلومتر واحد";
@@ -1744,6 +1785,7 @@ function paintTrip(){
   var km=tripKm(),i=nextStation();
   $("tripV").textContent=(Math.round(km*10)/10)+" كم";
   $("tripSub").textContent=i<0?"وصلت إلى كل المحطات":stName(stations[i])+". تبقى "+(Math.round((stations[i].d-km)*10)/10)+" كم";
+  setLab("tripLine","الرحلة "+numWords(Math.round(km))+" كيلومتر، "+(i<0?"وصلت إلى كل المحطات":stName(stations[i])+"، تبقى "+numWords(Math.round((stations[i].d-km)*1000))+" مترًا"));
 }
 function syncReached(){
   var km=tripKm(),n=0;
@@ -2073,25 +2115,35 @@ $("cheerBtn").onclick=cheerTake;
 $("cal").onclick=function(){calibShow(false)};
 function arNum(x){
   var m={"0":"٠","1":"١","2":"٢","3":"٣","4":"٤","5":"٥","6":"٦","7":"٧","8":"٨","9":"٩"};
-  return x.toFixed(2).replace(/[0-9]/g,function(c){return m[c]}).replace(".","٫");
+  return String(x).replace(/[0-9]/g,function(c){return m[c]});
 }
 function paintRate(){
   var r=$("rate");if(!r)return;
-  r.value=String(opt.rate);
-  r.setAttribute("aria-valuetext",arNum(opt.rate));
-  var v=$("rateVal");if(v)v.textContent="سرعة النطق: "+arNum(opt.rate);
+  r.value=String(opt.ratePct);
+  r.setAttribute("aria-valuetext",arNum(opt.ratePct)+" في المئة");
+  var v=$("rateVal");if(v)v.textContent="سرعة النطق: "+arNum(opt.ratePct)+"٪";
 }
 $("rate").oninput=function(){
-  var x=parseFloat(this.value);
-  if(isFinite(x)&&x>=0.6&&x<=2.2)opt.rate=x;
+  var x=parseInt(this.value,10);
+  if(isFinite(x)&&x>=50&&x<=200){opt.ratePct=x;opt.rate=x/100}
   paintRate();
 };
 $("rate").onchange=function(){
   saveOpt();paintRate();
-  say("سرعة النطق الآن "+arNum(opt.rate));
+  say("سرعة النطق الآن "+arNum(opt.ratePct)+" في المئة");
   speak("هذه هي سرعة النطق الجديدة");
 };
 paintRate();
+function speakStatus(){
+  var T=ensureToday();
+  speak("هدف اليوم "+stepsWords(T.e.goal)+". أنجزت "+stepsWords(dayTotal())+". "+pctWords()+" من هدف اليوم. الشعلة: "+(mot.streak>0?flameDays():"مطفأة")+".");
+}
+function speakFlame(){
+  var T=ensureToday();
+  speak("الشعلة: "+(mot.streak>0?flameDays():"مطفأة")+". "+pctWords()+" من هدف اليوم.");
+}
+$("goalBox").onclick=speakStatus;
+$("flameBox").onclick=speakFlame;
 $("maseeraBtn").onclick=function(){pushView("maseera");say("المسيرة");speak("المسيرة. تقدمي، جوائزي، محطات رحلتي.")};
 $("settingsBtn").onclick=function(){pushView("settings");say("الإعدادات");speak("الإعدادات. الناطق، المؤثرات، الاهتزاز، معايرة.")};
 $("maseeraBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
