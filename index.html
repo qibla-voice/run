@@ -126,6 +126,11 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 .srow[aria-checked="true"]{border-color:#c62828}
 .srow[aria-checked="true"] .pill{background:#c62828;color:#fff}
 #reset.armed{background:#fff;color:#c62828;border-color:#c62828}
+.slider{display:flex;flex-direction:column;gap:8px;background:#0e0e0e;border:2px solid #444;border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.slider label{font-size:1.1rem;font-weight:700;color:#fff}
+.slider input[type=range]{width:100%;height:46px;accent-color:#c62828}
+.slider .ends{display:flex;justify-content:space-between;font-size:1rem;color:#ddd}
+.slider .val{font-size:1.05rem;font-weight:700;color:#fff}
 </style>
 </head>
 <body>
@@ -179,6 +184,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <section id="settingsView" hidden aria-label="الإعدادات">
 <h2>الإعدادات</h2>
 <button class="srow" id="tSpeech" role="switch" aria-checked="true"><span>الناطق</span><span class="pill">يعمل</span></button>
+<div class="slider">
+<label for="rate">سرعة النطق</label>
+<input id="rate" type="range" min="0.6" max="2.2" step="0.05" value="1.35" aria-label="سرعة النطق">
+<div class="ends" aria-hidden="true"><span>بطيء</span><span>سريع</span></div>
+<div class="val" id="rateVal" aria-live="polite">سرعة النطق: ١٫٣٥</div>
+</div>
 <button class="srow" id="tFx" role="switch" aria-checked="true"><span>المؤثرات</span><span class="pill">تعمل</span></button>
 <button class="srow" id="tVib" role="switch" aria-checked="true"><span>الاهتزاز</span><span class="pill">يعمل</span></button>
 <button class="srow" id="cal"><span>معايرة</span><span class="pill">ابدأ</span></button>
@@ -244,12 +255,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=13"></script>
+<script src="sfx.js?v=14"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}
 (function(){
 var $=function(i){return document.getElementById(i)};
-var BUILD="v13";
+var BUILD="v14";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -279,12 +290,14 @@ try{
     localStorage.setItem(WIPE_KEY,"1");
   }
 }catch(x){}
-var opt={speech:true,fx:true,vib:true};
+var opt={speech:true,fx:true,vib:true,rate:1.35};
 function loadOpt(){
   try{
     var v=localStorage.getItem('run.speech');if(v==='0')opt.speech=false;
     var f=localStorage.getItem('run.fx');if(f==='0')opt.fx=false;
     var b=localStorage.getItem('run.vib');if(b==='0')opt.vib=false;
+    var rt=parseFloat(localStorage.getItem('run.rate')||"");
+    if(isFinite(rt)&&rt>=0.6&&rt<=2.2)opt.rate=rt;
   }catch(x){}
 }
 function saveOpt(){
@@ -292,6 +305,7 @@ function saveOpt(){
     localStorage.setItem('run.speech',opt.speech?'1':'0');
     localStorage.setItem('run.fx',opt.fx?'1':'0');
     localStorage.setItem('run.vib',opt.vib?'1':'0');
+    localStorage.setItem('run.rate',String(opt.rate));
   }catch(x){}
 }
 loadOpt();
@@ -387,7 +401,7 @@ function mkU(t){
   var u=new SpeechSynthesisUtterance(t);
   u.lang=voice?voice.lang:"ar-EG";
   if(voice)u.voice=voice;
-  u.rate=1.35;
+  u.rate=opt.rate||1.35;
   return u;
 }
 var lastSpeakAt=0;
@@ -2057,6 +2071,27 @@ $("modeLoc").onclick=function(){modeChoose("loc")};
 $("modeStart").onclick=modeStartClick;
 $("cheerBtn").onclick=cheerTake;
 $("cal").onclick=function(){calibShow(false)};
+function arNum(x){
+  var m={"0":"٠","1":"١","2":"٢","3":"٣","4":"٤","5":"٥","6":"٦","7":"٧","8":"٨","9":"٩"};
+  return x.toFixed(2).replace(/[0-9]/g,function(c){return m[c]}).replace(".","٫");
+}
+function paintRate(){
+  var r=$("rate");if(!r)return;
+  r.value=String(opt.rate);
+  r.setAttribute("aria-valuetext",arNum(opt.rate));
+  var v=$("rateVal");if(v)v.textContent="سرعة النطق: "+arNum(opt.rate);
+}
+$("rate").oninput=function(){
+  var x=parseFloat(this.value);
+  if(isFinite(x)&&x>=0.6&&x<=2.2)opt.rate=x;
+  paintRate();
+};
+$("rate").onchange=function(){
+  saveOpt();paintRate();
+  say("سرعة النطق الآن "+arNum(opt.rate));
+  speak("هذه هي سرعة النطق الجديدة");
+};
+paintRate();
 $("maseeraBtn").onclick=function(){pushView("maseera");say("المسيرة");speak("المسيرة. تقدمي، جوائزي، محطات رحلتي.")};
 $("settingsBtn").onclick=function(){pushView("settings");say("الإعدادات");speak("الإعدادات. الناطق، المؤثرات، الاهتزاز، معايرة.")};
 $("maseeraBack").onclick=function(){closeView(false);announce("عدت إلى العداد.")};
