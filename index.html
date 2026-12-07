@@ -261,7 +261,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <h2>عداد الجري بالصوت</h2>
 <p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
 <p>طريقة الاستخدام: اضغط زر «بدء الجري». تظهر لك شاشة الاختيار: «وضع المحطات الافتراضية»، أو «وضع الموقع». اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة، وسيعمل العدّاد وحده.</p>
-<p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
+<p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا. والعدّ لا يتوقف عند الهدف: يكمل حتى تضغط زر الإيقاف بنفسك. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
 <p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك مربوطة بمحطة. كل القوائم كاملة وطويلة: «محطات رحلتي» فيها كل محطات الرحلة بالترتيب، و«جوائزي» فيها كل الشارات بالخطوات وكل الشارات بالمسافة، من أول واحدة لآخر الرحلة. مرّر لتسمعها كلها.</p>
 <p>ولكل حدث صوت واهتزاز قصير مختلف.</p>
 <button id="introStart">بدء الجري</button>
@@ -282,7 +282,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=23"></script>
+<script src="sfx.js?v=24"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -346,7 +346,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v23";
+var BUILD="v24";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -371,16 +371,6 @@ function checkBuild(){
    Runs once, on the first open after this version. It clears the step log (today and past days),
    the flame/streak and the badges, and resets the trip distance. It keeps the settings,
    the calibration and the chosen trip mode. */
-var WIPE_KEY="run.wipe.v1";
-try{
-  if(localStorage.getItem(WIPE_KEY)!=="1"){
-    localStorage.removeItem("run.log.v1");
-    localStorage.removeItem("run.mot.v1");
-    var tw=localStorage.getItem("run.trip.v1");
-    if(tw){var tow=JSON.parse(tw);tow.steps=0;localStorage.setItem("run.trip.v1",JSON.stringify(tow))}
-    localStorage.setItem(WIPE_KEY,"1");
-  }
-}catch(x){}
 var opt={speech:true,fx:true,vib:true,ratePct:100,rate:1};
 function loadOpt(){
   try{
@@ -412,20 +402,24 @@ var TEENS=["عشر","إحدى عشرة","اثنتا عشرة","ثلاث عشرة
 var MASC=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"];
 var TENS=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
 var HUND=["","مئة","مئتان","ثلاثمئة","أربعمئة","خمسمئة","ستمئة","سبعمئة","ثمانمئة","تسعمئة"];
-function u99(n){
-  if(n<10)return ONES[n];
-  if(n<20)return TEENS[n-10];
+var TEENM=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+function u99(n,masc){
+  var ones=masc?MASC:ONES;
+  if(n<10)return ones[n];
+  if(n<20)return (masc?TEENM:TEENS)[n-10];
   var t=Math.floor(n/10),o=n%10;
-  return o?ONES[o]+" و"+TENS[t]:TENS[t];
+  return o?ones[o]+" و"+TENS[t]:TENS[t];
 }
-function u999(n){
+function u999(n,masc){
   n=Math.floor(n);
-  if(n<100)return u99(n);
+  if(n<100)return u99(n,masc);
   var h=Math.floor(n/100),rest=n%100,s=HUND[h];
-  if(rest>0)s=s+" و"+u99(rest);
+  if(rest>0)s=s+" و"+u99(rest,masc);
   return s;
 }
-function numWords(n){
+/* numG(n,masc): masc=true for a masculine counted noun (كيلومتر، متر، ألف، مليون، يوم، في المئة).
+   masc=false for a feminine one (خطوة، دقيقة، ثانية، شارة، محطة، مدينة). */
+function numG(n,masc){
   n=Math.floor(n);
   if(n<=0)return "صفر";
   var out=[],mil=Math.floor(n/1000000),rest=n%1000000,th=Math.floor(rest/1000),r=rest%1000;
@@ -433,17 +427,19 @@ function numWords(n){
     if(mil===1)out.push("مليون");
     else if(mil===2)out.push("مليونان");
     else if(mil<=10)out.push(MASC[mil]+" ملايين");
-    else out.push(u999(mil)+" مليون");
+    else out.push(u999(mil,true)+" مليون");
   }
   if(th>0){
     if(th===1)out.push("ألف");
     else if(th===2)out.push("ألفان");
     else if(th<=10)out.push(MASC[th]+" آلاف");
-    else out.push(u999(th)+" ألف");
+    else out.push(u999(th,true)+" ألف");
   }
-  if(r>0)out.push(u999(r));
+  if(r>0)out.push(u999(r,masc));
   return out.join(" و");
 }
+function numWords(n){return numG(n,false)}
+function mascWords(n){return numG(n,true)}
 function stepsWords(n){
   n=Math.floor(n);
   if(n===1)return "خطوة واحدة";
@@ -457,7 +453,7 @@ function daysWords(n){
   if(n===1)return "يوم واحد";
   if(n===2)return "يومان";
   if(n<=10)return MASC[n]+" أيام";
-  return numWords(n)+" يوم";
+  return mascWords(n)+" يومًا";
 }
 function secWords(s){
   if(s===1)return "ثانية واحدة";
@@ -746,7 +742,7 @@ function distBadgeName(n){return n===1?"أول كيلومتر":kmWords(n)}
 function badgeLabel(kind,n){return kind==="s"?stepBadgeName(n):distBadgeName(n)}
 function badgeDesc(kind,n){return kind==="s"?"تحتاج "+stepsWords(n)+" في رحلتك، يعني "+distWords(n):kmWords(n)+" في رحلتك"}
 function mOfSteps(n){return Math.round(n*trip.stride/100)}
-function mWords(m){return numWords(m)+" مترًا"}
+function mWords(m){return mascWords(m)+" مترًا"}
 function kmOf(n){return n*trip.stride/100000}
 function kmTxt(n){
   var k=kmOf(n),t=Math.round(k*1000)/1000;
@@ -960,7 +956,7 @@ function pctDone(){
   var T=ensureToday(),done=dayTotal();
   return T.e.goal>0?Math.min(100,Math.round(done*100/T.e.goal)):0;
 }
-function pctWords(){return numWords(pctDone())+" في المئة"}
+function pctWords(){return mascWords(pctDone())+" في المئة"}
 function setLab(id,t){var e=$(id);if(e)e.setAttribute("aria-label",t)}
 function flameLabel(){
   return flameBase()+". أنجزت "+pctWords()+" من هدف اليوم";
@@ -1183,7 +1179,6 @@ function tick(){
   if(!running)return;
   elapsed=(Date.now()-t0)/1000;
   paint();
-  if(!metAtStart&&dayTotal()>=ensureToday().e.goal){stop(true);return}
   if(Date.now()-lastSaveAt>15000){lastSaveAt=Date.now();saveProgress()}
   var m=Math.floor(elapsed/60);
   if(m>lastMin){
@@ -1489,7 +1484,7 @@ function locPool(){
   return (minD<=50)?PLACES:WORLD_CITIES;
 }
 function setStart(lat,lon,name){
-  trip.mode="loc";trip.lat=lat;trip.lon=lon;trip.steps=0;trip.startName=name||"";
+  trip.mode="loc";trip.lat=lat;trip.lon=lon;trip.steps=0;trip.startName=name||"";trip.route="";
   buildStations();syncReached();saveTrip();paintTrip();
 }
 function useLocMode(pos){
@@ -1521,7 +1516,7 @@ function modeStartClick(){
   announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
-      useLocMode(pos);
+      if(!useLocMode(pos))return;
       modePicked=true;saveMode();
       startExtra="رحلتك الآن حول مكانك.";
       modeLeave();
@@ -1541,7 +1536,7 @@ function startLocFlow(){
   announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
-      useLocMode(pos);
+      if(!useLocMode(pos))return;
       modePicked=true;saveMode();
       startExtra="رحلتك الآن حول مكانك.";
       try{start()}catch(err){}
@@ -1609,7 +1604,7 @@ function stop(reachedGoal){
     t+="لا توجد خطوات مسجلة. الوقت "+timeWords(elapsed)+".";
   }else{
     var mins=elapsed/60,spm=mins>0.05?Math.round(steps/mins):0;
-    t+=stepsWords(steps)+"، الوقت "+timeWords(elapsed)+"، متوسط السرعة "+numWords(spm)+" خطوة في الدقيقة.";
+    t+=stepsWords(steps)+"، الوقت "+timeWords(elapsed)+"، متوسط السرعة "+stepsWords(spm)+" في الدقيقة.";
   }
   lines.push(t);
   if(rawSteps>0){lastRaw=rawSteps;saveCal()}
@@ -1627,7 +1622,7 @@ function stop(reachedGoal){
       lines.push("لا يوجد تسجيل للأمس، فلا أستطيع المقارنة.");
     }else{
       var ds=tot.s-y.s,dt=tot.t-y.t;
-      var p1=ds>0?"زدت عن الأمس "+numWords(ds)+" خطوة":ds<0?"نقصت عن الأمس "+numWords(-ds)+" خطوة":"عدد الخطوات مثل الأمس";
+      var p1=ds>0?"زدت عن الأمس "+stepsWords(ds):ds<0?"نقصت عن الأمس "+stepsWords(-ds):"عدد الخطوات مثل الأمس";
       var p2=dt>0?"والوقت زاد "+timeWords(dt):dt<0?"والوقت نقص "+timeWords(-dt):"والوقت مثل الأمس";
       lines.push("الأمس: "+stepsWords(y.s)+" في "+timeWords(y.t)+". "+p1+"، "+p2+".");
     }
@@ -1850,7 +1845,7 @@ var MIX=[
  {f:"معبد الكرنك",t:"معبد الأقصر",len:2.98,c:"مصر"},
  {f:"كوبري قصر النيل",t:"السيدة زينب",len:3.12,c:"مصر"}
 ];
-var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0,seed:0,startName:""};
+var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0,seed:0,startName:"",route:""};
 function loadTrip(){
   try{
     var v=JSON.parse(localStorage.getItem("run.trip.v1")||"null");
@@ -1859,10 +1854,11 @@ function loadTrip(){
       var st=+v.stride;if(isFinite(st)&&st>=40&&st<=120)trip.stride=Math.round(st);
       var sd=+v.seed;if(isFinite(sd)&&sd>0)trip.seed=Math.floor(sd);
       trip.startName=typeof v.start==="string"?v.start:"";
+      trip.route=v.route==="world"?"world":"";
     }
   }catch(x){}
 }
-function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({mode:trip.mode,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride,seed:trip.seed,start:trip.startName||""}))}catch(x){}}
+function saveTrip(){try{localStorage.setItem("run.trip.v1",JSON.stringify({mode:trip.mode,lat:trip.lat,lon:trip.lon,steps:trip.steps,stride:trip.stride,seed:trip.seed,start:trip.startName||"",route:trip.route||""}))}catch(x){}}
 function hav(la1,lo1,la2,lo2){
   var R=6371.0088,r=Math.PI/180,p1=la1*r,p2=la2*r,dp=p2-p1,dl=(lo2-lo1)*r;
   var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
@@ -1977,32 +1973,46 @@ var WORLD_CITIES=[
  {n:"أديس أبابا",c:"إثيوبيا",lat:9.03,lon:38.74}
 ];
 var stations=[];
+/* One connected route from the start point: every leg runs from the place before it, each leg is
+   the shortest one still longer than the leg before, and no place (the start included) is used twice.
+   Returns the stations with a running total in d. */
+function locChain(pool,leg,maxN){
+  var usedN={},out=[],la=trip.lat,lo=trip.lon,nm=trip.startName||"موقعك",prev=0,guard=0,i,cum=0;
+  usedN[nm]=1;
+  while(guard++<pool.length+2&&out.length<maxN){
+    var bestI=-1,bestD=1e9,growI=-1,growD=1e9;
+    for(i=0;i<pool.length;i++){
+      if(usedN[pool[i].n])continue;
+      var dd=hav(la,lo,pool[i].lat,pool[i].lon);
+      if(dd<0.05||dd>leg)continue;
+      if(dd<bestD){bestD=dd;bestI=i}
+      if(dd>prev*1.05&&dd<growD){growD=dd;growI=i}
+    }
+    if(bestI<0)break;
+    var pick=(growI>=0)?growI:bestI;
+    var d3=hav(la,lo,pool[pick].lat,pool[pick].lon);
+    out.push({f:nm,t:pool[pick].n,len:d3,c:pool[pick].c||"مصر",d:0});
+    usedN[pool[pick].n]=1;la=pool[pick].lat;lo=pool[pick].lon;nm=pool[pick].n;prev=d3;
+  }
+  for(i=0;i<out.length;i++){cum+=out[i].len;out[i].d=cum}
+  return out;
+}
 function buildStations(){
   stations=[];
   var i,c,cum=0;
-  if(trip.mode==="loc"){
-    var pool=locPool(),LOC_MAX=40,LOC_LEG=1200;
-    /* A connected route: start at his position, then every leg runs from the place before it.
-       Each leg is the shortest one that is still longer than the leg before, so the chain grows
-       step by step, and no place is used twice. */
-    var usedP=[],curLat=trip.lat,curLon=trip.lon,curName=trip.startName||"موقعك",prevLen=0,guard=0;
-    while(guard++<pool.length+2&&stations.length<LOC_MAX){
-      var best=-1,bestD=1e9,grow=-1,growD=1e9;
-      for(i=0;i<pool.length;i++){
-        if(usedP[i]||pool[i].n===curName)continue;
-        var dd=hav(curLat,curLon,pool[i].lat,pool[i].lon);
-        if(dd<0.05||dd>LOC_LEG)continue;
-        if(dd<bestD){bestD=dd;best=i}
-        if(dd>prevLen*1.05&&dd<growD){growD=dd;grow=i}
-      }
-      if(best<0)break;
-      var pick=(grow>=0)?grow:best;
-      var d3=hav(curLat,curLon,pool[pick].lat,pool[pick].lon);
-      cum+=d3;
-      stations.push({f:curName,t:pool[pick].n,len:d3,c:pool[pick].c||"مصر",d:cum});
-      usedP[pick]=1;curLat=pool[pick].lat;curLon=pool[pick].lon;curName=pool[pick].n;prevLen=d3;
+  if(trip.mode==="loc"&&trip.route!=="world"){
+    /* Places close to the start first. If too few are within reach (a city far from the rest of
+       the list), widen the leg, and if that still leaves a short list, use the world route. */
+    var pool=locPool(),LOC_MAX=40,legs=[1200,3500],best=[],li;
+    for(li=0;li<legs.length;li++){
+      var ch=locChain(pool,legs[li],LOC_MAX);
+      if(ch.length>best.length)best=ch;
+      if(best.length>=12)break;
     }
-  }else{
+    if(best.length<12){trip.route="world";saveTrip()}
+    else stations=best;
+  }
+  if(trip.mode!=="loc"||trip.route==="world"){
     if(!trip.seed){trip.seed=1+Math.floor(Math.random()*999999999);saveTrip()}
     var rnd=seedRnd(trip.seed);
     var bands=[[0,1],[1,3],[3,8],[8,25],[25,120],[120,100000]],ordered=[];
@@ -2020,17 +2030,8 @@ function buildStations(){
 }
 function stName(a){return "من "+a.f+" إلى "+a.t}
 function tripKm(){return trip.steps*trip.stride/100000}
-var TEENM=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
-function mascWords(n){
-  n=Math.floor(n);
-  if(n<=0)return "صفر";
-  if(n<10)return MASC[n];
-  if(n<20)return TEENM[n-10];
-  if(n<100){var t=Math.floor(n/10),o=n%10;return o?MASC[o]+" و"+TENS[t]:TENS[t]}
-  return numWords(n);
-}
 function kmWords(k){
-  if(k<1){var m=Math.max(50,Math.round(k*1000/50)*50);return numWords(m)+" مترًا"}
+  if(k<1){var m=Math.max(50,Math.round(k*1000/50)*50);return mascWords(m)+" مترًا"}
   var t=Math.round(k*10),ip=Math.floor(t/10),dp=t%10;
   if(dp!==0)return mascWords(ip)+" فاصلة "+mascWords(dp)+" كيلومتر";
   if(ip===1)return "كيلومتر واحد";
@@ -2038,7 +2039,7 @@ function kmWords(k){
   if(ip<=10)return MASC[ip]+" كيلومترات";
   return mascWords(ip)+" كيلومترًا";
 }
-function strideWords(){return numWords(trip.stride)+" سنتيمترًا"}
+function strideWords(){return mascWords(trip.stride)+" سنتيمترًا"}
 function nextStation(){
   var km=tripKm();
   for(var i=0;i<stations.length;i++)if(stations[i].d>km)return i;
@@ -2113,6 +2114,7 @@ function cityOpen(){
 }
 function cityPick(ct){
   setStart(ct.lat,ct.lon,ct.n);
+  modeSel="loc";modePicked=true;saveMode();
   var a=stations[0];
   openView=null;showView(null);
   announce("بدأت رحلتك من "+ct.n+" في "+ct.c+". "+(a?"أقرب محطة: "+a.t+"، تبعد "+kmWords(a.d)+". ":"")+"طول خطوتك "+strideWords()+"، وتقدر تعدّله من الإعدادات المتقدمة.");
@@ -2121,7 +2123,7 @@ function tripOpen(){
   var list=$("tripList"),i,km=tripKm(),n=nextStation();
   list.textContent="";
   $("tripNote").textContent="أنت الآن قطعت "+(Math.round(km*10)/10)+" كم من "+Math.round(tripTotalKm())+" كم، يعني "+trip.steps+" خطوة. "
-    +(trip.mode==="loc"?"كل محطة من اللي قبلها، بخط مستقيم.":"محطات في مصر ودول العالم بمسافات بين المدن، مرتبة من الأقصر إلى الأطول.")
+    +((trip.mode==="loc"&&trip.route!=="world")?"كل محطة من اللي قبلها، بخط مستقيم.":"محطات في مصر ودول العالم بمسافات بين المدن، مرتبة من الأقصر إلى الأطول.")
     +" الرحلة فيها "+stations.length+" محطة، وكلها في القائمة تحت بالترتيب.";
   if(stations.length&&km>=stations[stations.length-1].d)$("tripNote").textContent+=" وصلت آخر محطة.";
   for(i=0;i<stations.length;i++){
