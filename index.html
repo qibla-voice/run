@@ -232,7 +232,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </section>
 <section id="badgeView" hidden aria-label="جوائزي">
 <h2>جوائزي</h2>
-<p id="badgeNote">الشارات بتتفتح على مجموع خطواتك في الرحلة، وكل شارة مربوطة بمحطة. 300 خطوة تعني 225 مترًا.</p>
+<p id="badgeNote">الشارة بتيجي لما توصل محطة: كل مكان توصل له في رحلتك ليه شارة باسمه، وبتاخدها مرة واحدة. مفيش شارات على أرقام خطوات.</p>
 <ul id="badgeList"></ul>
 <button id="badgeBack" aria-label="رجوع إلى الخلف، إلى المسيرة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
 </section>
@@ -261,8 +261,8 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <h2>عداد الجري بالصوت</h2>
 <p>هذه الصفحة عدّاد جري ناطق. تعدّ خطواتك، وتخبرك بصوت عالٍ كل خمسين خطوة بعدد خطواتك والوقت الذي مضى.</p>
 <p>طريقة الاستخدام: اضغط زر «بدء الجري». تظهر لك شاشة الاختيار: «وضع المحطات الافتراضية»، أو «وضع الموقع». اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة، وسيعمل العدّاد وحده.</p>
-<p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صوتًا وتشعر باهتزاز، وتزيد الشعلة يومًا. والعدّ لا يتوقف عند الهدف: يكمل حتى تضغط زر الإيقاف بنفسك. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
-<p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك مربوطة بمحطة. كل القوائم كاملة وطويلة: «محطات رحلتي» فيها كل محطات الرحلة بالترتيب، و«جوائزي» فيها كل الشارات بالخطوات وكل الشارات بالمسافة، من أول واحدة لآخر الرحلة. مرّر لتسمعها كلها.</p>
+<p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صفارة وتصفيق، ويقف العدّ على هدف اليوم بالظبط، وتزيد الشعلة يومًا. وبعدها يفضل العداد واقف لحد ما تضغط زر ابدأ مرة تانية. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
+<p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك هي محطة وصلتها. كل القوائم كاملة وطويلة: «محطات رحلتي» فيها كل محطات الرحلة بالترتيب، و«جوائزي» فيها كل شارات المحطات، من أول محطة لآخر الرحلة. مرّر لتسمعها كلها.</p>
 <p>ولكل حدث صوت واهتزاز قصير مختلف.</p>
 <button id="introStart">بدء الجري</button>
 </section>
@@ -282,7 +282,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 </div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=24"></script>
+<script src="sfx.js?v=26"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -346,7 +346,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v24";
+var BUILD="v26";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -662,7 +662,7 @@ function goalFor(i){
   if(i<0)i=0;
   return Math.floor(i/4)*1000+LADDER[i%4];
 }
-var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0,pending:[],life:0,lifeInit:false};
+var mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0,pending:[],life:0,lifeInit:false,ann:{}};
 function loadMot(){
   try{
     var v=JSON.parse(localStorage.getItem("run.mot.v1")||"null");
@@ -672,9 +672,11 @@ function loadMot(){
       mot.bestStreak=v.bestStreak|0;
       mot.lastMet=v.lastMet||null;
       mot.badges=(v.badges&&typeof v.badges==="object")?v.badges:{};
-      mot.pending=(v.pending&&v.pending.length)?v.pending.filter(function(x){return x!=="first"}):[];
+      mot.pending=(v.pending&&v.pending.length)?v.pending.filter(function(x){return String(x).indexOf("st|")===0}):[];
       mot.chk=v.chk||null;mot.miss=v.miss|0;
       mot.life=Math.max(0,+v.life||0);mot.lifeInit=!!v.lifeInit;
+      mot.said=(v.said&&typeof v.said==="object")?v.said:{};
+      mot.ann=(v.ann&&typeof v.ann==="object")?v.ann:{};
     }
   }catch(x){}
 }
@@ -688,6 +690,7 @@ function initLife(){
   mot.lifeInit=true;saveMot();
 }
 function lifeSteps(){return Math.max(mot.life|0,trip.steps|0)}
+var newBadgeSaid="",newBadgeId="";
 function saveMot(){try{localStorage.setItem("run.mot.v1",JSON.stringify(mot))}catch(x){}}
 function ensureToday(){
   var tk=dkey(new Date());
@@ -793,27 +796,32 @@ function badgeWon(id){
   return null;
 }
 function badgeName(id){
+  var s=String(id);
+  if(s.indexOf("st|")===0){var p=s.split("|");return p[1]||s}
   if(id==="first")return "البداية";
-  var n=parseInt(String(id).slice(1),10);
-  if(!isFinite(n))return String(id);
-  return badgeLabel(String(id).charAt(0),n);
+  var n=parseInt(s.slice(1),10);
+  if(!isFinite(n))return s;
+  return badgeLabel(s.charAt(0),n);
 }
+/* الشارة = إتمام محطة: اسمها اسم المكان اللي وصل له، ومعرّفها ثابت بالاسم والبلد
+   عشان تتحسب مرة واحدة في العمر مهما اتغير ترتيب الطريق أو الوضع. */
+function stationBadgeId(st){return "st|"+st.t+"|"+st.c}
 function queueBadge(id,name,news){
   if(badgeWon(id))return;
   if(mot.pending.indexOf(id)>=0)return;
   mot.pending.push(id);
   news.push(name);
+  if(!mot.said)mot.said={};
+  if(!mot.said[id]){mot.said[id]=1;newBadgeSaid=name;newBadgeId=id}
 }
 function checkBadges(){
-  var news=[],T=ensureToday(),i,list,km,ds=lifeSteps();
-  list=stepLadderFull();
-  for(i=0;i<list.length;i++){
-    if(ds>=list[i])queueBadge("s"+list[i],stepBadgeName(list[i]),news);
-  }
-  km=Math.max(tripKm(),ds*trip.stride/100000);
-  list=distLadderFull();
-  for(i=0;i<list.length;i++){
-    if(km>=Math.min(list[i],tripTotalKm()))queueBadge("d"+list[i],distBadgeName(list[i]),news);
+  /* مفيش شارات على أرقام خطوات أو مسافات. الشارة بتطلع لما توصل محطة،
+     وباسم المكان اللي وصلت له، ومرة واحدة في العمر. */
+  var news=[],i,n=Math.min(trip.reached|0,stations.length),st;
+  for(i=0;i<n;i++){
+    st=stations[i];
+    if(!st||!st.t)continue;
+    queueBadge(stationBadgeId(st),st.t,news);
   }
   if(news.length){saveMot();paintCheer()}
   return news;
@@ -847,6 +855,9 @@ function cheerInert(on){
 function paintCheer(){
   var box=$("cheerBox");
   if(!box)return;
+  /* a badge never takes the screen over in the middle of a run: it is named once,
+     and the box opens when the run stops */
+  if(running&&!cheerOpen)return;
   if(!mot.pending||!mot.pending.length){
     var was=cheerOpen;
     box.hidden=true;$("cheerTxt").textContent="";cheerOpen=false;
@@ -857,6 +868,7 @@ function paintCheer(){
     }
     return;
   }
+  if(openView==="badges"&&!cheerOpen)return;
   $("cheerTxt").textContent=cheerLine();
   if(box.hidden){box.hidden=false;cheerInert(true)}
   if(!cheerOpen){
@@ -897,7 +909,7 @@ var CHEERS=["أحسنت!","رائع!","ممتاز!","عمل جميل!","استم
 var cheerI=0;
 function cheer(){var c=CHEERS[cheerI%CHEERS.length];cheerI++;return c}
 function flameDays(){return daysWords(mot.streak)}
-function goalMet(){
+function goalMet(silent){
   var T=ensureToday();
   if(T.e.met)return;
   T.e.met=true;saveLog();
@@ -917,8 +929,7 @@ function goalMet(){
   var nb=checkBadges();
   var lines=[msg];
   for(var i=0;i<nb.length;i++)lines.push("وصلت إلى شارة "+nb[i]+". اضغط زر خذ الشارة لتأخذها.");
-  say(msg);
-  speakLines(lines);
+  if(!silent){say(msg);speakLines(lines)}
   paintFlame();paintGoal();
 }
 function flameCheck(){
@@ -1133,6 +1144,7 @@ function onMotion(e){
 }
 var tripPrev=0,stepMilestone=false;
 function addStep(){
+  if(!running)return;
   rawSteps++;
   steps=Math.round(rawSteps*cal);
   elapsed=(Date.now()-t0)/1000;
@@ -1152,11 +1164,38 @@ function addStep(){
   var td=steps-tripPrev;tripPrev=steps;
   if(td>0){mot.life=(mot.life|0)+td;if(mot.life%10===0)saveMot()}
   var tm=tripAdd(td);
-  if(!T.e.met&&dayTotal()>=T.e.goal)goalMet();
-  var nbLive=checkBadges();
-  if(stepMilestone){
+  if(!T.e.met&&dayTotal()>=T.e.goal){
+    /* The run stops on the daily goal itself: trim the overshoot so the number
+       lands exactly on the goal, then stop with the whistle and the applause. */
+    var target=sessSaved+(T.e.goal-T.e.s),over=steps-target;
+    if(over>0){
+      steps=Math.max(0,target);
+      rawSteps=Math.round(steps/Math.max(0.0001,cal));
+      if(trip.steps>0)trip.steps=Math.max(0,trip.steps-over);
+      $("steps").textContent=String(steps);
+      paintGoal();
+    }
     stepMilestone=false;
-    if(nbLive.length)setTimeout(function(){if(running)announce(cheerLine())},2400);
+    goalMet(true);
+    stop(true);
+    return;
+  }
+  var nbLive=checkBadges();
+  if(tm&&newBadgeId){
+    /* الوصول للمحطة والشارة بيتقالوا في جملة واحدة، مش نطتين ورا بعض */
+    var b2=newBadgeId;newBadgeId="";newBadgeSaid="";
+    mot.ann[b2]=1;saveMot();
+    tm=tm+" وخدت شارة "+badgeName(b2)+".";
+  }
+  if(stepMilestone)stepMilestone=false;
+  if(newBadgeId){
+    /* a badge is named once, when it is earned, and never again */
+    var bid=newBadgeId,bn=newBadgeSaid;newBadgeId="";newBadgeSaid="";
+    setTimeout(function(){
+      if(!running)return;
+      mot.ann[bid]=1;saveMot();
+      announce(cheer()+" وصلت إلى شارة "+bn+". اضغط زر خذ الشارة لتأخذها.");
+    },2400);
   }
   if(!T.e.met&&!T.e.third&&dayTotal()>=Math.ceil(T.e.goal/3)){
     T.e.third=true;saveLog();
@@ -1333,16 +1372,18 @@ function weekOpen(){
 }
 
 /* ---------- badges view ---------- */
-function badgeRows(kind){
-  /* كل الشارات، من أول واحدة لآخر الرحلة، بدون قص */
-  var all=(kind==="s")?stepLadderFull():distLadderFull();
-  var out=[],i,won,n,nextDone=false;
-  for(i=0;i<all.length;i++){
-    n=all[i];
-    won=badgeWon(kind+n);
-    var isNext=(!won&&mot.pending.indexOf(kind+n)<0&&!nextDone);
+function stationRows(){
+  /* كل محطات الرحلة بالترتيب، كل واحدة بشارتها، بدون قص */
+  var out=[],i,st,id,won,pend,nextDone=false;
+  for(i=0;i<stations.length;i++){
+    st=stations[i];
+    if(!st||!st.t)continue;
+    id=stationBadgeId(st);
+    won=badgeWon(id);
+    pend=mot.pending.indexOf(id)>=0;
+    var isNext=(!won&&!pend&&!nextDone);
     if(isNext)nextDone=true;
-    out.push({id:kind+n,kind:kind,n:n,won:won,next:isNext});
+    out.push({id:id,ix:i,t:st.t,f:st.f,country:st.c,len:st.len,d:st.d,won:won,pend:pend,next:isNext});
   }
   return out;
 }
@@ -1360,25 +1401,17 @@ function distLadderFull(){
   return a;
 }
 function badgesOpen(){
-  var list=$("badgeList"),i,rs,rd;
+  var list=$("badgeList"),i,rs,kmNow=tripKm();
   checkBadges();
   list.textContent="";
-  rs=badgeRows("s");rd=badgeRows("d");
+  rs=stationRows();
   function grp(t){var li=document.createElement("li");li.className="grp";li.textContent=t;list.appendChild(li)}
   function row(r){
-    var nm=(r.kind==="s")?(badgeTitle(r.n)+" · "+distTxt(r.n)):badgeLabel(r.kind,r.n);
-    var st=null,stx="";
-    if(r.kind==="s"){
-      var si=stationAtKm(mOfSteps(r.n)/1000);
-      if(si>=0){st=stations[si];stx=" · عند "+st.t}
-      else stx=" · قبل أول محطة";
-    }
-    if(stx)nm+=stx;
-    var pend=mot.pending.indexOf(r.id)>=0;
-    var lab=r.won
-      ?"شارة "+nm+": حصلت عليها يوم "+dateLabel(parseKey(r.won))+"."
-      :(pend?"شارة "+nm+": وصلتها. اضغط لأخذها.":"شارة "+nm+": لم تحصل عليها بعد. "+badgeDesc(r.kind,r.n)+".");
-    if(st)lab+=" المحطة عند هذه المسافة: "+stName(st)+" في "+st.c+".";
+    var left=Math.max(0,r.d-kmNow),stepsLeft=Math.round(left*100000/trip.stride),lab;
+    if(r.won)lab="شارة "+r.t+"، "+r.country+": حصلت عليها يوم "+dateLabel(parseKey(r.won))+".";
+    else if(r.pend)lab="شارة "+r.t+"، "+r.country+": وصلتها. اضغط لأخذها.";
+    else lab="شارة "+r.t+"، "+r.country+": لسه. باقي "+kmWords(left)+"، يعني "+stepsWords(stepsLeft)+".";
+    lab+=" المحطة: "+stName(r)+"، المسافة نحو "+kmWords(r.len)+".";
     if(r.next)lab="الشارة القادمة. "+lab;
     var li=document.createElement("li");
     var btn=document.createElement("button");
@@ -1386,12 +1419,11 @@ function badgesOpen(){
     btn.setAttribute("aria-label",lab);
     var tail;
     if(r.won)tail=" — حصلت عليها";
-    else if(pend)tail=" — بانتظار الأخذ";
-    else if(r.kind==="s")tail=" — بعد "+Math.max(0,r.n-lifeSteps())+" خطوة";
-    else tail=" — بعد "+(Math.round(Math.max(0,r.n-lifeSteps()*trip.stride/100000)*10)/10)+" كم";
-    btn.textContent=(r.won?"🏅 ":"☆ ")+nm+tail;
-    if(r.won||pend)btn.className="won";
-    if(pend){
+    else if(r.pend)tail=" — بانتظار الأخذ";
+    else tail=" — باقي "+kmWords(left);
+    btn.textContent=(r.won?"🏅 ":"☆ ")+"شارة "+r.t+tail;
+    if(r.won||r.pend)btn.className="won";
+    if(r.pend){
       btn.dataset.take=r.id;
       btn.addEventListener("click",function(){
         var nm2=takeBadge(this.dataset.take);
@@ -1400,16 +1432,13 @@ function badgesOpen(){
     }
     li.appendChild(btn);list.appendChild(li);
   }
-  grp("الشارات بالخطوات — "+rs.length+" شارة");
+  grp("شارات المحطات — "+numWords(rs.length)+" محطة");
   for(i=0;i<rs.length;i++)row(rs[i]);
-  grp("الشارات بالمسافة — "+rd.length+" شارة");
-  for(i=0;i<rd.length;i++)row(rd[i]);
   pushView("badges");
-  var ns=0,nk=0;
+  var ns=0;
   for(i=0;i<rs.length;i++)if(rs[i].won)ns++;
-  for(i=0;i<rd.length;i++)if(rd[i].won)nk++;
   say("جوائزي");
-  speak("جوائزك وشاراتك. القائمة كاملة: "+numWords(rs.length)+" شارة بالخطوات، و"+numWords(rd.length)+" شارة بالمسافة. الشارات بتتفتح على مجموع خطواتك في الرحلة، ونفس الرقم هو اللي بيمشيك في المحطات. أول شارة عند ثلاثمئة خطوة، وآخر واحدة عند آخر محطة في الرحلة عند حوالي "+stepsWords(tripTotalSteps())+". حصلت على "+numWords(ns)+" شارة بالخطوات، و"+numWords(nk)+" شارة بالمسافة. مرّر إلى الأسفل لتسمعها كلها. وزر العودة إلى العداد في النهاية.");
+  speak("جوائزك وشاراتك. القائمة كاملة: "+numWords(rs.length)+" شارة، واحدة لكل محطة توصلها. كل شارة باسم المكان اللي توصل له، وبتاخدها مرة واحدة. أنت وصلت "+numWords(ns)+" محطة لحد دلوقتي. مرّر إلى الأسفل لتسمع المحطات كلها. وزر العودة إلى العداد في النهاية.");
   var first=list.querySelector("button");
   if(first){try{first.focus()}catch(x){}}
 }
@@ -1599,7 +1628,7 @@ function stop(reachedGoal){
   var now=new Date();
   var tk=dkey(now),yk=dkey(addDays(now,-1));
   var lines=[];
-  var t=reachedGoal?"وصلت إلى هدف اليوم. توقف العد. ":"توقف العد. ";
+  var t=reachedGoal?"بلغت هدف اليوم. توقف العد. ":"توقف العد. ";
   if(steps===0){
     t+="لا توجد خطوات مسجلة. الوقت "+timeWords(elapsed)+".";
   }else{
@@ -1645,11 +1674,20 @@ function stop(reachedGoal){
     }
     var nb=checkBadges();
     for(var bi=0;bi<nb.length;bi++)lines.push("وصلت إلى شارة "+nb[bi]+". اضغط زر خذ الشارة لتأخذها.");
+    /* any badge that was reached but not named yet gets named here, once */
+    for(var pi=0;pi<mot.pending.length;pi++){
+      var pid=mot.pending[pi];
+      if(mot.ann[pid])continue;
+      mot.ann[pid]=1;
+      lines.push("وصلت إلى شارة "+badgeName(pid)+". اضغط زر خذ الشارة لتأخذها.");
+    }
+    saveMot();
   }
   say(lines[0]);
   showLines(lines);
   speakLines(lines);
   paintFlame();paintGoal();
+  try{paintCheer()}catch(x){}
 }
 var resetArmed=0,resetTimer=null;
 function reset(){
