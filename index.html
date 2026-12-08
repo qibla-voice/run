@@ -38,7 +38,7 @@
 <div class="btnrow">
 <button id="start"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M7 4l13 8-13 8z"/></svg>ابدأ</button>
 <button class="sec" id="stop" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><rect x="6" y="6" width="12" height="12" rx="2"/></svg>إيقاف</button>
-<button class="sec" id="reset" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>تصفير</button>
+<button class="sec" id="reset" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>تصفير النهارده</button>
 </div>
 <button class="bigbtn" id="maseeraBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M7 3L4 21"/><path d="M17 3l3 18"/><path d="M12 5v3"/><path d="M12 11v3"/><path d="M12 17v3"/></svg>المسيرة</button>
 <button class="bigbtn" id="settingsBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>الإعدادات</button>
@@ -54,7 +54,7 @@
 <button class="srow" id="week"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20V14"/><path d="M22 20H2"/></svg>تقدمي</span><span class="pill">اليوم والأسبوع</span></button>
 <button class="srow" id="badgesBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>جوائزي</span><span class="pill">الشارات</span></button>
 <button class="srow" id="tripBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>محطات رحلتي</span><span class="pill">الرحلة</span></button>
-<button class="srow" id="wipeBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>حذف تقدمي والبدء من جديد</span><span class="pill">مسح الكل</span></button>
+<button class="srow" id="wipeBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>حذف كل حاجة والبداية من الأول</span><span class="pill">مسح الكل</span></button>
 <button id="maseeraBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 <section id="settingsView" hidden aria-label="الإعدادات">
@@ -104,11 +104,11 @@
 <ul id="badgeList"></ul>
 <button id="badgeBack" aria-label="رجوع إلى الخلف، إلى المسيرة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
 </section>
-<section id="wipeView" hidden aria-label="حذف تقدمي والبدء من جديد">
-<h2>حذف تقدمي والبدء من جديد</h2>
+<section id="wipeView" hidden aria-label="حذف كل حاجة والبداية من الأول">
+<h2>حذف كل حاجة والبداية من الأول</h2>
 <p id="wipeNote">هيتمسح كل تقدمك، والحذف نهائي</p>
-<button id="wipeYes">متأكد، امسح كل حاجة</button>
-<button class="bigbtn" id="wipeNo">إلغاء، رجّعني للمسيرة</button>
+<button id="wipeYes">أيوه امسح</button>
+<button class="bigbtn" id="wipeNo">لأ</button>
 </section>
 <section id="calibIntro" hidden aria-label="شرح المعايرة">
 <h2>أولًا: معايرة العداد</h2>
@@ -137,7 +137,7 @@
 <p>طريقة الاستخدام: اضغط زر «بدء الجري». تظهر لك شاشة الاختيار: «وضع المحطات الافتراضية»، أو «وضع الموقع». اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة، وسيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صفارة وتصفيق، ويقف العدّ على هدف اليوم بالظبط، وتزيد الشعلة يومًا. وبعدها يفضل العداد واقف لحد ما تضغط زر ابدأ مرة تانية. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
 <p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك هي محطة وصلتها. كل القوائم كاملة وطويلة: «محطات رحلتي» فيها كل محطات الرحلة بالترتيب، و«جوائزي» فيها كل شارات المحطات، من أول محطة لآخر الرحلة. مرّر لتسمعها كلها.</p>
-<p>ولو حبيت تبدأ من الصفر: افتح «المسيرة» ثم «حذف تقدمي والبدء من جديد». هيقولك بالظبط إيه اللي هيتمسح، وتأكد قبل المسح. الحذف نهائي ومش ممكن الرجوع فيه.</p>
+<p>ولو حبيت تبدأ من الصفر: افتح «المسيرة» ثم «حذف كل حاجة والبداية من الأول». هيقولك بالظبط إيه اللي هيتمسح، وتأكد قبل المسح. الحذف نهائي ومش ممكن الرجوع فيه.</p>
 <p>وللتبديل السريع: الضغطة المطولة على زر «بدء» تبدّل الوضع في الحال. لو حوّلت إلى «موقعي»، بيطلب موقعك وبيبني المحطات من المكان اللي أنت فيه، ولو الموقع مقفول هيقولك تفتحه وهيبني المحطات لوحده أول ما يشتغل. ولو رجعت إلى «الافتراضي»، بيبني مسار المعالم من جديد. المسيرة والشارات بيتبدّلوا مع الوضع في نفس اللحظة.</p>
 <p>وتفاصيل الحذف: هيتمسح كل حاجة من على الهاتف، يعني الشارات اللي خدتها، والمسيرة ومحطاتها، وكل عدادات الأيام، والسلسلة، وهدف اليوم يرجع 300 خطوة. ومش هيتمسح: طول الخطوة، والمعايرة، وإعدادات الصوت والاهتزاز.</p>
 <p>ولو اخترت وضع الموقع: بيطلب إذن الموقع مرة واحدة، والموقع بيتخزن على هاتفك وحده، ومفيش تتبع، وتقدر تحذفه من الإعدادات المتقدمة. ولو الموقع مش متاح أو دقته ضعيفة، اختار مدينتك بنفسك من «مكاني يدويًا» في الإعدادات.</p>
@@ -221,7 +221,7 @@ else if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++)arFixNode(m.addedNod
 });
 arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
-var BUILD="v32";
+var BUILD="v34";
 function checkBuild(){
 try{
 if(sessionStorage.getItem("run.upd")===BUILD)return;
@@ -889,7 +889,7 @@ $("stop").disabled=!running;
 $("reset").disabled=!running&&steps===0&&elapsed===0;
 $("start").setAttribute("aria-label","ابدأ، بدء العد");
 $("stop").setAttribute("aria-label","إيقاف، إيقاف العد");
-$("reset").setAttribute("aria-label",resetArmed?"تصفير، متأكد؟ اضغط مرة ثانية خلال ست ثوانٍ":"تصفير، يحتاج ضغطتين");
+$("reset").setAttribute("aria-label",resetArmed?"تصفير، متأكد؟ اضغط مرة ثانية خلال ست ثوانٍ":"تصفير النهارده، يحتاج ضغطتين");
 }
 var gx=0,gy=0,gz=0,gInit=false,sv=0,above=false,tUp=0,peakMax=0,lastStep=0,ivs=[],rej=0,linearOnly=false,peaks=[];
 var MIN_GAP=250,FAST_GAP=200,MINW=70,MAXW=900,MAXPEAK=40;
@@ -1494,7 +1494,7 @@ b.appendChild(document.createTextNode(m.title));
 sp=document.createElement("span");
 sp.className="mnote";sp.textContent=m.note;
 b.appendChild(sp);
-b.onclick=(function(id){return function(){modeChoose(id)}})(m.id);
+b.onclick=(function(id){return function(){commit("تغيير وضع",function(){modeChoose(id)},{station:true,steps:true})}})(m.id);
 box.appendChild(b);
 }
 paintMode();
@@ -1711,20 +1711,82 @@ if(!resetArmed){
 resetArmed=Date.now();
 if(b){b.textContent="متأكد؟ اضغط تاني";b.classList.add("armed")}
 say("متأكد؟ اضغط تاني");
-speak("متأكد؟ اضغط تصفير مرة ثانية خلال ست ثوانٍ.");
+speak("متأكد؟ اضغط تصفير النهارده مرة ثانية خلال ست ثواني. هيتمسح عدد خطوات النهارده ووقته بس، والهدف والشارات والمحطة مش هيتلمسوا.");
 if(resetTimer)clearTimeout(resetTimer);
 resetTimer=setTimeout(disarmReset,6000);
 return;
 }
 disarmReset();
-resetNow();
+resetTodayRun();
 }
 function disarmReset(){
 resetArmed=0;
 if(resetTimer){clearTimeout(resetTimer);resetTimer=null}
 var b=$("reset");
-if(b){b.textContent="تصفير";b.classList.remove("armed")}
+if(b){b.textContent="تصفير النهارده";b.classList.remove("armed")}
 }
+/* ---------- طبقة القواعد: كاتب واحد للحالة + فحص بعد كل تعديل ---------- */
+var RULE_MSG={goal:"هدف اليوم ما ينزلش",ladder:"سلّم الأهداف ما ينزلش",badges:"عدد الشارات ما يقلّش",station:"المحطة ما ترجعش لورا",neg:"عداد اليوم ما يبقاش أقل من صفر",jump:"عداد اليوم مافيهوش قفزة غير مبررة",time:"الوقت ما يزيدش لوحده"};
+var RULE_MAX_JUMP=20000;
+function stateSnap(){
+  var T=ensureToday();
+  return {goal:T.e.goal|0,ladder:mot.idx|0,badges:Object.keys(mot.badges||{}).length,reached:trip.reached|0,day:dayTotal()|0,dayT:T.e.t|0,running:!!running};
+}
+function ruleCheck(before,after,allow){
+  allow=allow||{};
+  var out=[];
+  if(!allow.ladder&&after.goal<before.goal)out.push({r:"goal",o:before.goal,a:after.goal});
+  if(!allow.ladder&&after.ladder<before.ladder)out.push({r:"ladder",o:before.ladder,a:after.ladder});
+  if(!allow.badges&&after.badges<before.badges)out.push({r:"badges",o:before.badges,a:after.badges});
+  if(!allow.station&&after.reached<before.reached)out.push({r:"station",o:before.reached,a:after.reached});
+  if(after.day<0)out.push({r:"neg",o:before.day,a:after.day});
+  if(!allow.steps&&after.day>before.day+RULE_MAX_JUMP)out.push({r:"jump",o:before.day,a:after.day});
+  if(!allow.time&&!before.running&&after.dayT>before.dayT)out.push({r:"time",o:before.dayT,a:after.dayT});
+  return out;
+}
+/* كل تعديل من المستخدم بيعدي من هنا: لقطة قبل، تنفيذ، لقطة بعد، فحص، تسجيل، ونطق */
+function commit(tag,fn,allow,note){
+  var before=stateSnap(),err=null;
+  try{fn()}catch(e){err=e;try{diagPush("err","commit:"+tag,String((e&&e.message)||e),"")}catch(x){}}
+  var after=stateSnap();
+  var bad=ruleCheck(before,after,allow||{}),i;
+  if(note){try{diagPush("fix",note,JSON.stringify(before),JSON.stringify(after))}catch(x){}}
+  for(i=0;i<bad.length;i++){try{diagPush("err",tag+": "+(RULE_MSG[bad[i].r]||bad[i].r),bad[i].o,bad[i].a)}catch(x){}}
+  if(bad.length){
+    var m="قاعدة اتكسرت: "+(RULE_MSG[bad[0].r]||bad[0].r)+". كانت "+numWords(bad[0].o)+" وبقت "+numWords(bad[0].a)+".";
+    try{say(m);speak(m)}catch(x){}
+  }
+  return {before:before,after:after,bad:bad,err:err};
+}
+function resetTodayRun(){return commit("تصفير النهارده",resetNow,{steps:true,time:true})}
+function fullWipeRun(){return commit("حذف كل حاجة",wipeAll,{ladder:true,badges:true,station:true,steps:true,time:true},"مسح كامل بطلب المستخدم: نزول السلّم والشارات والمحطة هنا مش خطأ")}
+try{window.runSelfTest=null}catch(x){}
+function selfTestRules(){
+  var res=[],snapS=JSON.stringify(store),snapM=JSON.stringify(mot),snapT=JSON.stringify(trip);
+  function clone(x){return JSON.parse(JSON.stringify(x))}
+  function has(o,r){var i;for(i=0;i<o.length;i++)if(o[i].r===r)return true;return false}
+  function t(n,f){try{res.push({n:n,ok:!!f()})}catch(e){res.push({n:n,ok:false,e:String(e)})}}
+  var base={goal:750,ladder:2,badges:3,reached:5,day:400,dayT:300,running:false};
+  t("هدف اليوم ما ينزلش",function(){var a=clone(base);a.goal=300;return has(ruleCheck(base,a,{}),"goal")});
+  t("سلّم الأهداف ما ينزلش",function(){var a=clone(base);a.ladder=0;return has(ruleCheck(base,a,{}),"ladder")});
+  t("عدد الشارات ما يقلّش",function(){var a=clone(base);a.badges=1;return has(ruleCheck(base,a,{}),"badges")});
+  t("المحطة ما ترجعش لورا",function(){var a=clone(base);a.reached=2;return has(ruleCheck(base,a,{}),"station")});
+  t("عداد اليوم مش أقل من صفر",function(){var a=clone(base);a.day=-5;return has(ruleCheck(base,a,{}),"neg")});
+  t("الوقت ما يزيدش لوحده",function(){var a=clone(base);a.dayT=999;return has(ruleCheck(base,a,{}),"time")});
+  t("المسح الكامل مسموح له ينزّل السلّم",function(){var a=clone(base);a.goal=300;a.ladder=0;a.badges=0;a.reached=0;a.day=0;a.dayT=0;return ruleCheck(base,a,{ladder:true,badges:true,station:true,steps:true,time:true}).length===0});
+  t("سيناريو ٣ أيام ثم تصفير: الهدف ٧٥٠ والعداد صفر",function(){
+    mot.idx=2;mot.badges={"a":1,"b":1};saveMot();
+    var T=ensureToday();T.e.goal=goalFor(2);T.e.s=320;T.e.t=200;saveLog();
+    trip.steps=1200;trip.hw=1200;saveTrip();buildStations();syncReached();
+    var g0=ensureToday().e.goal,b0=Object.keys(mot.badges||{}).length,r0=trip.reached;
+    var out=resetTodayRun();
+    var ok=(ensureToday().e.goal===g0)&&(Object.keys(mot.badges||{}).length===b0)&&(trip.reached===r0)&&(dayTotal()===0)&&(out.bad.length===0);
+    return ok;
+  });
+  try{store=JSON.parse(snapS);mot=JSON.parse(snapM);trip=JSON.parse(snapT);saveLog();saveMot();saveTrip();refreshAll()}catch(e){}
+  return res;
+}
+try{window.runSelfTest=selfTestRules}catch(x){}
 function resetNow(){
 running=false;
 if(tickTimer){clearInterval(tickTimer);tickTimer=null}
@@ -1733,9 +1795,10 @@ if(wl){try{wl.release()}catch(x){}wl=null}
 wakeOk=null;paintLock();
 rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=50;
 gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
+var _T=ensureToday();_T.e.s=0;_T.e.t=0;_T.e.met=false;_T.e.half=false;saveLog();
 paint();paintButtons();
 try{if(speechSynthesis)speechSynthesis.cancel()}catch(x){}
-announce("تم التصفير. اضغط ابدأ عندما تريد الجري.");
+announce("تم تصفير النهارده. اتمسح عدد خطوات النهارده ووقته بس. هدف اليوم والشارات والمحطة زي ما هما. اضغط ابدأ لما تحب تجري.");
 }
 var trip={on:true,mode:MODES[0].id,lat:0,lon:0,steps:0,hw:0,stride:75,reached:0,q:0,seed:0,startName:"",route:"",picked:false,snaps:{}};
 var tripLoaded=false;
@@ -2369,9 +2432,9 @@ opt.vib=!opt.vib;saveOpt();paintTg();
 say("الاهتزاز "+(opt.vib?"يعمل":"متوقف"));
 if(opt.vib){vib();speak("الاهتزاز يعمل")}
 }
-$("start").onclick=start;
-$("stop").onclick=function(){stop(false)};
-$("reset").onclick=reset;
+$("start").onclick=function(){commit("بداية",start,{steps:true,time:true})};
+$("stop").onclick=function(){commit("إيقاف",function(){stop(false)},{steps:true,time:true})};
+$("reset").onclick=function(){reset()};
 $("week").onclick=weekOpen;
 $("weekBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
 $("badgesBtn").onclick=badgesOpen;
@@ -2379,7 +2442,7 @@ $("badgeBack").onclick=function(){closeView(false);announce("رجوع إلى ا�
 $("helpBtn").onclick=helpOpen;
 $("introStart").onclick=introGo;
 $("modeStart").onclick=modeStartClick;
-$("cheerBtn").onclick=cheerTake;
+$("cheerBtn").onclick=function(){commit("خذ الشارة",cheerTake,{badges:true})};
 $("cal").onclick=function(){calibShow(false)};
 function arNum(x){
 return fixNums(x);
@@ -2409,8 +2472,8 @@ opt.ratePct=v;opt.rate=v/100;saveOpt();paintRate();nativeRate();
 say("سرعة النطق الآن "+arNum(opt.ratePct)+" في المئة");
 speak("سرعة النطق "+arNum(opt.ratePct)+" في المئة");
 }
-$("rateUp").onclick=function(){bumpRate(10)};
-$("rateDown").onclick=function(){bumpRate(-10)};
+$("rateUp").onclick=function(){commit("سرعة النطق",function(){bumpRate(10)})};
+$("rateDown").onclick=function(){commit("سرعة النطق",function(){bumpRate(-10)})};
 function speakStatus(){
 var T=ensureToday();
 speak("هدف اليوم "+stepsWords(T.e.goal)+". أنجزت "+stepsWords(dayTotal())+". "+pctWords()+" من هدف اليوم. الشعلة: "+(mot.streak>0?flameDays():"مطفأة")+".");
@@ -2486,27 +2549,27 @@ announce("اتنزّل ملف التقرير في التنزيلات.");
 };
 try{diagPill()}catch(x){}
 $("calibGo").onclick=calibGo;
-$("calibDone").onclick=calibFinish;
+$("calibDone").onclick=function(){commit("معايرة",calibFinish)};
 $("calibTap").onclick=calTap;
-$("calibSkip").onclick=calibSkip;
+$("calibSkip").onclick=function(){commit("تخطي المعايرة",calibSkip)};
 $("calibSkip0").onclick=calibSkip;
 $("calibNext").onclick=function(){calibShow(true)};
-$("calClear").onclick=clearCal;
+$("calClear").onclick=function(){commit("مسح المعايرة",clearCal)};
 $("locBtn").onclick=locAsk;
 $("tripBtn").onclick=tripOpen;
 $("tripBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
 $("wipeBtn").onclick=function(){
 pushView("wipe");
-say("حذف تقدمي والبدء من جديد");
-speak("حذف تقدمي والبدء من جديد. هيتمسح كل تقدمك، والحذف نهائي. لو متأكد اضغط زر: متأكد، امسح كل حاجة. ولو مش متأكد اضغط زر: إلغاء، رجّعني للمسيرة.");
+say("حذف كل حاجة والبداية من الأول");
+speak("حذف كل حاجة والبداية من الأول. هيتمسح كل حاجة: الأيام والشارات والمسيرة. متأكد؟ لو أيوه اضغط زر: أيوه امسح. ولو مش متأكد اضغط زر: لأ.");
 };
 $("wipeNo").onclick=function(){closeView(false);announce("اتلغى الحذف. مفيش حاجة اتمسحت، وتقدمك زي ما هو.")};
-$("wipeYes").onclick=wipeAll;
+$("wipeYes").onclick=fullWipeRun;
 $("cityRow").onclick=function(){cityOpen()};
 $("cityBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف.")};
 $("locClear").onclick=locClear;
-$("strideP").onclick=function(){strideAdj(5)};
-$("strideM").onclick=function(){strideAdj(-5)};
+$("strideP").onclick=function(){commit("طول الخطوة",function(){strideAdj(5)},{station:true})};
+$("strideM").onclick=function(){commit("طول الخطوة",function(){strideAdj(-5)},{station:true})};
 $("tSpeech").onclick=toggleSpeech;
 $("tFx").onclick=toggleFx;
 $("tVib").onclick=toggleVib;

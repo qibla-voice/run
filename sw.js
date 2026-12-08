@@ -1,7 +1,7 @@
 /* Service worker for the running counter.
    Scope is this folder only (/run/), so it never serves another app's page.
    Network first: fresh page when online, cached copy when offline. */
-var CACHE = "run-v56";
+var CACHE = "run-v57";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./sfx.js", "./places.js", "./style.css", "./ver.txt", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
