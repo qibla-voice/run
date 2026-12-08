@@ -293,8 +293,8 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <div id="modeList" role="radiogroup" aria-label="الأوضاع"></div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="places.js?v=30"></script>
-<script src="sfx.js?v=30"></script>
+<script src="places.js?v=31"></script>
+<script src="sfx.js?v=31"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
 var hadCtl=false;
@@ -358,7 +358,7 @@ else if(m.addedNodes){for(var j=0;j<m.addedNodes.length;j++)arFixNode(m.addedNod
 });
 arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
-var BUILD="v30";
+var BUILD="v31";
 function checkBuild(){
 try{
 if(sessionStorage.getItem("run.upd")===BUILD)return;
@@ -1145,11 +1145,11 @@ tm=tm+" وخدت شارة "+badgeName(b2)+".";
 if(stepMilestone)stepMilestone=false;
 if(newBadgeId){
 var bid=newBadgeId,bn=newBadgeSaid;newBadgeId="";newBadgeSaid="";
-setTimeout(function(){
-if(!running)return;
+(function(ep){setTimeout(function(){
+if(!running||ep!==speakEpoch)return;
 mot.ann[bid]=1;saveMot();
 announce(cheer()+" وصلت إلى شارة "+bn+". اضغط زر خذ الشارة لتأخذها.");
-},2400);
+},2400)})(speakEpoch);
 }
 if(!T.e.met&&!T.e.third&&dayTotal()>=Math.ceil(T.e.goal/3)){
 T.e.third=true;saveLog();
@@ -1162,7 +1162,7 @@ sfx("half");buzz(VIB.half);
 tm="وصلت إلى نصف هدف اليوم. الشعلة محفوظة اليوم. أكمل الهدف لتزيد الشعلة."+(tm?" "+tm:"");
 }
 if(tm){
-if(lastSpeakAt!==spokeBefore||(spokeBefore&&Date.now()-spokeBefore<200))setTimeout(function(){if(running)announce(tm)},5500);
+if(lastSpeakAt!==spokeBefore||(spokeBefore&&Date.now()-spokeBefore<200))(function(ep){setTimeout(function(){if(running&&ep===speakEpoch)announce(tm)},5500)})(speakEpoch);
 else announce(tm);
 }
 }
@@ -1438,6 +1438,7 @@ function modeNext(id){return MODES[(modeIndex(id)+1)%MODES.length]}
 function modeByKind(k){var i;for(i=0;i<MODES.length;i++)if(MODES[i].kind===k)return MODES[i];return MODES[0]}
 function modeTitles(){var a=[],i;for(i=0;i<MODES.length;i++)a.push(MODES[i].title);return a.join("، أو ")}
 var modePicked=false,pendingMode=null,startExtra="",metAtStart=false;
+var speakEpoch=0;
 function modeLabel(){return modeOf(trip.mode).label}
 function paintModePill(){
 var p=$("modePill");
@@ -1488,7 +1489,7 @@ if(m.kind==="geo"&&!(opts.lat||opts.lon))return false;
 geoStopWait();
 if(modeOf(trip.mode).kind==="auto")saveAutoSnap();
 if(modeOf(trip.mode).kind==="geo")saveGeoSnap();
-trip.mode=m.id;trip.q=0;
+trip.mode=m.id;trip.q=0;speakEpoch++;
 if(m.kind==="geo"){
 trip.lat=opts.lat;trip.lon=opts.lon;
 if(opts.resume){trip.steps=Math.max(0,opts.steps|0);trip.hw=trip.steps}
@@ -1573,12 +1574,10 @@ return;
 }
 var had=(loadAutoSnap(m.id)||{}).steps|0;
 applyMode(m.id,{});
-var i=nextStation(),a=i<0?null:stations[i];
-if(had>0){
-announce("الوضع: "+m.label+". رجعت لمسار المعالم من حيث وقفت، "+kmWords(tripKm())+" من الرحلة."+(a?" المحطة الجاية: "+plName(a)+"، تبقى "+kmWords(a.d-tripKm())+".":""));
-}else{
-announce("الوضع: "+m.label+". اتبنت رحلة المعالم من جديد، "+(stations[0]?"أول محطة: "+plName(stations[0])+"، "+kmWords(stations[0].len)+".":""));
-}
+var resumed=trip.steps>0||had>0;
+var a=(nextStation()>=0)?stations[nextStation()]:null;
+announce("الوضع: "+m.label+". "+(resumed?"رجعت لرحلتك. ":"رحلة جديدة من أول المسار. ")+nextAnn()
++(resumed&&a?(" أنت قطعت "+kmWords(tripKm())+" من الرحلة."):""));
 }
 function paintMode(){
 var cur=((openView==="mode")&&pendingMode)?pendingMode:trip.mode;
@@ -2072,6 +2071,12 @@ return "";
 function fromName(a){var c=(a.fc!==undefined&&a.fc)?a.fc:ctryOf(a.f);return (a.f||"")+(c?"، "+c:"")}
 function stName(a){return "من "+fromName(a)+" إلى "+plName(a)}
 function plName(a){return (a.t||"")+(a.c?"، "+a.c:"")}
+function nextAnn(){
+var i=nextStation();
+if(i<0||!stations[i])return "وصلت آخر محطة.";
+var a=stations[i];
+return "المحطة الجاية: "+plName(a)+"، "+remWords(a.d-tripKm())+".";
+}
 function tripKm(){return trip.steps*trip.stride/100000}
 function stepsForMeters(m){var st=trip.stride||75;return Math.max(1,Math.round(m*100/st))}
 function remWords(dkm){
