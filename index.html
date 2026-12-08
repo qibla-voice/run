@@ -42,14 +42,14 @@ a.secbtn:focus-visible{outline:4px solid #fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 button{min-height:76px;font-size:1.3rem;background:#222;color:#fff;border:2px solid #555;border-radius:16px}
 #calState{font-size:.95rem;color:#bbb;text-align:center;margin:0}
-#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden],#modeView[hidden],#cityView[hidden]{display:none}
+#weekView[hidden],#badgeView[hidden],#introView[hidden],#tripView[hidden],#modeView[hidden],#cityView[hidden],#wipeView[hidden]{display:none}
 #modeView{display:flex;flex-direction:column;gap:14px}
 #modeView h2{font-size:2.2rem;margin:0;text-align:center;color:#ffffff}
 #modeView p{font-size:1.35rem;line-height:1.7;margin:0}
-#modeWorld,#modeLoc{min-height:100px;font-size:1.6rem}
+#modeList button{min-height:100px;font-size:1.6rem}
 #modeStart{min-height:110px;font-size:2rem}
 .mnote{display:block;font-size:1.1rem;font-weight:normal;color:#ffffff;line-height:1.7;margin-top:8px;text-align:center}
-#modeWorld[aria-checked='true'],#modeLoc[aria-checked='true']{border:4px solid #ffffff}
+#modeList button[aria-checked='true']{border:4px solid #ffffff}
 #cheerBox{position:fixed;inset:0;z-index:9999;background:#000;border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow:auto}
 #cheerBox[hidden]{display:none}
 #cheerTxt{margin:0;font-size:1.5rem;line-height:1.7;color:#ffffff;text-align:center}
@@ -65,8 +65,8 @@ body.cheerOn{overflow:hidden}
 #tripList button.now{border-color:#c62828;border-width:3px}
 #badgeList li.grp,#tripList li.grp{list-style:none;font-size:1rem;color:#ffffff;border-top:2px solid #c62828;padding-top:8px;margin-top:4px}
 #strideInfo{font-size:1rem;margin:8px 0 0}
-#weekView,#badgeView{display:flex;flex-direction:column;gap:12px}
-#weekView h2,#badgeView h2{font-size:1.5rem;margin:0;text-align:center;color:#ffffff}
+#weekView,#badgeView,#wipeView{display:flex;flex-direction:column;gap:12px}
+#weekView h2,#badgeView h2,#wipeView h2{font-size:1.5rem;margin:0;text-align:center;color:#ffffff}
 #weekList,#badgeList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 #weekList button,#badgeList button{min-height:78px;font-size:1.15rem;font-weight:normal;background:#111;color:#fff;border:2px solid #666;border-radius:16px;text-align:right;padding:12px}
 #weekList button:focus-visible,#badgeList button:focus-visible{outline:4px solid #ffffff}
@@ -131,6 +131,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 .srow[aria-checked="true"]{border-color:#c62828}
 .srow[aria-checked="true"] .pill{background:#c62828;color:#fff}
 #reset.armed{background:#fff;color:#c62828;border-color:#c62828}
+#wipeYes{background:#ffffff;color:#c62828;border:3px solid #c62828}
 .ico{width:1.3em;height:1.3em;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;margin-inline-end:.35em}
 .btnrow>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .btnrow>button .ico{width:28px;height:28px;margin:0}
@@ -192,6 +193,7 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <button class="srow" id="week"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20V14"/><path d="M22 20H2"/></svg>تقدمي</span><span class="pill">اليوم والأسبوع</span></button>
 <button class="srow" id="badgesBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>جوائزي</span><span class="pill">الشارات</span></button>
 <button class="srow" id="tripBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>محطات رحلتي</span><span class="pill">الرحلة</span></button>
+<button class="srow" id="wipeBtn"><span class="lbl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>حذف تقدمي والبدء من جديد</span><span class="pill">مسح الكل</span></button>
 <button id="maseeraBack"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>العودة إلى العداد</button>
 </section>
 
@@ -236,6 +238,12 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <ul id="badgeList"></ul>
 <button id="badgeBack" aria-label="رجوع إلى الخلف، إلى المسيرة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M9 6l6 6-6 6"/></svg>رجوع إلى الخلف</button>
 </section>
+<section id="wipeView" hidden aria-label="حذف تقدمي والبدء من جديد">
+<h2>حذف تقدمي والبدء من جديد</h2>
+<p id="wipeNote">هيتمسح كل حاجة من على الهاتف: الشارات اللي خدتها، والمسيرة ومحطاتها، وكل عدادات الأيام، والسلسلة، وهدف اليوم يرجع 300 خطوة. مش هيتمسح: طول الخطوة، والمعايرة، وإعدادات الصوت والاهتزاز. الحذف نهائي ومش ممكن الرجوع فيه.</p>
+<button id="wipeYes">متأكد، امسح كل حاجة</button>
+<button class="bigbtn" id="wipeNo">إلغاء، رجّعني للمسيرة</button>
+</section>
 <section id="calibIntro" hidden aria-label="شرح المعايرة">
 <h2>أولًا: معايرة العداد</h2>
 <p>اختبار قصير: اضغط الزر الكبير، وامشِ عشر خطوات، وعدّ بصوت عالي: واحد، اثنان، حتى عشرة.</p>
@@ -263,6 +271,8 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <p>طريقة الاستخدام: اضغط زر «بدء الجري». تظهر لك شاشة الاختيار: «وضع المحطات الافتراضية»، أو «وضع الموقع». اختر الوضع، ثم اضغط زر «بدء». لن يبدأ العدّ قبل ذلك. بعدها ضع الهاتف في جيبك أو في يدك، وأبقِ الشاشة مفتوحة، وسيعمل العدّاد وحده.</p>
 <p>لكل يوم هدف بالخطوات، ويكبر الهدف تدريجيًا. عند بلوغ الهدف تسمع صفارة وتصفيق، ويقف العدّ على هدف اليوم بالظبط، وتزيد الشعلة يومًا. وبعدها يفضل العداد واقف لحد ما تضغط زر ابدأ مرة تانية. وإذا بلغت نصف الهدف على الأقل، تبقى الشعلة محفوظة ولا يُحسب اليوم غيابًا، لكنها لا تزيد حتى تكمل الهدف كله.</p>
 <p>رحلتك محطات في مصر ودول العالم، وكل محطة مكتوب فيها البلد والمسافة، وكل شارة من شاراتك هي محطة وصلتها. كل القوائم كاملة وطويلة: «محطات رحلتي» فيها كل محطات الرحلة بالترتيب، و«جوائزي» فيها كل شارات المحطات، من أول محطة لآخر الرحلة. مرّر لتسمعها كلها.</p>
+<p>ولو حبيت تبدأ من الصفر: افتح «المسيرة» ثم «حذف تقدمي والبدء من جديد». هيقولك بالظبط إيه اللي هيتمسح، وتأكد قبل المسح. الحذف نهائي ومش ممكن الرجوع فيه.</p>
+<p>وللتبديل السريع: الضغطة المطولة على زر «بدء» تبدّل الوضع في الحال. لو حوّلت إلى «موقعي»، بيطلب موقعك وبيبني المحطات من المكان اللي أنت فيه، ولو الموقع مقفول هيقولك تفتحه وهيبني المحطات لوحده أول ما يشتغل. ولو رجعت إلى «الافتراضي»، بيبني مسار المعالم من جديد. المسيرة والشارات بيتبدّلوا مع الوضع في نفس اللحظة.</p>
 <p>ولكل حدث صوت واهتزاز قصير مختلف.</p>
 <button id="introStart">بدء الجري</button>
 </section>
@@ -276,13 +286,10 @@ button.small{min-height:56px;font-size:1.05rem;margin-top:8px}
 <section id="modeView" hidden aria-label="اختيار الوضع قبل البدء">
 <h2>اختر وضعك</h2>
 <p>اختر وضعًا أولًا، ثم اضغط زر «بدء» في الأسفل. لن يبدأ العدّ قبل ذلك.</p>
-<div role="radiogroup" aria-label="الوضعان">
-<button id="modeWorld" role="radio" aria-checked="false">وضع المحطات الافتراضية<span class="mnote">تمشي بين معالم في مصر ودول العالم. لا يُطلب موقعك، ولا تحتاج إنترنت.</span></button>
-<button id="modeLoc" role="radio" aria-checked="false">وضع الموقع<span class="mnote">يطلب إذن الموقع مرة واحدة فقط. يبني رحلة متصلة تبدأ من مكانك، وكل محطة بعد المحطة التي قبلها. الموقع يُخزَّن على هاتفك وحده، ولا يوجد تتبع، ويمكنك حذف الموقع والرحلة من الإعدادات المتقدمة. ولو الموقع مش متاح أو دقته ضعيفة، تقدر تختار مدينتك بنفسك من «مكاني يدويًا» في الإعدادات.</span></button>
-</div>
+<div id="modeList" role="radiogroup" aria-label="الأوضاع"></div>
 <button id="modeStart">بدء</button>
 </section>
-<script src="sfx.js?v=26"></script>
+<script src="sfx.js?v=28"></script>
 <script>
 if('serviceWorker' in navigator&&window.isSecureContext){
   var runReloaded=false;
@@ -346,7 +353,7 @@ try{
   arMO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title"]});
 }catch(e){}
 
-var BUILD="v26";
+var BUILD="v28";
 /* An old copy of sfx.js held by the browser or the service worker is what makes
    the page play the wrong sound. If the file on the server is newer than this
    page, reload once by itself. */
@@ -367,10 +374,6 @@ function checkBuild(){
     }).catch(function(){});
   }catch(x){}
 }
-/* TEMP wipe for the tester's trial data. Remove this block after testing.
-   Runs once, on the first open after this version. It clears the step log (today and past days),
-   the flame/streak and the badges, and resets the trip distance. It keeps the settings,
-   the calibration and the chosen trip mode. */
 var opt={speech:true,fx:true,vib:true,ratePct:100,rate:1};
 function loadOpt(){
   try{
@@ -1287,6 +1290,7 @@ function showView(name){
   $("settingsView").hidden=(name!=="settings");
   $("weekView").hidden=(name!=="week");
   $("badgeView").hidden=(name!=="badges");
+  $("wipeView").hidden=(name!=="wipe");
   $("introView").hidden=(name!=="intro");
   $("calibView").hidden=(name!=="calib");
   $("calibIntro").hidden=(name!=="calibIntro");
@@ -1299,7 +1303,7 @@ function pushView(name){
   try{history.pushState({runview:name},"")}catch(x){}
   showView(name);
 }
-var VIEW_PARENT={maseera:null,settings:null,week:"maseera",badges:"maseera",trip:"maseera",intro:"settings",calib:"settings",calibIntro:"settings",mode:null,city:"settings"};
+var VIEW_PARENT={maseera:null,settings:null,week:"maseera",badges:"maseera",trip:"maseera",wipe:"maseera",intro:"settings",calib:"settings",calibIntro:"settings",mode:null,city:"settings"};
 function closeView(fromPop){
   var name=openView;
   var prev=(name&&VIEW_PARENT.hasOwnProperty(name))?VIEW_PARENT[name]:null;
@@ -1312,6 +1316,7 @@ function closeView(fromPop){
   else if(name==="calib"){try{$("adv").open=true;$("cal").focus()}catch(x){}}
   else if(name==="intro"){try{$("helpBtn").focus()}catch(x){}}
   else if(name==="settings"){try{$("settingsBtn").focus()}catch(x){}}
+  else if(name==="wipe"){try{$("wipeBtn").focus()}catch(x){}}
   else if(name==="maseera"){try{$("maseeraBtn").focus()}catch(x){}}
   else if(name==="city"){try{$("cityRow").focus()}catch(x){}}
 }
@@ -1434,6 +1439,27 @@ function badgesOpen(){
   }
   grp("شارات المحطات — "+numWords(rs.length)+" محطة");
   for(i=0;i<rs.length;i++)row(rs[i]);
+  var seen={},other=[];
+  for(i=0;i<rs.length;i++)seen[rs[i].id]=1;
+  for(i=0;i<mot.pending.length;i++){if(!seen[mot.pending[i]])other.push(mot.pending[i])}
+  if(other.length){
+    grp("شارات من مسار تاني — "+numWords(other.length)+"، بانتظار الأخذ");
+    for(i=0;i<other.length;i++){
+      (function(id){
+        var nm=badgeName(id);
+        var li=document.createElement("li"),btn=document.createElement("button");
+        btn.type="button";
+        btn.className="won";
+        btn.setAttribute("aria-label","شارة "+nm+": وصلتها في مسار قبل تبديل الوضع، ولسه ما أخدتهاش. اضغط لأخذها.");
+        btn.textContent="☆ شارة "+nm+" — بانتظار الأخذ";
+        btn.addEventListener("click",function(){
+          var nm2=takeBadge(id);
+          if(nm2){announce("أخذت شارة "+nm2+". أحسنت!");badgesOpen()}
+        });
+        li.appendChild(btn);list.appendChild(li);
+      })(other[i]);
+    }
+  }
   pushView("badges");
   var ns=0;
   for(i=0;i<rs.length;i++)if(rs[i].won)ns++;
@@ -1461,49 +1487,162 @@ function helpOpen(){
 }
 
 /* ---------- choose the mode, then press start ---------- */
+/* ---------- الأوضاع: كل وضع معرّف هنا وبس ---------- */
+/* إضافة وضع جديد = سطر بيانات في المصفوفة دي. المنطق بيقرأ kind بس، ومفيش أي مكان
+   بيفترض عدد الأوضاع ولا أسماءها. kind بيقول المحطات بتيجي منين:
+   auto = مسار معالم جاهز، geo = من موقع المستخدم. */
+var MODES=[
+ {id:"world",label:"الافتراضي",title:"وضع المحطات الافتراضية",kind:"auto",
+  note:"تمشي بين معالم في مصر ودول العالم. لا يُطلب موقعك، ولا تحتاج إنترنت.",
+  say:"وضع المحطات الافتراضية. تمشي بين معالم في مصر ودول العالم، ولا يُطلب موقعك. اضغط زر بدء.",
+  intro:"محطات في مصر ودول العالم بمسافات بين المدن، مرتبة من الأقصر إلى الأطول."},
+ {id:"loc",label:"موقعي",title:"وضع الموقع",kind:"geo",
+  note:"يطلب إذن الموقع مرة واحدة فقط. يبني رحلة متصلة تبدأ من مكانك، وكل محطة بعد المحطة التي قبلها. الموقع يُخزَّن على هاتفك وحده، ولا يوجد تتبع، ويمكنك حذف الموقع والرحلة من الإعدادات المتقدمة. ولو الموقع مش متاح أو دقته ضعيفة، تقدر تختار مدينتك بنفسك من «مكاني يدويًا» في الإعدادات.",
+  say:"وضع الموقع. يبدأ من مكانك، ويطلب موقعك مرة واحدة. شغّل الموقع من مركز الإشعارات. اضغط زر بدء.",
+  intro:"كل محطة من اللي قبلها، بخط مستقيم."}
+];
+function modeExists(id){var i;for(i=0;i<MODES.length;i++)if(MODES[i].id===id)return true;return false}
+function modeOf(id){var i;for(i=0;i<MODES.length;i++)if(MODES[i].id===id)return MODES[i];return MODES[0]}
+function modeIndex(id){var i;for(i=0;i<MODES.length;i++)if(MODES[i].id===id)return i;return 0}
+function modeNext(id){return MODES[(modeIndex(id)+1)%MODES.length]}
+function modeByKind(k){var i;for(i=0;i<MODES.length;i++)if(MODES[i].kind===k)return MODES[i];return MODES[0]}
+function modeTitles(){var a=[],i;for(i=0;i<MODES.length;i++)a.push(MODES[i].title);return a.join("، أو ")}
 var modePicked=false,modeSel=null,startExtra="",metAtStart=false;
 try{
   var savedMode=localStorage.getItem("run.mode");
-  if(savedMode==="loc"||savedMode==="world"){modeSel=savedMode;modePicked=true}
+  if(savedMode&&modeExists(savedMode)){modeSel=savedMode;modePicked=true}
 }catch(x){}
-function saveMode(){try{localStorage.setItem("run.mode",modeSel||"world")}catch(x){}paintModePill()}
-function modeLabel(){return modeSel==="loc"?"موقعي":"الافتراضي"}
+function saveMode(){try{localStorage.setItem("run.mode",modeSel||MODES[0].id)}catch(x){}paintModePill()}
+function modeLabel(){return modeOf(modeSel).label}
 function paintModePill(){
   var p=$("modePill");
   if(p)p.textContent=modeLabel();
   var r=$("modeRow");
-  if(r)r.setAttribute("aria-label","الوضع: "+modeLabel()+". اضغط للتبديل إلى "+(modeSel==="loc"?"الافتراضي":"موقعي"));
+  if(r)r.setAttribute("aria-label","الوضع: "+modeLabel()+". اضغط للتبديل إلى "+modeNext(modeSel).label);
+}
+/* تبديل الوضع بيحصل في وقته: المحطات والمسيرة والشارات بيتبنوا من جديد في نفس اللحظة،
+   ومفيش أي حالة من الوضع القديم بتفضل معلقة. */
+var geoWaitTimer=null,geoWaitStart=0,geoWaiting=false;
+function geoStopWait(){geoWaiting=false;if(geoWaitTimer){clearInterval(geoWaitTimer);geoWaitTimer=null}}
+function refreshAfterMode(){
+  try{paintTrip()}catch(x){}
+  try{paintModePill()}catch(x){}
+  try{paintCheer()}catch(x){}
+  try{if(openView==="badges")badgesOpen();else if(openView==="trip")tripOpen()}catch(x){}
+}
+function applyAutoMode(id,silent){
+  geoStopWait();
+  modeSel=id;modePicked=true;saveMode();paintMode();
+  trip.mode=id;trip.lat=0;trip.lon=0;trip.steps=0;trip.route="";trip.q=0;
+  if(!trip.seed){trip.seed=1+Math.floor(Math.random()*999999999)}
+  buildStations();syncReached();checkBadges();saveTrip();
+  refreshAfterMode();
+  if(!silent){
+    var a=stations[0];
+    announce("الوضع: "+modeOf(id).label+". اتبنت رحلة المعالم من جديد، "+(a?"أول محطة: "+stName(a)+"، "+kmWords(a.len)+".":""));
+  }
+}
+function applyGeoMode(id,lat,lon,name){
+  geoStopWait();
+  modeSel=id;modePicked=true;saveMode();paintMode();
+  setStart(lat,lon,name||"موقعك",id);
+  refreshAfterMode();
+  var a=stations[0];
+  announce("الوضع: "+modeOf(id).label+". اتبنت المحطات من مكانك، "+numWords(stations.length)+" محطة. "+(a?"أول محطة: "+stName(a)+"، تبعد "+kmWords(a.d)+" بخط مستقيم.":""));
+}
+function geoAskMode(id){
+  var target=(id&&modeExists(id))?id:(modeSel||modeByKind("geo").id);
+  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع. الوضع فضل زي ما هو.");return}
+  geoStopWait();geoWaiting=true;geoWaitStart=Date.now();
+  var quiet=false;
+  function tryOnce(){
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var c=pos&&pos.coords;
+        if(!c)return;
+        var acc=(typeof c.accuracy==="number")?c.accuracy:0;
+        if(acc>ACC_LIMIT){
+          geoStopWait();
+          announce("إشارة الموقع ضعيفة، دقتها "+Math.round(acc)+" مترًا. اختار مدينتك من القائمة.");
+          cityOpen();
+          return;
+        }
+        applyGeoMode(target,c.latitude,c.longitude,"موقعك");
+      },function(err){
+        var code=err&&err.code;
+        if(code===1){
+          geoStopWait();
+          announce("الموقع مقفول للتطبيق. افتح الموقع من إعدادات المتصفح أو من مركز الإشعارات في الهاتف، وبعدها اضغط مطولًا على زر ابدأ تاني. الوضع فضل زي ما هو.");
+          return;
+        }
+        if(!quiet){quiet=true;announce("مستني إشارة الموقع. افتح الموقع من مركز الإشعارات في الهاتف، وأنا هحمّل المحطات لوحدي أول ما يشتغل.")}
+      },{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+    }catch(x){geoStopWait();announce("تعذّر تحديد الموقع. الوضع فضل زي ما هو.")}
+  }
+  tryOnce();
+  geoWaitTimer=setInterval(function(){
+    if(!geoWaiting){geoStopWait();return}
+    if(Date.now()-geoWaitStart>120000){
+      geoStopWait();
+      announce("لسه مفيش إشارة موقع. افتح الموقع من الهاتف، وبعدها اضغط مطولًا على زر ابدأ تاني.");
+      return;
+    }
+    tryOnce();
+  },6000);
 }
 function toggleSavedMode(){
-  var was=modeSel;
-  modeSel=(was==="loc")?"world":"loc";
-  modePicked=true;saveMode();paintMode();
-  var m="الوضع: "+modeLabel();
-  say(m);speak(m);
-  if(modeSel==="loc"&&!("geolocation" in navigator)){say("هذا المتصفح لا يدعم تحديد الموقع");speak("هذا المتصفح لا يدعم تحديد الموقع")}
+  var m=modeNext(modeSel);
+  if(m.kind==="geo"){
+    announce("بحوّل للوضع: "+m.label+". هحمّل المحطات من المكان اللي أنت فيه، وبيطلب موقعك دلوقتي. لو ظهر طلب الإذن اضغط سماح.");
+    geoAskMode(m.id);
+  }else{
+    announce("بحوّل للوضع: "+m.label+".");
+    applyAutoMode(m.id,false);
+  }
 }
 function paintMode(){
-  var w=modeSel==="world",l=modeSel==="loc";
-  $("modeWorld").setAttribute("aria-checked",w?"true":"false");
-  $("modeLoc").setAttribute("aria-checked",l?"true":"false");
+  var i,b;
+  for(i=0;i<MODES.length;i++){
+    b=$("mode_"+MODES[i].id);
+    if(b)b.setAttribute("aria-checked",(modeSel===MODES[i].id)?"true":"false");
+  }
+}
+function paintModeList(){
+  var box=$("modeList"),i,m,b,sp;
+  if(!box)return;
+  box.textContent="";
+  for(i=0;i<MODES.length;i++){
+    m=MODES[i];
+    b=document.createElement("button");
+    b.type="button";
+    b.id="mode_"+m.id;
+    b.setAttribute("role","radio");
+    b.setAttribute("aria-checked","false");
+    b.appendChild(document.createTextNode(m.title));
+    sp=document.createElement("span");
+    sp.className="mnote";sp.textContent=m.note;
+    b.appendChild(sp);
+    b.onclick=(function(id){return function(){modeChoose(id)}})(m.id);
+    box.appendChild(b);
+  }
+  paintMode();
 }
 function modeOpen(){
   modeSel=null;paintMode();
   pushView("mode");
   say("اختر وضعك");
-  speak("اختر وضعًا أولًا، ثم اضغط زر بدء في الأسفل. لن يبدأ العدّ قبل ذلك. الوضعان: وضع المحطات الافتراضية، ووضع الموقع.");
-  try{$("modeWorld").focus()}catch(x){}
+  speak("اختر وضعًا أولًا، ثم اضغط زر بدء في الأسفل. لن يبدأ العدّ قبل ذلك. الأوضاع: "+modeTitles()+".");
+  var f=document.querySelector("#modeList button");
+  if(f){try{f.focus()}catch(x){}}
 }
 function modeLeave(){
   if(openView==="mode")closeView(false);
   else{showView(null)}
 }
-function modeChoose(kind){
-  modeSel=(kind==="loc")?"loc":"world";
+function modeChoose(id){
+  modeSel=modeOf(id).id;
   paintMode();
-  announce(modeSel==="loc"
-    ?"وضع الموقع. يبدأ من مكانك، ويطلب موقعك مرة واحدة. شغّل الموقع من مركز الإشعارات. اضغط زر بدء."
-    :"وضع المحطات الافتراضية. تمشي بين معالم في مصر ودول العالم، ولا يُطلب موقعك. اضغط زر بدء.");
+  announce(modeOf(modeSel).say);
 }
 /* حدّ الدقة: قراءة أسوأ من كيلومترين مش بتُستخدم، بنعرض اختيار المدينة بدالها */
 var ACC_LIMIT=2000;
@@ -1512,8 +1651,10 @@ function locPool(){
   for(i=0;i<PLACES.length;i++){d=hav(trip.lat,trip.lon,PLACES[i].lat,PLACES[i].lon);if(d<minD)minD=d}
   return (minD<=50)?PLACES:WORLD_CITIES;
 }
-function setStart(lat,lon,name){
-  trip.mode="loc";trip.lat=lat;trip.lon=lon;trip.steps=0;trip.startName=name||"";trip.route="";
+function setStart(lat,lon,name,id){
+  var gid=(id&&modeExists(id))?id:((modeSel&&modeOf(modeSel).kind==="geo")?modeSel:modeByKind("geo").id);
+  modeSel=gid;modePicked=true;
+  trip.mode=gid;trip.lat=lat;trip.lon=lon;trip.steps=0;trip.startName=name||"";trip.route="";
   buildStations();syncReached();saveTrip();paintTrip();
 }
 function useLocMode(pos){
@@ -1530,18 +1671,20 @@ function useLocMode(pos){
 }
 function modeStartClick(){
   if(!modeSel){
-    announce("اختر وضعًا أولًا: وضع المحطات الافتراضية، أو وضع الموقع.");
-    try{$("modeWorld").focus()}catch(x){}
+    announce("اختر وضعًا أولًا: "+modeTitles()+".");
+    var f0=document.querySelector("#modeList button");
+    if(f0){try{f0.focus()}catch(x){}}
     return;
   }
-  if(modeSel!=="loc"){
-    trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;
+  var mm=modeOf(modeSel);
+  if(mm.kind!=="geo"){
+    trip.mode=mm.id;trip.lat=0;trip.lon=0;trip.steps=0;
     buildStations();syncReached();saveTrip();paintTrip();
     modePicked=true;saveMode();modeLeave();
     try{start()}catch(err){announce("تعذّر بدء العد. حاول مرة أخرى.")}
     return;
   }
-  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع. اختر وضع المحطات الافتراضية.");return}
+  if(!("geolocation" in navigator)){announce("هذا المتصفح لا يدعم تحديد الموقع. اختر "+modeByKind("auto").title+".");return}
   announce("أطلب إذن الموقع. اضغط سماح في النافذة التي تظهر.");
   try{
     navigator.geolocation.getCurrentPosition(function(pos){
@@ -1552,11 +1695,11 @@ function modeStartClick(){
       try{start()}catch(err){}
     },function(err){
       var m=err&&err.code===1
-        ?"لم يُسمح بالموقع. اختر وضع المحطات الافتراضية الآن، أو اسمح بالموقع من إعدادات المتصفح ثم اضغط زر بدء مرة أخرى."
-        :"تعذّر تحديد موقعك. اختر وضع المحطات الافتراضية الآن، أو حاول مرة أخرى.";
+        ?"لم يُسمح بالموقع. اختر "+modeByKind("auto").title+" الآن، أو اسمح بالموقع من إعدادات المتصفح ثم اضغط زر بدء مرة أخرى."
+        :"تعذّر تحديد موقعك. اختر "+modeByKind("auto").title+" الآن، أو حاول مرة أخرى.";
       announce(m);
     },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-  }catch(x){announce("تعذّر تحديد الموقع. اختر وضع المحطات الافتراضية.")}
+  }catch(x){announce("تعذّر تحديد الموقع. اختر "+modeByKind("auto").title+".")}
 }
 
 /* ---------- controls ---------- */
@@ -1577,7 +1720,7 @@ function startLocFlow(){
 function start(){
   if(running)return;
   if(!modePicked){modeOpen();return}
-  if(modeSel==="loc"&&trip.mode!=="loc"){startLocFlow();return}
+  if(modeSel&&modeOf(modeSel).kind==="geo"&&trip.mode!==modeSel){startLocFlow();return}
   if(!$("introView").hidden&&openView!=="intro"){showView(null);markIntroSeen()}
   rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=Date.now();lastMin=0;lastAnnounce=0;nextMilestone=50;
   sessSaved=0;sessSavedT=0;lastSaveAt=Date.now();
@@ -1883,16 +2026,16 @@ var MIX=[
  {f:"معبد الكرنك",t:"معبد الأقصر",len:2.98,c:"مصر"},
  {f:"كوبري قصر النيل",t:"السيدة زينب",len:3.12,c:"مصر"}
 ];
-var trip={on:true,mode:"world",lat:0,lon:0,steps:0,stride:75,reached:0,q:0,seed:0,startName:"",route:""};
+var trip={on:true,mode:MODES[0].id,lat:0,lon:0,steps:0,stride:75,reached:0,q:0,seed:0,startName:"",route:""};
 function loadTrip(){
   try{
     var v=JSON.parse(localStorage.getItem("run.trip.v1")||"null");
     if(v&&typeof v==="object"){
-      trip.mode=v.mode==="loc"?"loc":"world";if(trip.mode==="loc"&&!(v.lat||v.lon))trip.mode="world";trip.lat=+v.lat||0;trip.lon=+v.lon||0;trip.steps=Math.max(0,v.steps|0);
+      trip.mode=(v.mode&&modeExists(v.mode))?v.mode:MODES[0].id;if(modeOf(trip.mode).kind==="geo"&&!(v.lat||v.lon))trip.mode=modeByKind("auto").id;trip.lat=+v.lat||0;trip.lon=+v.lon||0;trip.steps=Math.max(0,v.steps|0);
       var st=+v.stride;if(isFinite(st)&&st>=40&&st<=120)trip.stride=Math.round(st);
       var sd=+v.seed;if(isFinite(sd)&&sd>0)trip.seed=Math.floor(sd);
       trip.startName=typeof v.start==="string"?v.start:"";
-      trip.route=v.route==="world"?"world":"";
+      trip.route=(v.route==="auto"||v.route==="world")?"auto":"";
     }
   }catch(x){}
 }
@@ -2038,7 +2181,7 @@ function locChain(pool,leg,maxN){
 function buildStations(){
   stations=[];
   var i,c,cum=0;
-  if(trip.mode==="loc"&&trip.route!=="world"){
+  if(modeOf(trip.mode).kind==="geo"&&trip.route!=="auto"){
     /* Places close to the start first. If too few are within reach (a city far from the rest of
        the list), widen the leg, and if that still leaves a short list, use the world route. */
     var pool=locPool(),LOC_MAX=40,legs=[1200,3500],best=[],li;
@@ -2047,10 +2190,10 @@ function buildStations(){
       if(ch.length>best.length)best=ch;
       if(best.length>=12)break;
     }
-    if(best.length<12){trip.route="world";saveTrip()}
+    if(best.length<12){trip.route="auto";saveTrip()}
     else stations=best;
   }
-  if(trip.mode!=="loc"||trip.route==="world"){
+  if(modeOf(trip.mode).kind!=="geo"||trip.route==="auto"){
     if(!trip.seed){trip.seed=1+Math.floor(Math.random()*999999999);saveTrip()}
     var rnd=seedRnd(trip.seed);
     var bands=[[0,1],[1,3],[3,8],[8,25],[25,120],[120,100000]],ordered=[];
@@ -2090,10 +2233,10 @@ function tripLabel(){
   return "الرحلة: "+done+". جارٍ السير "+stName(stations[i])+"، تبقى "+kmWords(stations[i].d-km);
 }
 function paintTrip(){
-  $("locBtn").hidden=(trip.mode==="loc");
+  $("locBtn").hidden=(modeOf(trip.mode).kind==="geo");
   $("tripBtn").hidden=false;
   var _tb=$("tripBox"); if(_tb)_tb.hidden=false;
-  $("locClear").textContent=trip.mode==="loc"?"حذف الموقع والعودة إلى رحلة المحطات":"إعادة الرحلة من البداية";
+  $("locClear").textContent=(modeOf(trip.mode).kind==="geo")?"حذف الموقع والعودة إلى رحلة المحطات":"إعادة الرحلة من البداية";
   $("strideInfo").textContent="طول الخطوة التقريبي: "+trip.stride+" سنتيمترًا، يعني الكيلو نحو "+numWords(Math.round(100000/trip.stride))+" خطوة";
   var km=tripKm(),i=nextStation();
   $("tripV").textContent=(Math.round(km*10)/10)+" كم";
@@ -2117,7 +2260,7 @@ function tripAdd(delta){
     while(n<stations.length&&stations[n].d<=km)n++;
     trip.reached=n;trip.q=0;
     var a=stations[n-1];
-    msg="أحسنت! وصلت "+stName(a).replace("من ","من ")+". المسافة نحو "+kmWords(a.len)+(trip.mode==="loc"?" بخط مستقيم.":" مشيًا على الأقدام.");
+    msg="أحسنت! وصلت "+stName(a).replace("من ","من ")+". المسافة نحو "+kmWords(a.len)+(modeOf(trip.mode).kind==="geo"?" بخط مستقيم.":" مشيًا على الأقدام.");
     if(n<stations.length)msg+=" المحطة التالية: "+stName(stations[n])+"، تبقى "+kmWords(stations[n].d-km)+".";
     else msg+=" وصلت إلى كل المحطات. السلسلة خلصت هنا، والعداد شغال ويحسب المسافة.";
     saveTrip();
@@ -2152,7 +2295,7 @@ function cityOpen(){
 }
 function cityPick(ct){
   setStart(ct.lat,ct.lon,ct.n);
-  modeSel="loc";modePicked=true;saveMode();
+  modePicked=true;saveMode();
   var a=stations[0];
   openView=null;showView(null);
   announce("بدأت رحلتك من "+ct.n+" في "+ct.c+". "+(a?"أقرب محطة: "+a.t+"، تبعد "+kmWords(a.d)+". ":"")+"طول خطوتك "+strideWords()+"، وتقدر تعدّله من الإعدادات المتقدمة.");
@@ -2161,7 +2304,7 @@ function tripOpen(){
   var list=$("tripList"),i,km=tripKm(),n=nextStation();
   list.textContent="";
   $("tripNote").textContent="أنت الآن قطعت "+(Math.round(km*10)/10)+" كم من "+Math.round(tripTotalKm())+" كم، يعني "+trip.steps+" خطوة. "
-    +((trip.mode==="loc"&&trip.route!=="world")?"كل محطة من اللي قبلها، بخط مستقيم.":"محطات في مصر ودول العالم بمسافات بين المدن، مرتبة من الأقصر إلى الأطول.")
+    +((modeOf(trip.mode).kind==="geo"&&trip.route!=="auto")?modeOf(trip.mode).intro:modeByKind("auto").intro)
     +" الرحلة فيها "+stations.length+" محطة، وكلها في القائمة تحت بالترتيب.";
   if(stations.length&&km>=stations[stations.length-1].d)$("tripNote").textContent+=" وصلت آخر محطة.";
   for(i=0;i<stations.length;i++){
@@ -2199,12 +2342,48 @@ function locAsk(){
     },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   }catch(x){announce("تعذّر تحديد الموقع.")}
 }
+function wipeAll(){
+  /* حذف التقدم: بيمسح الشارات والمسيرة وعدادات الأيام، ويبني الرحلة من جديد
+     في نفس الوضع. الإعدادات والمعايرة وطول الخطوة ما بيتمسحوش. */
+  var keepId=trip.mode;
+  var wasGeo=(modeOf(keepId).kind==="geo"&&(trip.lat||trip.lon));
+  running=false;
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null}
+  if(wakeRetry){clearInterval(wakeRetry);wakeRetry=null}
+  if(wl){try{wl.release()}catch(x){}wl=null}
+  wakeOk=null;paintLock();
+  rawSteps=0;steps=0;tripPrev=0;elapsed=0;t0=0;lastMin=0;lastAnnounce=0;nextMilestone=50;
+  sessSaved=0;sessSavedT=0;
+  gInit=false;sv=0;above=false;peakMax=0;lastStep=0;ivs=[];rej=0;peaks=[];
+  store={days:{},sessions:[]};saveLog();
+  mot={idx:0,streak:0,bestStreak:0,lastMet:null,badges:{},chk:null,miss:0,pending:[],life:0,lifeInit:true,ann:{},said:{}};saveMot();
+  newBadgeId="";newBadgeSaid="";
+  trip.steps=0;trip.reached=0;trip.q=0;
+  if(wasGeo){
+    trip.route="";trip.startName=trip.startName||"موقعك";
+    setStart(trip.lat,trip.lon,trip.startName,keepId);
+  }else{
+    trip.mode=keepId;trip.lat=0;trip.lon=0;trip.route="";trip.startName="";
+    trip.seed=1+Math.floor(Math.random()*999999999);
+    buildStations();syncReached();saveTrip();
+  }
+  modeSel=trip.mode;modePicked=true;saveMode();paintMode();
+  paint();paintButtons();paintTrip();
+  try{paintFlame()}catch(x){}
+  try{paintGoal()}catch(x){}
+  try{paintCheer()}catch(x){}
+  /* رجوع إلى العداد */
+  openView="wipe";closeView();
+  openView="maseera";closeView();
+  announce("اتمسح تقدمك كله. الشارات والمسيرة وعدادات الأيام رجعوا صفر. الوضع "+modeOf(trip.mode).label+"، والمسيرة اتبنت من جديد من أول محطة. اضغط ابدأ لما تحب تبدأ من جديد.");
+}
 function locClear(){
-  var wasLoc=trip.mode==="loc";
-  trip.mode="world";trip.lat=0;trip.lon=0;trip.steps=0;trip.seed=1+Math.floor(Math.random()*999999999);
-  modePicked=true;
+  var wasGeo=(modeOf(trip.mode).kind==="geo");
+  var autoId=modeByKind("auto").id;
+  trip.mode=autoId;trip.lat=0;trip.lon=0;trip.steps=0;trip.seed=1+Math.floor(Math.random()*999999999);
+  modeSel=autoId;modePicked=true;saveMode();
   buildStations();syncReached();saveTrip();paintTrip();
-  announce(wasLoc?"حُذف موقعك من هذا الهاتف. عدنا إلى رحلة المحطات.":"بدأت رحلة المحطات من جديد.");
+  announce(wasGeo?"حُذف موقعك من هذا الهاتف. عدنا إلى رحلة المحطات.":"بدأت رحلة المحطات من جديد.");
 }
 function strideAdj(d){
   var s=trip.stride+d;if(s<40)s=40;if(s>120)s=120;trip.stride=s;
@@ -2445,8 +2624,7 @@ $("badgesBtn").onclick=badgesOpen;
 $("badgeBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
 $("helpBtn").onclick=helpOpen;
 $("introStart").onclick=introGo;
-$("modeWorld").onclick=function(){modeChoose("world")};
-$("modeLoc").onclick=function(){modeChoose("loc")};
+
 $("modeStart").onclick=modeStartClick;
 $("cheerBtn").onclick=cheerTake;
 $("cal").onclick=function(){calibShow(false)};
@@ -2496,7 +2674,7 @@ paintModePill();
   var el=$("start"),t=null,fired=false;
   el.addEventListener("pointerdown",function(){
     fired=false;if(t)clearTimeout(t);
-    t=setTimeout(function(){fired=true;toggleSavedMode()},600);
+    t=setTimeout(function(){fired=true;toggleSavedMode();setTimeout(function(){fired=false},1200)},600);
   });
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
     el.addEventListener(ev,function(){if(t){clearTimeout(t);t=null}});
@@ -2519,6 +2697,13 @@ $("calClear").onclick=clearCal;
 $("locBtn").onclick=locAsk;
 $("tripBtn").onclick=tripOpen;
 $("tripBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف. أنت في المسيرة.")};
+$("wipeBtn").onclick=function(){
+  pushView("wipe");
+  say("حذف تقدمي والبدء من جديد");
+  speak("حذف تقدمي والبدء من جديد. هيتمسح كل تقدمك: الشارات اللي خدتها، والمسيرة ومحطاتها، وكل عدادات الأيام، والسلسلة، وهدف اليوم يرجع 300 خطوة. لو متأكد اضغط زر: متأكد، امسح كل حاجة. ولو مش متأكد اضغط زر: إلغاء، رجّعني للمسيرة.");
+};
+$("wipeNo").onclick=function(){closeView(false);announce("اتلغى الحذف. مفيش حاجة اتمسحت، وتقدمك زي ما هو.")};
+$("wipeYes").onclick=wipeAll;
 $("cityRow").onclick=function(){cityOpen()};
 $("cityBack").onclick=function(){closeView(false);announce("رجوع إلى الخلف.")};
 $("locClear").onclick=locClear;
@@ -2527,7 +2712,7 @@ $("strideM").onclick=function(){strideAdj(-5)};
 $("tSpeech").onclick=toggleSpeech;
 $("tFx").onclick=toggleFx;
 $("tVib").onclick=toggleVib;
-loadLog();loadCal();loadMot();loadTrip();initLife();buildStations();syncReached();paintTrip();
+loadLog();loadCal();loadMot();loadTrip();initLife();buildStations();syncReached();paintTrip();paintModeList();
 flameCheck();
 paintTg();paint();paintButtons();paintCal();paintLock();
 paintFlame();paintGoal();checkBadges();paintCheer();checkBuild();
